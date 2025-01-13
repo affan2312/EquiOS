@@ -23,7 +23,7 @@ const Login = () => {
       console.log(response);
       
       if (response.data.success == true) {
-        navigate('/home');
+        navigate('/riders');
       } else {
         setError(true);
       }

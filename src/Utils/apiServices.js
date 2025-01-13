@@ -8,4 +8,9 @@ const adminLogin = async(data) => {
     return response;
 }
 
-export { adminLogin };
+const getRiders = async() => {
+    const response = await axios.get(`${backUrl}/auth/get_riders`);
+    return response;
+}
+
+export { adminLogin, getRiders };
