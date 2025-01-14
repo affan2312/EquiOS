@@ -1,10 +1,13 @@
-import { adminLogin } from "../../../Utils/apiServices";
+import { Alert, Box, Button, Container, Paper, Snackbar, TextField, Typography } from "@mui/material";
 import { useState } from "react";
-import { TextField, Button, Box, Container, Paper, Typography, Snackbar, Alert } from "@mui/material";
+// import { useDispatch } from 'react-redux';
 import { useNavigate } from "react-router-dom";
+// import { login } from '../../../store/slices/authSlice';
+import { adminLogin } from "../../../Utils/apiServices";
 
 const Login = () => {
   const navigate = useNavigate();
+  // const dispatch = useDispatch();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -22,7 +25,9 @@ const Login = () => {
 
       console.log(response);
       
-      if (response.data.success == true) {
+      if (response.data.success === true) {
+        // dispatch(login(response.data.user));
+        localStorage.setItem('user', JSON.stringify(response.data.user));
         navigate('/riders');
       } else {
         setError(true);

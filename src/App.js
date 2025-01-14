@@ -1,13 +1,16 @@
-import logo from './logo.svg';
+// import logo from './logo.svg';
 import './App.css';
 import { BrowserRouter as Router } from "react-router-dom";
 import MainLayout from './Containers/MainLayout';
 
+
 function App() {
   return (
-    <Router>
-     <MainLayout />
-    </Router>
+    // <Provider store={store}>
+      <Router>
+        <MainLayout />
+      </Router>
+    // </Provider>
   );
 }
 
