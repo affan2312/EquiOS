@@ -160,46 +160,68 @@ function App() {
       <footer className="footer">
         <div className="footer-content">
           <div className="footer-section brand">
-            <h3>EQUIOS</h3>
-            <p>Elevating equestrian experiences</p>
-            <div className="social-links">
-              <a href="#"><i className="fab fa-facebook"></i></a>
-              <a href="#"><i className="fab fa-instagram"></i></a>
-              <a href="#"><i className="fab fa-twitter"></i></a>
-              <a href="#"><i className="fab fa-youtube"></i></a>
-            </div>
+            <img 
+              src="https://alumnikenverse.blob.core.windows.net/images/equios.svg" 
+              alt="EQUIOS" 
+              className="footer-logo" 
+            />
+            <p>Connecting the Equestrian World, One Ride at a Time</p>
           </div>
+          
           <div className="footer-section links">
             <h4>Quick Links</h4>
             <ul>
               <li><a href="#features">Features</a></li>
               <li><a href="#events">Events</a></li>
               <li><a href="#contact">Contact</a></li>
-              <li><a href="#">Privacy Policy</a></li>
-              <li><a href="#">Terms of Service</a></li>
             </ul>
           </div>
+
           <div className="footer-section contact-info">
             <h4>Contact Us</h4>
-            <p><i className="fas fa-phone"></i> +91 9480696568</p>
-            <p><i className="fas fa-envelope"></i> affan@equios.co</p>
-            <p><i className="fas fa-map-marker-alt"></i> Bangalore, Karnataka, India</p>
+            <div className="contact-item">
+              <i className="fas fa-phone"></i>
+              <span>+91 9480696568</span>
+            </div>
+            <div className="contact-item">
+              <i className="fas fa-envelope"></i>
+              <span>affan@equios.co</span>
+            </div>
+            <div className="contact-item">
+              <i className="fas fa-map-marker-alt"></i>
+              <span>Bangalore, Karnataka, India</span>
+            </div>
           </div>
+
           <div className="footer-section social-media">
             <h4>Follow Us</h4>
             <p>Stay connected with us on social media</p>
             <div className="social-links">
-              <a href="https://www.instagram.com/equios.co" target="_blank" rel="noopener noreferrer">
-                <i className="fab fa-instagram"></i>
+              <a 
+                href="https://www.instagram.com/equios.co" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                aria-label="Follow us on Instagram"
+                className="social-icon instagram"
+              >
+                <img 
+                  src="https://alumnikenverse.blob.core.windows.net/images/instagram.avif"
+                  alt="Instagram"
+                  className="social-icon-image"
+                />
               </a>
-              {/* <a href="#"><i className="fab fa-facebook"></i></a>
-              <a href="#"><i className="fab fa-twitter"></i></a>
-              <a href="#"><i className="fab fa-youtube"></i></a> */}
             </div>
           </div>
         </div>
+        
         <div className="footer-bottom">
-          <p>&copy; 2024 EQUIOS. All rights reserved.</p>
+          <div className="footer-bottom-content">
+            <p>&copy; {new Date().getFullYear()} EQUIOS. All rights reserved.</p>
+            {/* <div className="footer-bottom-links">
+              <a href="#privacy">Privacy Policy</a>
+              <a href="#terms">Terms of Service</a>
+            </div> */}
+          </div>
         </div>
       </footer>
     </div>
