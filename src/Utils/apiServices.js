@@ -28,4 +28,24 @@ const createHourse = async(data)=>{
     return response;
 }
 
-export { adminLogin, getRiders, createRider, getHourse, createHourse };
+const deleteHourse = async(data)=>{
+    const response = await axios.delete(`${backUrl}/user/delete_horse`, data);
+    return response;
+}
+
+const updateHourse = async(id, data)=>{
+    const response = await axios.put(`${backUrl}/user/update_horse`, data);
+    return response;
+}
+
+const deleteRider = async(id)=>{
+    const response = await axios.delete(`${backUrl}/auth/delete_user/${id}`);
+    return response;
+}
+
+const updateRider = async(id, data)=>{
+    const response = await axios.put(`${backUrl}/auth/update_user`, data);
+    return response;
+}
+
+export { adminLogin, getRiders, createRider, getHourse, createHourse, deleteHourse, updateHourse, deleteRider, updateRider };

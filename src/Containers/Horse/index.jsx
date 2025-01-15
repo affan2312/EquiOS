@@ -1,4 +1,4 @@
-import { getHourse, createHourse } from "../../Utils/apiServices";
+import { getHourse, createHourse,deleteHourse, updateHourse } from "../../Utils/apiServices";
 import { useState, useEffect } from "react";
 import { 
   Table, 
@@ -16,6 +16,9 @@ import {
   DialogActions,
   TextField,
 } from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import IconButton from '@mui/material/IconButton';
 
 const Horse = () => {
   const [horses, setHorses] = useState([]);
@@ -26,6 +29,8 @@ const Horse = () => {
     age: '',
     gender: true
   });
+  const [isEditing, setIsEditing] = useState(false);
+  const [selectedHorse, setSelectedHorse] = useState(null);
 
   useEffect(() => {
     getHourse().then((response) => {
@@ -51,10 +56,37 @@ const Horse = () => {
     });
   };
 
+  const handleEdit = (horse) => {
+    setSelectedHorse(horse);
+    setNewHorse(horse);
+    setIsEditing(true);
+    setOpen(true);
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      let deletePayload = {
+        id: id
+      }
+      await deleteHourse(deletePayload);
+      setHorses(horses.filter(horse => horse.id !== id));
+    } catch (error) {
+      console.error('Error deleting horse:', error);
+    }
+  };
+
   const handleSubmit = async () => {
     try {
-      const response = await createHourse(newHorse);
-      setHorses([...horses, response.data.data]);
+      if (isEditing) {
+        const response = await updateHourse(selectedHorse.id, newHorse);
+        setHorses(horses.map(horse => 
+          horse.id === selectedHorse.id ? response.data.data : horse
+        ));
+        setIsEditing(false);
+      } else {
+        const response = await createHourse(newHorse);
+        setHorses([...horses, response.data.data]);
+      }
       handleClose();
       setNewHorse({
         name: '',
@@ -63,7 +95,7 @@ const Horse = () => {
         gender: true
       });
     } catch (error) {
-      console.error('Error creating horse:', error);
+      console.error('Error saving horse:', error);
     }
   };
 
@@ -79,7 +111,7 @@ const Horse = () => {
       </div>
 
       <Dialog open={open} onClose={handleClose}>
-        <DialogTitle>Create New Horse</DialogTitle>
+        <DialogTitle>{isEditing ? 'Edit Horse' : 'Create New Horse'}</DialogTitle>
         <DialogContent>
           <TextField
             name="name"
@@ -137,6 +169,7 @@ const Horse = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Breed</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Gender</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -150,6 +183,14 @@ const Horse = () => {
                 <TableCell>{horse.breed}</TableCell>
                 <TableCell>{horse.age}</TableCell>
                 <TableCell>{horse.gender ? 'Male' : 'Female'}</TableCell>
+                <TableCell>
+                  <IconButton onClick={() => handleEdit(horse)} color="primary">
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton onClick={() => handleDelete(horse.id)} color="error">
+                    <DeleteIcon />
+                  </IconButton>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
