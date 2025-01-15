@@ -1,61 +1,119 @@
-import logo from './logo.svg';
 import './App.css';
-import event1 from './event.jpg';
-import user1 from './photo.jpeg';
+import { useState, useEffect } from 'react';
 
 function App() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isSidenavOpen, setIsSidenavOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const toggleSidenav = () => {
+    setIsSidenavOpen(!isSidenavOpen);
+  };
+
+  const closeSidenav = () => {
+    setIsSidenavOpen(false);
+  };
+
   return (
     <div className="App">
-      <nav className="navbar">
-        <div className="logo">EQUIOS</div>
-        <ul className="nav-links">
-          <li><a href="#features">Features</a></li>
-          <li><a href="#events">Events</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
+      <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+        <div className="logo-container">
+          <img 
+            src={`https://alumnikenverse.blob.core.windows.net/images/${isScrolled ? 'equios.svg' : 'logo1.svg'}`} 
+            alt="EQUIOS" 
+            className="logo" 
+          />
+        </div>
+        <div className="menu-icon" onClick={toggleSidenav}>
+          <i className="fas fa-bars"></i>
+        </div>
       </nav>
 
+      {/* Side Navigation */}
+      <div className={`sidenav ${isSidenavOpen ? 'active' : ''}`}>
+        <div className="sidenav-content">
+          <a href="#features" onClick={closeSidenav}>Features</a>
+          <a href="#events" onClick={closeSidenav}>Events</a>
+          <a href="#contact" onClick={closeSidenav}>Contact</a>
+        </div>
+      </div>
+
+      {/* Overlay */}
+      <div 
+        className={`overlay ${isSidenavOpen ? 'active' : ''}`} 
+        onClick={closeSidenav}
+      ></div>
+
       <header className="hero">
+        <video
+          className="hero-video"
+          src="https://alumnikenverse.blob.core.windows.net/images/video.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+        ></video>
         <div className="hero-content fade-in">
-          <h1>EQUIOS</h1>
-          <p className="hero-text">
-            Your premier platform for equestrian event schedules, live streams, results, and performance analytics
-          </p>
+          {/* <h1>EQUIOS</h1> */}
+          <h4 className="hero-text">Connecting the Equestrian World, One Ride at a Time</h4>
+          <p className="sub-text">A smarter way to track events, analyze performance, and grow your equestrian journey.</p>
           <button className="cta-button slide-up">Explore Now</button>
         </div>
       </header>
 
       <section className="features" id="features">
-        <h2 className="section-title slide-up">Our Features</h2>
-        <div className="features-grid">
-          <div className="feature-card">
-            <h3>Seasonal Calendar</h3>
-            <p>Stay updated with upcoming equestrian events, competitions, and shows in your area</p>
-          </div>
-          
-          <div className="feature-card">
-            <h3>Live Streaming</h3>
-            <p>Watch live competitions and never miss a moment of equestrian excellence</p>
-          </div>
+        <div className="features-container">
+          <div className="features-content">
+            <h2 className="section-title slide-up">Our Features</h2>
+            <div className="features-grid">
+              <div className="feature-card">
+                <div className="feature-icon">
+                  <i className="fas fa-calendar-alt"></i>
+                </div>
+                <h3>Seasonal Calendar</h3>
+                <p>Stay ahead of the equestrian season with a curated schedule of upcoming events, competitions, and shows. Plan your rides, register for events, and never miss an important date.</p>
+              </div>
+              
+              <div className="feature-card">
+                <h3>Archive</h3>
+                <p>Access past equestrian events, competition results, and rider performances. Relive key moments, analyze past trends, and celebrate achievements.</p>
+              </div>
 
-          <div className="feature-card">
-            <h3>Show Results</h3>
-            <p>Access comprehensive competition results and rankings in real-time</p>
-          </div>
+              <div className="feature-card">
+                <h3>Clubs</h3>
+                <p>Discover top riding clubs and explore the equestrian shows they host. Stay connected with exclusive events, training programs, and competitions near you.</p>
+              </div>
 
-          <div className="feature-card">
-            <h3>Rider Stats</h3>
-            <p>Track performance metrics and progress for riders across different events</p>
-          </div>
+              <div className="feature-card">
+                <h3>Stats</h3>
+                <p>Gain valuable insights into your performance with real-time stats, competition analytics, and progress tracking. Make data-driven decisions to improve your riding skills and strategy.</p>
+              </div>
 
-          <div className="feature-card">
-            <h3>Horse Stats</h3>
-            <p>Detailed analytics and performance tracking for equine athletes</p>
+              {/* <div className="feature-card">
+                <h3>Horse Stats</h3>
+                <p>Detailed analytics and performance tracking for equine athletes</p>
+              </div> */}
+            </div>
+          </div>
+          <div className="features-image">
+            <img src="https://alumnikenverse.blob.core.windows.net/images/feature.jpeg" alt="Feature" />
           </div>
         </div>
       </section>
 
-      <section className="events" id="events">
+      {/* <section className="events" id="events">
         <h2 className="section-title slide-up">Upcoming Events</h2>
         <div className="events-carousel">
           <div className="event-card">
@@ -67,11 +125,11 @@ function App() {
               <button className="register-btn">Register Now</button>
             </div>
           </div>
-          {/* Add more event cards as needed */}
+         
         </div>
-      </section>
+      </section> */}
 
-      <section className="testimonials">
+      {/* <section className="testimonials">
         <h2 className="section-title slide-up">What Our Users Say</h2>
         <div className="testimonials-grid">
           <div className="testimonial-card fade-in">
@@ -84,17 +142,16 @@ function App() {
               </div>
             </div>
           </div>
-          {/* Add more testimonials */}
         </div>
-      </section>
+      </section> */}
 
       <section className="contact" id="contact">
-        <h2 className="section-title slide-up">Join Our Community</h2>
+        <h2 className="section-title slide-up">Get in Touch</h2>
         <div className="contact-container">
           <form className="contact-form fade-in">
             <input type="text" placeholder="Name" />
             <input type="email" placeholder="Email" />
-            <textarea placeholder="Message"></textarea>
+            <textarea placeholder="Give us a feedback"></textarea>
             <button className="submit-btn">Send Message</button>
           </form>
         </div>
@@ -124,17 +181,21 @@ function App() {
           </div>
           <div className="footer-section contact-info">
             <h4>Contact Us</h4>
-            <p><i className="fas fa-phone"></i> +91 6383522927</p>
-            <p><i className="fas fa-envelope"></i> affan@eduus.co</p>
+            <p><i className="fas fa-phone"></i> +91 9480696568</p>
+            <p><i className="fas fa-envelope"></i> affan@equios.co</p>
             <p><i className="fas fa-map-marker-alt"></i> Bangalore, Karnataka, India</p>
           </div>
-          <div className="footer-section newsletter">
-            <h4>Newsletter</h4>
-            <p>Subscribe for updates on events and news</p>
-            <form className="newsletter-form">
-              <input type="email" placeholder="Enter your email" />
-              <button type="submit">Subscribe</button>
-            </form>
+          <div className="footer-section social-media">
+            <h4>Follow Us</h4>
+            <p>Stay connected with us on social media</p>
+            <div className="social-links">
+              <a href="https://www.instagram.com/equios.co" target="_blank" rel="noopener noreferrer">
+                <i className="fab fa-instagram"></i>
+              </a>
+              {/* <a href="#"><i className="fab fa-facebook"></i></a>
+              <a href="#"><i className="fab fa-twitter"></i></a>
+              <a href="#"><i className="fab fa-youtube"></i></a> */}
+            </div>
           </div>
         </div>
         <div className="footer-bottom">
