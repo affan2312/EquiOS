@@ -72,6 +72,16 @@ const SideNav = () => {
               {isOpen ? 'Horse' : '🐎'}
             </NavLink>
           </li>
+          <li>
+            <NavLink to="/clubs" style={({ isActive }) => ({
+              ...linkStyles,
+              backgroundColor: isActive ? '#3498db' : 'transparent',
+              color: isActive ? 'white' : '#ecf0f1',
+              textDecoration: 'none'
+            })}>
+              {isOpen ? 'Clubs' : '♣️'}
+            </NavLink>
+          </li>
         </ul>
       </nav>
     </div>

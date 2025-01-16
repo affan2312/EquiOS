@@ -4,6 +4,7 @@ import SideNav from '../../Components/SideNav';
 import Login from '../Auth/Login';
 import Horse from '../Horse';
 import Riders from '../Riders';
+import Clubs from '../Clubs';
 
 
 const MainLayout = () => {
@@ -41,6 +42,7 @@ const MainLayout = () => {
           <Route path="/" element={<Navigate to="/riders" />} />
           <Route path="/riders" element={<Riders />} />
           <Route path="/horse" element={<Horse />} />
+          <Route path="/clubs" element={<Clubs />} />
         </Routes>
       </div>
     </div>

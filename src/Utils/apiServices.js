@@ -48,4 +48,14 @@ const updateRider = async(id, data)=>{
     return response;
 }
 
-export { adminLogin, getRiders, createRider, getHourse, createHourse, deleteHourse, updateHourse, deleteRider, updateRider };
+const getClubs = async()=>{
+    const response = await axios.get(`${backUrl}/club/get_all_clubs`);
+    return response;
+}
+
+const createClub = async(data)=>{
+    const response = await axios.post(`${backUrl}/club/create_club`, data);
+    return response;
+}
+
+export { adminLogin, getRiders, createRider, getHourse, createHourse, deleteHourse, updateHourse, deleteRider, getClubs, updateRider, createClub };
