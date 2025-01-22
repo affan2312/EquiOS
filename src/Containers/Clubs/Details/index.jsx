@@ -1,0 +1,316 @@
+import React, { useEffect, useState } from 'react';
+import { getClubEvents,postEvent,uploadImage } from '../../../Utils/apiServices';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Grid as MuiGrid,
+  Typography,
+  Card,
+  CardMedia,
+  CardContent,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+
+const ClubDetails = () => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [events, setEvents] = useState([]);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [formData, setFormData] = useState({
+        event_name: '',
+        event_date: '',
+        event_video: '',
+        event_video_url: '',
+        image: '',
+        club_id: id
+    });
+    const [isUploading, setIsUploading] = useState(false);
+
+    useEffect(() => {
+        getClubEvents(id).then((response) => {
+            setEvents(response.data.data);
+        });
+    }, []);
+
+    const handleFileUpload = async (e, type) => {
+        setIsUploading(true);
+        const file = e.target.files[0];
+        const formData = new FormData();
+        formData.append(type === 'event_video' ? 'video' : 'pdf', file);
+        try {
+            const response = await uploadImage(formData);
+            setFormData(prev => ({
+                ...prev,
+                [type]: response.data.file[0]
+            }));
+        } catch (error) {
+            console.error('Upload failed:', error);
+        }
+        setIsUploading(false);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            const submitData = {
+                ...formData,
+                event_video: formData.event_video_url || formData.event_video
+            };
+            await postEvent(submitData);
+            const response = await getClubEvents(id);
+            setEvents(response.data.data);
+            setIsModalOpen(false);
+            setFormData({
+                event_name: '',
+                event_date: '',
+                event_video: '',
+                event_video_url: '',
+                image: '',
+                club_id: id
+            });
+        } catch (error) {
+            console.error('Failed to create event:', error);
+        }
+    };
+
+    const currentDate = new Date();
+    const pastEvents = events.filter(event => new Date(event.event_date) < currentDate);
+    const futureEvents = events.filter(event => new Date(event.event_date) >= currentDate);
+
+    const handleEventClick = (eventId) => {
+        navigate(`/clubs/category/${eventId}`);
+    };
+
+    return (
+        <Box sx={{ p: 3 }}>
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 3 }}>
+                <Typography variant="h5" component="h2" sx={{ fontWeight: 'bold' }}>
+                    Club Events
+                </Typography>
+                <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={() => setIsModalOpen(true)}
+                    sx={{
+                        backgroundColor: '#1976d2',
+                        borderRadius: '8px',
+                        textTransform: 'uppercase',
+                        '&:hover': {
+                            backgroundColor: '#1565c0'
+                        }
+                    }}
+                >
+                    Add Event
+                </Button>
+            </Box>
+
+            <Typography variant="h6" component="h3" sx={{ mb: 2, mt: 4 }}>
+                Upcoming Events
+            </Typography>
+            <MuiGrid container spacing={3}>
+                {futureEvents.map((event) => (
+                    <MuiGrid item xs={12} sm={6} md={4} lg={3} key={event.id}>
+                        <Card 
+                            sx={{ 
+                                height: '100%', 
+                                display: 'flex', 
+                                flexDirection: 'column',
+                                cursor: 'pointer',
+                                '&:hover': {
+                                    boxShadow: 6
+                                }
+                            }}
+                            onClick={() => handleEventClick(event.id)}
+                        >
+                            {event.event_video ? (
+                                <CardMedia
+                                    component="video"
+                                    autoPlay
+                                    loop
+                                    muted
+                                    playsInline
+                                    sx={{ height: 200 }}
+                                    src={event.event_video}
+                                />
+                            ) : (
+                                <CardMedia
+                                    component="img"
+                                    height="200"
+                                    image={event.image}
+                                    alt={event.event_name}
+                                    sx={{
+                                        objectFit: 'cover',
+                                        transition: 'transform 0.3s',
+                                        '&:hover': {
+                                            transform: 'scale(1.05)'
+                                        }
+                                    }}
+                                />
+                            )}
+                            <CardContent>
+                                <Typography variant="h6" component="div" noWrap>
+                                    {event.event_name}
+                                </Typography>
+                                {event.event_date && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {new Date(event.event_date).toLocaleDateString()}
+                                    </Typography>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </MuiGrid>
+                ))}
+                {futureEvents.length === 0 && (
+                    <MuiGrid item xs={12}>
+                        <Typography variant="body1" color="text.secondary" align="center">
+                            No upcoming events
+                        </Typography>
+                    </MuiGrid>
+                )}
+            </MuiGrid>
+
+            <Typography variant="h6" component="h3" sx={{ mb: 2, mt: 4 }}>
+                Past Events
+            </Typography>
+            <MuiGrid container spacing={3}>
+                {pastEvents.map((event) => (
+                    <MuiGrid item xs={12} sm={6} md={4} lg={3} key={event.id}>
+                        <Card 
+                            sx={{ 
+                                height: '100%', 
+                                display: 'flex', 
+                                flexDirection: 'column',
+                                cursor: 'pointer',
+                                '&:hover': {
+                                    boxShadow: 6
+                                }
+                            }}
+                            onClick={() => handleEventClick(event.id)}
+                        >
+                            {event.event_video ? (
+                                <CardMedia
+                                    component="video"
+                                    autoPlay
+                                    loop
+                                    muted
+                                    playsInline
+                                    sx={{ height: 200 }}
+                                    src={event.event_video}
+                                />
+                            ) : (
+                                <CardMedia
+                                    component="img"
+                                    height="200"
+                                    image={event.image}
+                                    alt={event.event_name}
+                                    sx={{
+                                        objectFit: 'cover',
+                                        transition: 'transform 0.3s',
+                                        '&:hover': {
+                                            transform: 'scale(1.05)'
+                                        }
+                                    }}
+                                />
+                            )}
+                            <CardContent>
+                                <Typography variant="h6" component="div" noWrap>
+                                    {event.event_name}
+                                </Typography>
+                                {event.event_date && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {new Date(event.event_date).toLocaleDateString()}
+                                    </Typography>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </MuiGrid>
+                ))}
+                {pastEvents.length === 0 && (
+                    <MuiGrid item xs={12}>
+                        <Typography variant="body1" color="text.secondary" align="center">
+                            No past events
+                        </Typography>
+                    </MuiGrid>
+                )}
+            </MuiGrid>
+
+            <Dialog 
+                open={isModalOpen} 
+                onClose={() => setIsModalOpen(false)}
+                maxWidth="sm"
+                fullWidth
+            >
+                <DialogTitle>Create New Event</DialogTitle>
+                <form onSubmit={handleSubmit}>
+                    <DialogContent>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <TextField
+                                label="Event Name"
+                                value={formData.event_name}
+                                onChange={(e) => setFormData(prev => ({...prev, event_name: e.target.value}))}
+                                fullWidth
+                                required
+                            />
+                            <TextField
+                                type="date"
+                                label="Event Date"
+                                value={formData.event_date}
+                                onChange={(e) => setFormData(prev => ({...prev, event_date: e.target.value}))}
+                                fullWidth
+                                InputLabelProps={{ shrink: true }}
+                            />
+                            <TextField
+                                type="file"
+                                label="Image"
+                                onChange={(e) => handleFileUpload(e, 'image')}
+                                fullWidth
+                                InputLabelProps={{ shrink: true }}
+                                inputProps={{ accept: 'image/*' }}
+                            />
+                            <Typography variant="subtitle2" color="text.secondary">
+                                Add video by uploading or entering URL
+                            </Typography>
+                            
+                            <TextField
+                                type="file"
+                                label="Upload Video"
+                                onChange={(e) => handleFileUpload(e, 'event_video')}
+                                fullWidth
+                                InputLabelProps={{ shrink: true }}
+                                inputProps={{ accept: 'video/*' }}
+                            />
+                            
+                            <TextField
+                                label="Or Enter Video URL"
+                                value={formData.event_video_url}
+                                onChange={(e) => setFormData(prev => ({...prev, event_video_url: e.target.value}))}
+                                fullWidth
+                                placeholder="https://..."
+                            />
+                        </Box>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setIsModalOpen(false)}>
+                            Cancel
+                        </Button>
+                        <Button 
+                            type="submit"
+                            variant="contained"
+                            disabled={isUploading}
+                        >
+                            {isUploading ? 'Uploading...' : 'Create Event'}
+                        </Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
+        </Box>
+    );
+};
+
+export default ClubDetails;

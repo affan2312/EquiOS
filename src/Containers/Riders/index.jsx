@@ -1,4 +1,4 @@
-import { getRiders,createRider } from "../../Utils/apiServices";
+import { getRiders,createRider,uploadImage } from "../../Utils/apiServices";
 import { useState, useEffect } from "react";
 import { 
   Table, 
@@ -24,11 +24,11 @@ const Riders = () => {
   const [riders, setRiders] = useState([]);
   const [open, setOpen] = useState(false);
   const [newRider, setNewRider] = useState({
-    username: '',
-    password: '',
+    name: '',
+    user_id: '',
+    age: '',
     user_type: 'Rider',
     email: '',
-    phone_number: '',
     profile_picture: ''
   });
 
@@ -48,17 +48,29 @@ const Riders = () => {
     });
   };
 
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+
+    const formData = new FormData();
+    formData.append('pdf', file);
+    const response = await uploadImage(formData);
+    setNewRider({
+      ...newRider,
+      profile_picture: response.data.file[0]
+    });
+  };
+
   const handleSubmit = async () => {
     try {
       const response = await createRider(newRider);
       setRiders([...riders, response.data.data]);
       handleClose();
       setNewRider({
-        username: '',
-        password: '',
+        name: '',
+        user_id: '',
+        age: '',
         user_type: 'Rider',
         email: '',
-        phone_number: '',
         profile_picture: ''
       });
     } catch (error) {
@@ -81,20 +93,28 @@ const Riders = () => {
         <DialogTitle>Create New Rider</DialogTitle>
         <DialogContent>
           <TextField
-            name="username"
-            label="Username"
+            name="user_id"
+            label="User ID"
             fullWidth
             margin="dense"
-            value={newRider.username}
+            value={newRider.user_id}
             onChange={handleChange}
           />
           <TextField
-            name="password"
-            label="Password"
-            type="password"
+            name="age"
+            label="Age"
+            type="number"
             fullWidth
             margin="dense"
-            value={newRider.password}
+            value={newRider.age}
+            onChange={handleChange}
+          />
+          <TextField
+            name="name"
+            label="Name"
+            fullWidth
+            margin="dense"
+            value={newRider.name}
             onChange={handleChange}
           />
           <TextField
@@ -106,20 +126,12 @@ const Riders = () => {
             onChange={handleChange}
           />
           <TextField
-            name="phone_number"
-            label="Phone Number"
-            fullWidth
-            margin="dense"
-            value={newRider.phone_number}
-            onChange={handleChange}
-          />
-          <TextField
             name="profile_picture"
             label="Profile Picture URL"
             fullWidth
             margin="dense"
-            value={newRider.profile_picture}
-            onChange={handleChange}
+            type="file"
+            onChange={handleImageChange}
           />
         </DialogContent>
         <DialogActions>
@@ -133,10 +145,11 @@ const Riders = () => {
           <TableHead>
             <TableRow sx={{ backgroundColor: 'primary.main' }}>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Username</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User ID</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Profile Picture</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User Type</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Phone Number</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -146,10 +159,17 @@ const Riders = () => {
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
               >
                 <TableCell>{rider.id}</TableCell>
-                <TableCell>{rider.username}</TableCell>
+                <TableCell>{rider.user_id}</TableCell>
+                <TableCell>{rider.age}</TableCell>
+                <TableCell>
+                  <img 
+                    src={rider.profile_picture} 
+                    alt="Profile" 
+                    style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                </TableCell>
                 <TableCell>{rider.email}</TableCell>
                 <TableCell>{rider.user_type}</TableCell>
-                <TableCell>{rider.phone_number || 'N/A'}</TableCell>
               </TableRow>
             ))}
           </TableBody>

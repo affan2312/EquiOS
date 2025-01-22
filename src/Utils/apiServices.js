@@ -58,4 +58,29 @@ const createClub = async(data)=>{
     return response;
 }
 
-export { adminLogin, getRiders, createRider, getHourse, createHourse, deleteHourse, updateHourse, deleteRider, getClubs, updateRider, createClub };
+const uploadImage = async(data)=>{
+    const response = await axios.post(`${backUrl}/user/upload_file`, data);
+    return response;
+}
+
+const getClubEvents = async(id)=>{
+    const response = await axios.get(`${backUrl}/event/get_eventByClubId?club_id=${id}`);
+    return response;
+}
+
+const postEvent = async(data)=>{
+    const response = await axios.post(`${backUrl}/event/create_event`, data);
+    return response;
+}
+
+const getEventCategory = async(id)=>{
+    const response = await axios.get(`${backUrl}/event/get_eventCategoryByEventId?event_id=${id}`);
+    return response;
+}
+
+const createEventCategory = async(data)=>{
+    const response = await axios.post(`${backUrl}/event/create_eventCategory`, data);
+    return response;
+}
+
+export { adminLogin, getRiders, createRider, getHourse, createHourse, deleteHourse, updateHourse, deleteRider, getClubs, updateRider, createClub, uploadImage, getClubEvents, postEvent, getEventCategory, createEventCategory };

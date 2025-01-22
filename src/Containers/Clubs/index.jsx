@@ -1,4 +1,4 @@
-import { getClubs, createClub } from '../../Utils/apiServices';
+import { getClubs, createClub, uploadImage } from '../../Utils/apiServices';
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -16,6 +16,7 @@ import {
   DialogActions,
   TextField
 } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 const Clubs = () => {
   const [clubs, setClubs] = useState([]);
@@ -25,6 +26,7 @@ const Clubs = () => {
     location: '',
     image: ''
   });
+  const navigate = useNavigate();
 
   useEffect(() => {
     getClubs().then((response) => {
@@ -34,6 +36,17 @@ const Clubs = () => {
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    const formData = new FormData();
+    formData.append('pdf', file);
+    const response = await uploadImage(formData);
+    setNewClub({
+      ...newClub,
+      image: response.data.file[0]
+    });
+  };
 
   const handleChange = (e) => {
     const value = e.target.name === 'club_id' ? Number(e.target.value) : e.target.value;
@@ -60,6 +73,10 @@ const Clubs = () => {
     } catch (error) {
       console.error('Error creating club:', error);
     }
+  };
+
+  const handleClubClick = (clubId) => {
+    navigate(`/clubs/${clubId}`);
   };
 
   return (
@@ -94,11 +111,11 @@ const Clubs = () => {
           />
           <TextField
             name="image"
-            label="Image URL"
+            label="Image"
+            type="file"
             fullWidth
             margin="dense"
-            value={newClub.image}
-            onChange={handleChange}
+            onChange={handleImageChange}
           />
         </DialogContent>
         <DialogActions>
@@ -124,7 +141,12 @@ const Clubs = () => {
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
               >
                 <TableCell>{club.id}</TableCell>
-                <TableCell>{club.name}</TableCell>
+                <TableCell 
+                  onClick={() => handleClubClick(club.id)}
+                  sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+                >
+                  {club.name}
+                </TableCell>
                 <TableCell>{club.location}</TableCell>
                 <TableCell>{club.image}</TableCell>
               </TableRow>
