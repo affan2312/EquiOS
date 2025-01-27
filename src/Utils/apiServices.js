@@ -29,7 +29,7 @@ const createHourse = async(data)=>{
 }
 
 const deleteHourse = async(data)=>{
-    const response = await axios.delete(`${backUrl}/user/delete_horse`, data);
+    const response = await axios.delete(`${backUrl}/user/delete_horse`, {data});
     return response;
 }
 
@@ -83,4 +83,28 @@ const createEventCategory = async(data)=>{
     return response;
 }
 
-export { adminLogin, getRiders, createRider, getHourse, createHourse, deleteHourse, updateHourse, deleteRider, getClubs, updateRider, createClub, uploadImage, getClubEvents, postEvent, getEventCategory, createEventCategory };
+const getCategoryResults = async(id)=>{
+    const response = await axios.get(`${backUrl}/event/get_eventResultByEventId?category_id=${id}`);
+    return response;
+}
+
+const addCategoryResult = async(data)=>{
+    const response = await axios.post(`${backUrl}/event/create_eventResult`, data);
+    return response;
+}
+
+const getHorseResults = async(id)=>{
+    const response = await axios.get(`${backUrl}/event/get_eventResultByHorseId?horse_id=${id}`);
+    return response;
+}
+
+const getRiderResults = async(id)=>{
+    const response = await axios.get(`${backUrl}/event/get_eventResultByHorseId?rider_id=${id}`);
+    return response;
+}
+
+export { adminLogin, getRiders, createRider,
+     getHourse, createHourse, deleteHourse, updateHourse,
+      deleteRider, getClubs, updateRider, createClub, uploadImage,
+       getClubEvents, postEvent, getEventCategory, 
+    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults };

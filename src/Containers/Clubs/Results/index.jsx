@@ -1,7 +1,207 @@
+import { useParams } from 'react-router-dom';
+import { getCategoryResults, addCategoryResult, getHourse, getRiders } from '../../../Utils/apiServices';
+import { Table, Button, Modal, Form, Select, message, Input } from 'antd';
+import { useState, useEffect } from 'react';
+
 const EventResults = () => {
+    const { id } = useParams();
+    const [results, setResults] = useState([]);
+    const [horses, setHorses] = useState([]);
+    const [riders, setRiders] = useState([]);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [form] = Form.useForm();
+
+    useEffect(() => {
+        fetchResults();
+        fetchHorsesAndRiders();
+    }, [id]);
+
+    const fetchResults = () => {
+        getCategoryResults(id).then((response) => {
+            setResults(response.data.data);
+        });
+    };
+
+    const fetchHorsesAndRiders = async () => {
+        try {
+            const horsesResponse = await getHourse();
+            const ridersResponse = await getRiders();
+            setHorses(horsesResponse.data.data);
+            setRiders(ridersResponse.data.data);    
+        } catch (error) {
+            message.error('Failed to fetch horses and riders');
+        }
+    };
+
+    const columns = [
+        {
+            title: 'Horse',
+            dataIndex: 'horse_id',
+            key: 'horse_id',
+            render: (horse_id) => {
+                const horse = horses.find(h => h.id === Number(horse_id));
+                return horse ? horse.name : horse_id;
+            }
+        },
+        {
+            title: 'Rider',
+            dataIndex: 'rider_id',
+            key: 'rider_id',
+            render: (rider_id) => {
+                const rider = riders.find(r => r.id === Number(rider_id));
+                return rider ? rider.name : rider_id;
+            }
+        },
+        {
+            title: 'Cleared',
+            dataIndex: 'cleared',
+            key: 'cleared',
+            render: (cleared) => cleared ? 'Yes' : 'No'
+        },
+        {
+            title: 'Rank',
+            dataIndex: 'rank',
+            key: 'rank'
+        }
+    ];
+
+    const handleSubmit = async (values) => {
+        try {
+            const payload = {
+                horse_id: Number(values.horse_id),
+                rider_id: values.rider_id ? Number(values.rider_id) : null,
+                cleared: values.cleared,
+                rank: Number(values.rank),
+                category_id: Number(id)
+            };
+            
+            await addCategoryResult(payload);
+            message.success('Result added successfully');
+            setIsModalOpen(false);
+            form.resetFields();
+            fetchResults();
+        } catch (error) {
+            console.error('Error adding result:', error);
+            message.error('Failed to add result');
+        }
+    };
+
     return (
-        <div>
-            <h1>Results</h1>
+        <div className="content-wrapper" style={{ padding: '24px' }}>
+            <div className="header-row" style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center',
+                marginBottom: '24px'
+            }}>
+                <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '500' }}>Results</h1>
+                <Button 
+                    type="primary" 
+                    onClick={() => setIsModalOpen(true)}
+                    size="large"
+                    style={{ borderRadius: '6px' }}
+                >
+                    Add Result
+                </Button>
+            </div>
+            
+            <Table 
+                columns={columns}
+                dataSource={results}
+                rowKey="id"
+                style={{ 
+                    background: 'white',
+                    borderRadius: '8px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                }}
+                pagination={{
+                    pageSize: 10,
+                    showSizeChanger: false,
+                    showTotal: (total) => `Total ${total} items`
+                }}
+            />
+
+            <Modal
+                title="Add Result"
+                open={isModalOpen}
+                onCancel={() => setIsModalOpen(false)}
+                footer={null}
+                width={500}
+                style={{ top: 20 }}
+                bodyStyle={{ padding: '24px' }}
+            >
+                <Form
+                    form={form}
+                    onFinish={handleSubmit}
+                    layout="vertical"
+                    style={{ maxWidth: '100%' }}
+                >
+                    <Form.Item
+                        name="horse_id"
+                        label="Horse"
+                        rules={[{ required: true }]}
+                    >
+                        <Select>
+                            {horses.map(horse => (
+                                <Select.Option key={horse.id} value={horse.id}>
+                                    {horse.name}
+                                </Select.Option>
+                            ))}
+                        </Select>
+                    </Form.Item>
+
+                    <Form.Item
+                        name="rider_id"
+                        label="Rider"
+                    >
+                        <Select allowClear>
+                            {riders.map(rider => (
+                                <Select.Option key={rider.id} value={rider.id}>
+                                    {rider.name}
+                                </Select.Option>
+                            ))}
+                        </Select>
+                    </Form.Item>
+
+                    <Form.Item
+                        name="cleared"
+                        label="Cleared"
+                        rules={[{ required: true }]}
+                    >
+                        <Select>
+                            <Select.Option value={true}>Yes</Select.Option>
+                            <Select.Option value={false}>No</Select.Option>
+                        </Select>
+                    </Form.Item>
+
+                    <Form.Item
+                        name="rank"
+                        label="Rank"
+                        rules={[{ required: true }]}
+                    >
+                        {/* <Select>
+                            {[1,2,3,4,5,6,7,8,9,10].map(num => (
+                                <Select.Option key={num} value={num}>
+                                    {num}
+                                </Select.Option>
+                            ))}
+                        </Select> */}
+                        <Input type="number" />
+                        {/* <Input> */}
+                    </Form.Item>
+
+                    <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+                        <Button 
+                            type="primary" 
+                            htmlType="submit"
+                            size="large"
+                            style={{ minWidth: '120px', borderRadius: '6px' }}
+                        >
+                            Submit
+                        </Button>
+                    </Form.Item>
+                </Form>
+            </Modal>
         </div>
     );
 };

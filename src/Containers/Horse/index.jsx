@@ -19,10 +19,18 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
+import Snackbar from "../../Components/Snackbar";
+import { useNavigate } from 'react-router-dom';
 
 const Horse = () => {
+  const navigate = useNavigate();
   const [horses, setHorses] = useState([]);
   const [open, setOpen] = useState(false);
+  const [snackbar, setSnackbar] = useState({
+    message: '',
+    isOpen: false,
+    type: 'success'
+  });
   const [newHorse, setNewHorse] = useState({
     name: '',
     breed: '',
@@ -68,9 +76,21 @@ const Horse = () => {
       let deletePayload = {
         id: id
       }
-      await deleteHourse(deletePayload);
-      setHorses(horses.filter(horse => horse.id !== id));
+      const response = await deleteHourse(deletePayload);
+      if (response.status === 200) {
+        setSnackbar({
+          message: 'Horse deleted successfully',
+          isOpen: true,
+          type: 'success'
+        });
+        setHorses(horses.filter(horse => horse.id !== id));
+      }
     } catch (error) {
+      setSnackbar({
+        message: 'Error deleting horse',
+        isOpen: true,
+        type: 'error'
+      });
       console.error('Error deleting horse:', error);
     }
   };
@@ -97,6 +117,10 @@ const Horse = () => {
     } catch (error) {
       console.error('Error saving horse:', error);
     }
+  };
+
+  const handleNameClick = (horseId) => {
+    navigate(`/horse/details/${horseId}`);
   };
 
   return (
@@ -179,7 +203,14 @@ const Horse = () => {
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
               >
                 <TableCell>{horse.id}</TableCell>
-                <TableCell>{horse.name}</TableCell>
+                <TableCell>
+                  <Button
+                    onClick={() => handleNameClick(horse.id)}
+                    sx={{ textTransform: 'none', textAlign: 'left' }}
+                  >
+                    {horse.name}
+                  </Button>
+                </TableCell>
                 <TableCell>{horse.breed}</TableCell>
                 <TableCell>{horse.age}</TableCell>
                 <TableCell>{horse.gender ? 'Male' : 'Female'}</TableCell>
@@ -196,6 +227,11 @@ const Horse = () => {
           </TableBody>
         </Table>
       </TableContainer>
+      <Snackbar 
+        message={snackbar.message}
+        isOpen={snackbar.isOpen}
+        type={snackbar.type}
+      />
     </Box>
   );
 };

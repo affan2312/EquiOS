@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getEventCategory, createEventCategory } from '../../../Utils/apiServices';
+import Modal from '../../../Components/Modal';
+import Button from '../../../Components/Button';
+import Snackbar from '../../../Components/Snackbar';
 
 const Category = () => {
     const [category, setCategory] = useState(null);
@@ -81,14 +84,13 @@ const Category = () => {
     };
 
     return (
-        <div 
-            style={{ 
-                userSelect: 'none',  // Prevent text selection
-                WebkitUserSelect: 'none',
-                MozUserSelect: 'none',
-                msUserSelect: 'none'
-            }}
-        >
+        <div style={{ 
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            MozUserSelect: 'none',
+            msUserSelect: 'none',
+            padding: '24px'
+        }}>
             {videoUrl && (
                 <div style={{ 
                     marginTop: '2rem',
@@ -120,132 +122,63 @@ const Category = () => {
             
             <div style={{ marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                    <h1 style={{ fontSize: '2.5rem' }}>Category</h1>
-                    <button
+                    <h1 style={{ fontSize: '2.5rem', margin: 0 }}>Category</h1>
+                    <Button
                         onClick={() => setIsModalOpen(true)}
-                        style={{
-                            padding: '12px 24px',
-                            backgroundColor: '#007bff',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
-                            fontSize: '1rem',
-                            fontWeight: '500',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            transition: 'all 0.2s ease',
-                            boxShadow: '0 2px 4px rgba(0,123,255,0.2)',
-                            ':hover': {
-                                backgroundColor: '#0056b3',
-                                transform: 'translateY(-1px)',
-                                boxShadow: '0 4px 8px rgba(0,123,255,0.3)'
-                            }
-                        }}
+                        startIcon={
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        }
                     >
-                        <svg 
-                            width="20" 
-                            height="20" 
-                            viewBox="0 0 24 24" 
-                            fill="none" 
-                            stroke="currentColor" 
-                            strokeWidth="2" 
-                            strokeLinecap="round" 
-                            strokeLinejoin="round"
-                        >
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
                         Add Category
-                    </button>
+                    </Button>
                 </div>
             </div>
 
-            {/* Modal */}
-            {isModalOpen && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    backgroundColor: 'rgba(0,0,0,0.5)',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    zIndex: 1000
-                }}>
-                    <div style={{
-                        backgroundColor: 'white',
-                        padding: '20px',
+            <Modal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                title="Add New Category"
+                actions={
+                    <>
+                        <Button 
+                            variant="secondary" 
+                            onClick={() => setIsModalOpen(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button 
+                            variant="success" 
+                            onClick={handleSubmit}
+                        >
+                            Save
+                        </Button>
+                    </>
+                }
+            >
+                <input
+                    type="text"
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    placeholder="Enter category"
+                    style={{
+                        width: '100%',
+                        padding: '12px',
                         borderRadius: '8px',
-                        width: '400px'
-                    }}>
-                        <h2>Add New Category</h2>
-                        <input
-                            type="text"
-                            value={newCategory}
-                            onChange={(e) => setNewCategory(e.target.value)}
-                            placeholder="Enter category"
-                            style={{
-                                width: '100%',
-                                padding: '8px',
-                                marginTop: '10px',
-                                marginBottom: '20px',
-                                borderRadius: '4px',
-                                border: '1px solid #ddd'
-                            }}
-                        />
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                            <button
-                                onClick={() => setIsModalOpen(false)}
-                                style={{
-                                    padding: '8px 16px',
-                                    backgroundColor: '#6c757d',
-                                    color: 'white',
-                                    border: 'none',
-                                    borderRadius: '4px',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleSubmit}
-                                style={{
-                                    padding: '8px 16px',
-                                    backgroundColor: '#28a745',
-                                    color: 'white',
-                                    border: 'none',
-                                    borderRadius: '4px',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                Save
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                        border: '1px solid #ddd',
+                        fontSize: '1rem'
+                    }}
+                />
+            </Modal>
 
-            {/* Snackbar */}
-            {showSnackbar && (
-                <div style={{
-                    position: 'fixed',
-                    bottom: '20px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    backgroundColor: '#28a745',
-                    color: 'white',
-                    padding: '16px 24px',
-                    borderRadius: '4px',
-                    boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
-                    zIndex: 1000
-                }}>
-                    Category created successfully!
-                </div>
-            )}
+            <Snackbar
+                message="Category created successfully!"
+                isOpen={showSnackbar}
+                type="success"
+            />
 
             {category?.success && Array.isArray(category.data) && (
                 <div style={{

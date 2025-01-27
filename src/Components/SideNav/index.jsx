@@ -44,6 +44,7 @@ const SideNav = () => {
 
   return (
     <div className="side-nav" style={navStyles}>
+      <img src="https://alumnikenverse.blob.core.windows.net/images/logo1.svg" alt="Equios Logo" style={{ height: '40px',minHeight:'100px' }} />
       <button 
         style={toggleButtonStyles}
         onClick={() => setIsOpen(!isOpen)}

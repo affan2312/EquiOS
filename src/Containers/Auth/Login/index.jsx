@@ -1,13 +1,11 @@
-import { Alert, Box, Button, Container, Paper, Snackbar, TextField, Typography } from "@mui/material";
+import { Alert, Box, Container, Paper, Snackbar, TextField, Typography } from "@mui/material";
 import { useState } from "react";
-// import { useDispatch } from 'react-redux';
 import { useNavigate } from "react-router-dom";
-// import { login } from '../../../store/slices/authSlice';
 import { adminLogin } from "../../../Utils/apiServices";
+import Button from '../../../Components/Button';
 
 const Login = () => {
   const navigate = useNavigate();
-  // const dispatch = useDispatch();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -22,11 +20,8 @@ const Login = () => {
         password: formData.password,
         user_type: "Admin"
       });
-
-      console.log(response);
       
       if (response.data.success === true) {
-        // dispatch(login(response.data.user));
         localStorage.setItem('user', JSON.stringify(response.data.user));
         navigate('/riders');
       } else {
@@ -40,22 +35,38 @@ const Login = () => {
 
   return (
     <Container maxWidth="sm">
-      <Box
-        sx={{
-          marginTop: 8,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center'
-        }}
-      >
-        <Paper 
-          elevation={3}
-          sx={{
-            padding: 4,
-            width: '100%'
+      <Box sx={{
+        marginTop: 8,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center'
+      }}>
+        <img 
+          src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
+          alt="Equios Logo"
+          style={{ 
+            height: '60px', 
+            marginBottom: '2rem',
+            animation: 'fadeIn 0.5s ease-in'
           }}
-        >
-          <Typography component="h1" variant="h5" sx={{ mb: 3, textAlign: 'center' }}>
+        />
+        <Paper elevation={3} sx={{
+          padding: 4,
+          width: '100%',
+          borderRadius: '12px',
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          backdropFilter: 'blur(10px)'
+        }}>
+          <Typography 
+            component="h1" 
+            variant="h5" 
+            sx={{ 
+              mb: 3, 
+              textAlign: 'center',
+              fontWeight: 'bold',
+              color: '#333'
+            }}
+          >
             Admin Login
           </Typography>
           <form onSubmit={handleSubmit}>
@@ -69,6 +80,11 @@ const Login = () => {
               onChange={(e) => setFormData({...formData, email: e.target.value})}
               autoComplete="email"
               autoFocus
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '8px'
+                }
+              }}
             />
             <TextField
               margin="normal"
@@ -79,12 +95,20 @@ const Login = () => {
               value={formData.password}
               onChange={(e) => setFormData({...formData, password: e.target.value})}
               autoComplete="current-password"
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '8px'
+                }
+              }}
             />
             <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              sx={{ mt: 3, mb: 2 }}
+              style={{
+                width: '100%',
+                marginTop: '24px',
+                marginBottom: '16px',
+                padding: '12px'
+              }}
+              onClick={handleSubmit}
             >
               Sign In
             </Button>
@@ -97,7 +121,7 @@ const Login = () => {
         onClose={() => setError(false)}
       >
         <Alert severity="error" onClose={() => setError(false)}>
-          User not found
+          Invalid credentials
         </Alert>
       </Snackbar>
     </Container>

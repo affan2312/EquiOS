@@ -15,8 +15,12 @@ import {
   DialogContent,
   DialogActions,
   TextField,
+  IconButton,
 } from '@mui/material';
 import './Riders.css';
+import { useNavigate } from 'react-router-dom';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 // createRider
 
@@ -31,6 +35,7 @@ const Riders = () => {
     email: '',
     profile_picture: ''
   });
+  const navigate = useNavigate();
 
   useEffect(() => {
     getRiders().then((response) => {
@@ -76,6 +81,10 @@ const Riders = () => {
     } catch (error) {
       console.error('Error creating rider:', error);
     }
+  };
+
+  const handleNameClick = (riderId) => {
+    navigate(`/riders/details/${riderId}`);
   };
 
   return (
@@ -150,6 +159,7 @@ const Riders = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Profile Picture</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User Type</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -159,7 +169,14 @@ const Riders = () => {
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
               >
                 <TableCell>{rider.id}</TableCell>
-                <TableCell>{rider.user_id}</TableCell>
+                <TableCell>
+                  <Button
+                    onClick={() => handleNameClick(rider.id)}
+                    sx={{ textTransform: 'none', textAlign: 'left' }}
+                  >
+                    {rider.name}
+                  </Button>
+                </TableCell>
                 <TableCell>{rider.age}</TableCell>
                 <TableCell>
                   <img 
@@ -170,6 +187,14 @@ const Riders = () => {
                 </TableCell>
                 <TableCell>{rider.email}</TableCell>
                 <TableCell>{rider.user_type}</TableCell>
+                {/* <TableCell>
+                  <IconButton onClick={() => handleEdit(rider)} color="primary">
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton onClick={() => handleDelete(rider.id)} color="error">
+                    <DeleteIcon />
+                  </IconButton>
+                </TableCell> */}
               </TableRow>
             ))}
           </TableBody>
