@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getEventCategory, createEventCategory } from '../../../Utils/apiServices';
 
 const Category = () => {
@@ -9,6 +9,8 @@ const Category = () => {
     const [showSnackbar, setShowSnackbar] = useState(false);
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
+    const videoUrl = location.state?.videoUrl;
 
     const fetchCategory = async () => {
         try {
@@ -21,9 +23,40 @@ const Category = () => {
     };
 
     useEffect(() => {
+        // Prevent screen recording
+        const preventRecording = () => {
+            if (navigator.mediaDevices) {
+                navigator.mediaDevices.getDisplayMedia = async () => {
+                    throw new Error('Screen recording is not allowed');
+                };
+            }
+            
+            // Prevent screen capture
+            document.addEventListener('keydown', (e) => {
+                if (
+                    (e.ctrlKey || e.metaKey) && 
+                    (e.shiftKey) && 
+                    (e.key === 'I' || e.key === 'i' || e.key === 'P' || e.key === 'p')
+                ) {
+                    e.preventDefault();
+                }
+            });
+        };
+
+        preventRecording();
+
         if (id) {
             fetchCategory();
         }
+
+        // Disable right-click
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        // Clean up
+        return () => {
+            document.removeEventListener('contextmenu', (e) => e.preventDefault());
+            document.removeEventListener('keydown', () => {});
+        };
     }, [id]);
 
     const handleSubmit = async () => {
@@ -48,7 +81,43 @@ const Category = () => {
     };
 
     return (
-        <div>
+        <div 
+            style={{ 
+                userSelect: 'none',  // Prevent text selection
+                WebkitUserSelect: 'none',
+                MozUserSelect: 'none',
+                msUserSelect: 'none'
+            }}
+        >
+            {videoUrl && (
+                <div style={{ 
+                    marginTop: '2rem',
+                    marginBottom: '2rem',
+                    marginLeft: '2rem',
+                    marginRight: '2rem',
+                    borderRadius: '12px',
+                    overflow: 'hidden',
+                    boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                    backgroundColor: '#000'
+                }}>
+                    <video
+                        autoPlay
+                        loop
+                        muted
+                        style={{
+                            width: '100%',
+                            maxHeight: '600px',
+                            objectFit: 'cover',
+                            backgroundColor: '#000',
+                            display: 'block'
+                        }}
+                    >
+                        <source src={videoUrl} type="video/mp4" />
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            )}
+            
             <div style={{ marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                     <h1 style={{ fontSize: '2.5rem' }}>Category</h1>

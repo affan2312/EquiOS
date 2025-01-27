@@ -84,7 +84,11 @@ const ClubDetails = () => {
     const futureEvents = events.filter(event => new Date(event.event_date) >= currentDate);
 
     const handleEventClick = (eventId) => {
-        navigate(`/clubs/category/${eventId}`);
+        navigate(`/clubs/category/${eventId}`, { 
+            state: { 
+                videoUrl: events.find(event => event.id === eventId)?.event_video 
+            } 
+        });
     };
 
     return (
@@ -128,15 +132,19 @@ const ClubDetails = () => {
                             }}
                             onClick={() => handleEventClick(event.id)}
                         >
-                            {event.event_video ? (
+                            {event.image ? (
                                 <CardMedia
-                                    component="video"
-                                    autoPlay
-                                    loop
-                                    muted
-                                    playsInline
-                                    sx={{ height: 200 }}
-                                    src={event.event_video}
+                                    component="img"
+                                    height="200"
+                                    image={event.image}
+                                    alt={event.event_name}
+                                    sx={{
+                                        objectFit: 'cover',
+                                        transition: 'transform 0.3s',
+                                        '&:hover': {
+                                            transform: 'scale(1.05)'
+                                        }
+                                    }}
                                 />
                             ) : (
                                 <CardMedia
@@ -193,17 +201,7 @@ const ClubDetails = () => {
                             }}
                             onClick={() => handleEventClick(event.id)}
                         >
-                            {event.event_video ? (
-                                <CardMedia
-                                    component="video"
-                                    autoPlay
-                                    loop
-                                    muted
-                                    playsInline
-                                    sx={{ height: 200 }}
-                                    src={event.event_video}
-                                />
-                            ) : (
+                            {event.image ? (    
                                 <CardMedia
                                     component="img"
                                     height="200"
@@ -217,17 +215,18 @@ const ClubDetails = () => {
                                         }
                                     }}
                                 />
+                            ) : (
+                                <CardMedia
+                                    component="video"
+                                    autoPlay
+                                    loop
+                                    muted
+                                    playsInline
+                                    sx={{ height: 200 }}
+                                    src={event.event_video}
+                                />
                             )}
-                            <CardContent>
-                                <Typography variant="h6" component="div" noWrap>
-                                    {event.event_name}
-                                </Typography>
-                                {event.event_date && (
-                                    <Typography variant="body2" color="text.secondary">
-                                        {new Date(event.event_date).toLocaleDateString()}
-                                    </Typography>
-                                )}
-                            </CardContent>
+
                         </Card>
                     </MuiGrid>
                 ))}
