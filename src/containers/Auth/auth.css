@@ -1,0 +1,23 @@
+.auth-container {
+  background-image: url('https://turbostart.blob.core.windows.net/turbostart/vecteezy_ai-generated-a-rider-and-horse-soaring-over-a-series-of_35472941.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+}
+
+.auth-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
