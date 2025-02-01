@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Box,
   Container,
@@ -8,9 +8,15 @@ import {
   Link,
   CssBaseline
 } from '@mui/material';
+import { AuthContext } from '../../context/authContext';
 import './auth.css';
-
+import { loginUser, registerUser } from '../../utils/apiServices';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { Navigate, useNavigate } from 'react-router-dom';
+// import { loginUser, registerUser } from '../../utils/apiServices';
 const Auth = () => {
+    const { dispatch } = useContext(AuthContext);
     const [isLogin, setIsLogin] = useState(true);
     const [formData, setFormData] = useState({
         email: '',
@@ -18,9 +24,16 @@ const Auth = () => {
         name: ''
     });
 
-    const handleSubmit = (e) => {
+    const navigate = useNavigate();
+
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // Add auth logic here
+        if (isLogin) {
+            await handleLogin();
+        } else {
+            await handleRegister();
+        }
     }
 
     const handleChange = (e) => {
@@ -30,8 +43,47 @@ const Auth = () => {
         });
     }
 
+    const handleLogin = async () => {
+        try {
+            const response = await loginUser(formData);
+            console.log(response);
+            if (response?.success === true) {
+                toast.success('Login successful');
+                dispatch({
+                    type:'LOGIN',
+                    payload:{
+                        user:response?.data?.data?.user,
+                        accessToken:response?.data?.data?.token,
+                        refreshToken:response?.data?.data?.refresh_token,
+                    }
+                })
+                navigate('/home');
+            } else {
+                toast.error(response?.error || 'Login failed');
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            toast.error('Login failed');
+        }
+    }
+
+    const handleRegister = async () => {
+        try {
+            const response = await registerUser(formData);
+            if (response?.success === true) {
+                toast.success('Registration successful');
+            } else {
+                toast.error(response?.error || 'Registration failed');
+            }
+        } catch (error) {
+            console.error('Registration error:', error); 
+            toast.error('Registration failed');
+        }
+    }
+
     return (
         <div className="auth-container">
+            <ToastContainer  position='bottom-left'/>
             <Container component="main" maxWidth="xs">
                 <CssBaseline />
                 <Box

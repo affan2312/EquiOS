@@ -1,10 +1,12 @@
-import logo from './logo.svg';
 import './App.css';
 import MainLayout from './containers/Mainlayout';
+import { AuthContextProvider } from './context/authContext';
 
 function App() {
   return (
-   <MainLayout />
+    <AuthContextProvider>
+      <MainLayout />
+    </AuthContextProvider>
   );
 }
 
