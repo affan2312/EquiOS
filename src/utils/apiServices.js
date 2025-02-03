@@ -49,4 +49,8 @@ const registerUser = async (data) => {
     return axiosInstance.post('/auth/user_register', data);
 }
 
-export { loginUser, registerUser };
+const getClubs = async()=>{
+    return axiosInstance.get(`/club/get_all_clubs`);
+}
+
+export { loginUser, registerUser, getClubs };

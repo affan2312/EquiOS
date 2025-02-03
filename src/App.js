@@ -1,12 +1,15 @@
 import './App.css';
-import MainLayout from './containers/Mainlayout';
+import { BrowserRouter } from "react-router-dom";
+import MainLayout from "./containers/Mainlayout";
 import { AuthContextProvider } from './context/authContext';
 
 function App() {
   return (
-    <AuthContextProvider>
-      <MainLayout />
-    </AuthContextProvider>
+    <BrowserRouter>
+      <AuthContextProvider>
+        <MainLayout />
+      </AuthContextProvider>
+    </BrowserRouter>
   );
 }
 

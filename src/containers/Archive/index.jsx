@@ -1,9 +1,14 @@
+import React from 'react';
+import { ContentContainer, PageWrapper } from '../../components/GlobalContainer';
+
 const Archive = () => {
     return (
-        <div>
-            <h1>Archive</h1>
-        </div>
-    )
-}
+        <PageWrapper>
+            <ContentContainer>
+            
+            </ContentContainer>
+        </PageWrapper>
+    );
+};
 
 export default Archive;

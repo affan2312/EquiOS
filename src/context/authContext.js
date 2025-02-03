@@ -9,7 +9,6 @@ export const initialState = {
 export const reducer = (state, action) => {
   switch (action.type) {
     case 'LOGIN':
-      console.log(action,'sdiuniuniu');
       localStorage.setItem('user', JSON.stringify(action.payload.user));
       localStorage.setItem('accessToken', action.payload.accessToken);
       localStorage.setItem('refreshToken', action.payload.refreshToken);
@@ -40,12 +39,17 @@ export const AuthContextProvider = (props) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   useEffect(() => {
-    const user = JSON?.parse(localStorage?.getItem('user'));
-    if (user) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    const accessToken = localStorage.getItem('accessToken');
+    const refreshToken = localStorage.getItem('refreshToken');
+    
+    if (user && accessToken && refreshToken) {
       dispatch({
         type: 'LOGIN',
         payload: {
           user,
+          accessToken,
+          refreshToken
         },
       });
     }

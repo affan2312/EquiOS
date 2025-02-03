@@ -1,9 +1,14 @@
+import React from 'react';
+import { ContentContainer, PageWrapper } from '../../components/GlobalContainer';
+
 const Stats = () => {
     return (
-        <div>
-            <h1>Stats</h1>
-        </div>
-    )
-}
+        <PageWrapper>
+            <ContentContainer>
+              
+            </ContentContainer>
+        </PageWrapper>
+    );
+};
 
 export default Stats;

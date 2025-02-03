@@ -1,9 +1,18 @@
+import { Box } from '@mui/material';
+import React, { useState } from 'react';
+
 const SeasonalCalendar = () => {
-    return (
-        <div>
-            <h1>Seasonal Calendar</h1>
-        </div>
-    )
-}
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  const handleDateChange = (date) => {
+    setSelectedDate(date);
+  };
+
+  return (
+    <Box sx={{ maxWidth: 540, margin: 'auto' }}>
+     
+    </Box>
+  );
+};
 
 export default SeasonalCalendar;
