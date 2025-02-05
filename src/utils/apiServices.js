@@ -53,4 +53,12 @@ const getClubs = async()=>{
     return axiosInstance.get(`/club/get_all_clubs`);
 }
 
-export { loginUser, registerUser, getClubs };
+const getHorseStats = async()=>{
+    return axiosInstance.get(`/user/get_horses`);
+}
+
+const getRiderStats = async()=>{
+    return axiosInstance.get(`/auth/get_riders`);
+}
+
+export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats };
