@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   AppBar,
   Box,
@@ -7,11 +7,11 @@ import {
   Typography,
   Menu,
   MenuItem,
-  Avatar
-} from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import { useContext, useState } from 'react';
-import { AuthContext } from '../../context/authContext';
+  Avatar,
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import { useContext, useState } from "react";
+import { AuthContext } from "../../context/authContext";
 
 const MenuAppBar = ({ toggleSidebar }) => {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -26,13 +26,16 @@ const MenuAppBar = ({ toggleSidebar }) => {
   };
 
   const handleLogout = () => {
-    dispatch({ type: 'LOGOUT' });
+    dispatch({ type: "LOGOUT" });
     handleClose();
   };
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+      <AppBar
+        position="fixed"
+        sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+      >
         <Toolbar>
           <IconButton
             size="large"
@@ -48,10 +51,7 @@ const MenuAppBar = ({ toggleSidebar }) => {
             Equios Rider
           </Typography>
           <div>
-            <IconButton
-              onClick={handleMenu}
-              color="inherit"
-            >
+            <IconButton onClick={handleMenu} color="inherit">
               <Avatar sx={{ width: 32, height: 32 }} />
             </IconButton>
             <Menu

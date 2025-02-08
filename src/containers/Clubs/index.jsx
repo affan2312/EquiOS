@@ -4,9 +4,10 @@ import {
 import React, { useEffect, useState } from 'react';
 import GenericTable from '../../components/GenericTable';
 import { getClubs } from '../../utils/apiServices';
-
+import { useNavigate } from 'react-router-dom';
 const Clubs = () => {
     const [clubs, setClubs] = useState([]);
+    const navigate = useNavigate();
 
     useEffect(() => {
         getClubs().then((res) => {
@@ -18,7 +19,6 @@ const Clubs = () => {
         {
             label: 'Image',
             field: 'image',
-
             render: (row) => (
                 <img
                     src={row.image}
@@ -33,7 +33,19 @@ const Clubs = () => {
         },
         {
             label: 'Name',
-            field: 'name'
+            field: 'name',
+            render: (row) => (
+                <span
+                    onClick={() => navigate(`/clubs/${row.id}`)}
+                    style={{
+                        cursor: "pointer",
+                        color: "#1976d2",
+                        textDecoration: "underline",
+                    }}
+                >
+                    {row.name}
+                </span>
+            )
         },
         {
             label: 'Location',
@@ -60,7 +72,21 @@ const Clubs = () => {
         },
         {
             label: 'Name',
-            field: 'name'
+            field: 'name',
+            render: (row) => (
+                <span
+                    onClick={() => navigate(`/clubs/${row.id}`)}
+                    style={{
+                        cursor: "pointer",
+                        color: "#1976d2",
+                        textDecoration: "underline",
+                    }}
+                >
+                    {row.name}
+                </span>
+            )
+    
+
         },
         {
             label: 'Location',

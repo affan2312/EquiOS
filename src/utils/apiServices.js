@@ -61,4 +61,26 @@ const getRiderStats = async()=>{
     return axiosInstance.get(`/auth/get_riders`);
 }
 
-export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats };
+const getHorseResults = async(horse_id)=>{
+    return axiosInstance.get(`/event/get_eventResultByHorseId?horse_id=${horse_id}`);
+}
+
+const getRiderResults = async(rider_id)=>{
+    return axiosInstance.get(`/event/get_eventResultByHorseId?rider_id=${rider_id}`);
+}
+
+const getPastEvents = async()=>{
+    return axiosInstance.get(`/event/getAllEvents`);
+}
+
+const getClubEvents = async(club_id)=>{
+    return axiosInstance.get(`/event/get_eventByClubId?club_id=${club_id}`);
+}
+
+
+const getEventCategories = async(event_id)=>{
+    return axiosInstance.get(`/event/get_eventCategoryByEventId?event_id=${event_id}`);
+}
+
+
+export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents };

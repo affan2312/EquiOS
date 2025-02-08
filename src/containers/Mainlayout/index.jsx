@@ -11,12 +11,17 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { Toolbar } from '@mui/material';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
+
 const HomePage = React.lazy(() => import("../HomePage"));
 const Clubs = React.lazy(() => import("../Clubs"));
 const SeasonalCalendar = React.lazy(() => import("../SeasonalCalendar"));
 const Stats = React.lazy(() => import("../Stats"));
 const Archive = React.lazy(() => import("../Archive"));
-const MenuAppBar = React.lazy(() => import("../../components/MenuAppBar"));
+const HorseDetails = React.lazy(() => import("../Stats/HorseStats/Details"));
+const RiderDetails = React.lazy(() => import("../Stats/RiderStats/Details"));
+const Category = React.lazy(() => import("../Archive/Category"));
+const ClubEvents = React.lazy(() => import("../Clubs/Details"));
+
 
 const drawerWidth = 200;
 
@@ -75,9 +80,15 @@ export default function MainLayout() {
                             <Route path="/seasonal-calendar" element={isAuthenticated ? <SeasonalCalendar /> : <Navigate to="/" />} />
                             <Route path="/stats" element={isAuthenticated ? <Stats /> : <Navigate to="/" />} />
                             <Route path="/archive" element={isAuthenticated ? <Archive /> : <Navigate to="/" />} />
+                            <Route path="/horse-stats/:horseId" element={isAuthenticated ? <HorseDetails /> : <Navigate to="/" />} />
+                            <Route path="/rider-stats/:riderId" element={isAuthenticated ? <RiderDetails /> : <Navigate to="/" />} />
+                            <Route path="/archive/:eventId" element={isAuthenticated ? <Category /> : <Navigate to="/" />} />
+                            <Route path="/clubs/:clubId" element={isAuthenticated ? <ClubEvents /> : <Navigate to="/" />} />
                         </Routes>
                     </Suspense>
                 </Box>
+
+
             </Box>
         </ThemeProvider>
     );
