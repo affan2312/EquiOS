@@ -15,7 +15,8 @@ const SideNavigation = ({ open, onToggle }) => {
   const drawerWidth = open ? 240 : 80;
 
   const isActiveRoute = (path) => {
-    return location.pathname === `/${path.toLowerCase().replace(" ", "-")}`;
+    const normalizedPath = path.toLowerCase().replace(" ", "-");
+    return location.pathname.startsWith(`/${normalizedPath}`);
   };
 
   return (
