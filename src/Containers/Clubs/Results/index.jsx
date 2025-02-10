@@ -92,14 +92,25 @@ const EventResults = () => {
                 display: 'flex', 
                 justifyContent: 'space-between', 
                 alignItems: 'center',
-                marginBottom: '24px'
+                marginBottom: '24px',
+                marginTop: '30px',
+                flexWrap: 'wrap',
+                gap: '16px'
             }}>
-                <h1 style={{ margin: 0, fontSize: '24px', fontWeight: '500' }}>Results</h1>
+                <h1 style={{ 
+                    margin: 0, 
+                    fontSize: '24px', 
+                    fontWeight: '500',
+                    flexShrink: 0
+                }}>Results</h1>
                 <Button 
                     type="primary" 
                     onClick={() => setIsModalOpen(true)}
                     size="large"
-                    style={{ borderRadius: '6px' }}
+                    style={{ 
+                        borderRadius: '6px',
+                        flexShrink: 0
+                    }}
                 >
                     Add Result
                 </Button>
@@ -179,15 +190,11 @@ const EventResults = () => {
                         label="Rank"
                         rules={[{ required: true }]}
                     >
-                        {/* <Select>
-                            {[1,2,3,4,5,6,7,8,9,10].map(num => (
-                                <Select.Option key={num} value={num}>
-                                    {num}
-                                </Select.Option>
-                            ))}
-                        </Select> */}
-                        <Input type="number" />
-                        {/* <Input> */}
+                        <Input 
+                            type="number" 
+                            min={1}
+                            placeholder="Enter rank"
+                        />
                     </Form.Item>
 
                     <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>

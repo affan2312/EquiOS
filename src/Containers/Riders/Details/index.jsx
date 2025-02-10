@@ -16,7 +16,7 @@ import {
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 
 const RiderDetails = () => {
-  const { id } = useParams();
+  const { riderId } = useParams();
   const [results, setResults] = useState([]);
   const [stats, setStats] = useState([]);
   const [medals, setMedals] = useState({ gold: 0, silver: 0, bronze: 0 });
@@ -24,21 +24,23 @@ const RiderDetails = () => {
   useEffect(() => {
     const fetchResults = async () => {
       try {
-        const response = await getRiderResults(id);
+        const response = await getRiderResults(riderId);
         setResults(response.data.data);
         processStats(response.data.data);
         calculateMedals(response.data.data);
       } catch (error) {
         console.error('Error fetching rider results:', error);
       }
+
     };
 
     fetchResults();
-  }, [id]);
+  }, [riderId]);
 
   const calculateMedals = (data) => {
     const medalCount = {
       gold: 0,
+
       silver: 0,
       bronze: 0
     };
