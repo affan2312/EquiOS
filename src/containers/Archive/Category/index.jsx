@@ -73,7 +73,9 @@ const Category = () => {
             WebkitUserSelect: 'none',
             MozUserSelect: 'none',
             msUserSelect: 'none',
-            padding: '24px'
+            padding: '24px',
+            height: '100vh',
+            overflowY: 'auto'
         }}>
             {location.state?.videoUrl && (
                 <div style={{ 

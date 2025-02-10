@@ -7,12 +7,18 @@ import { useNavigate } from "react-router-dom";
 const HorseStats = () => {
   const navigate = useNavigate();
   const [horseStats, setHorseStats] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     getHorseStats().then((res) => {
       setHorseStats(res.data?.data);
     });
   }, []);
+
+  const filteredHorseStats = horseStats.filter(horse => 
+    horse.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    horse.breed.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const columns = [
     {
@@ -99,9 +105,29 @@ const HorseStats = () => {
 
   return (
     <Box>
+      <Box sx={{ 
+        mb: 2, 
+        display: 'flex', 
+        justifyContent: 'flex-end' 
+      }}>
+        <input
+          type="text"
+          placeholder="Search horses..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          style={{
+            width: '250px',
+            padding: '8px 12px',
+            fontSize: '14px',
+            border: '1px solid #ccc',
+            borderRadius: '4px',
+            marginBottom: '16px'
+          }}
+        />
+      </Box>
       <GenericTable
         columns={columns}
-        data={horseStats}
+        data={filteredHorseStats}
         mobileConfig={mobileConfig}
       />
     </Box>

@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 const RiderStats = () => {
   const [riderStats, setRiderStats] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -13,6 +14,11 @@ const RiderStats = () => {
       setRiderStats(res.data?.data);
     });
   }, []);
+
+  const filteredRiderStats = riderStats.filter(rider => 
+    rider.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    rider.email.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const columns = [
     {
@@ -97,9 +103,29 @@ const RiderStats = () => {
 
   return (
     <Box>
+      <Box sx={{ 
+        mb: 2, 
+        display: 'flex', 
+        justifyContent: 'flex-end' 
+      }}>
+        <input
+          type="text"
+          placeholder="Search riders..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          style={{
+            width: '250px',
+            padding: '8px 12px',
+            fontSize: '14px',
+            border: '1px solid #ccc',
+            borderRadius: '4px',
+            marginBottom: '16px'
+          }}
+        />
+      </Box>
       <GenericTable
         columns={columns}
-        data={riderStats}
+        data={filteredRiderStats}
         mobileConfig={mobileConfig}
       />
     </Box>

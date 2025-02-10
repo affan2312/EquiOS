@@ -8,15 +8,29 @@ import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import MenuIcon from "@mui/icons-material/Menu";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import LogoutIcon from '@mui/icons-material/Logout';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import { useContext, useState } from "react";
+import { AuthContext } from "../../context/authContext";
 
 const SideNavigation = ({ open, onToggle }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const drawerWidth = open ? 240 : 80;
+  const { dispatch } = useContext(AuthContext);
 
   const isActiveRoute = (path) => {
     const normalizedPath = path.toLowerCase().replace(" ", "-");
     return location.pathname.startsWith(`/${normalizedPath}`);
+  };
+
+  // const handleSignOut = () => {
+  //   navigate('/login');
+  // };
+
+  const handleLogout = () => {
+    dispatch({ type: "LOGOUT" });
+    // handleClose();
   };
 
   return (
@@ -72,42 +86,72 @@ const SideNavigation = ({ open, onToggle }) => {
         </IconButton>
       </Box>
 
-      <List sx={{ mt: 2, display: open ? "block" : "none" }}>
-        {["Home", "Clubs", "Seasonal Calendar", "Stats", "Archive"].map(
-          (text) => (
-            <ListItem
-              button
-              key={text}
-              onClick={() =>
-                navigate(`/${text.toLowerCase().replace(" ", "-")}`)
-              }
-              sx={{
-                mb: 1,
-                mx: 1,
-                borderRadius: "8px",
-                backgroundColor: isActiveRoute(text)
-                  ? "primary.main"
-                  : "transparent",
-                color: isActiveRoute(text) ? "white" : "text.primary",
-                "&:hover": {
-                  backgroundColor: isActiveRoute(text)
-                    ? "primary.dark"
-                    : "action.hover",
-                },
-              }}
-            >
-              <ListItemText
-                primary={text}
+      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <List sx={{ mt: 2, display: open ? "block" : "none", flexGrow: 1 }}>
+          {["Home", "Clubs", "Seasonal Calendar", "Stats", "Archive"].map(
+            (text) => (
+              <ListItem
+                button
+                key={text}
+                onClick={() =>
+                  navigate(`/${text.toLowerCase().replace(" ", "-")}`)
+                }
                 sx={{
-                  "& .MuiTypography-root": {
-                    fontWeight: isActiveRoute(text) ? 600 : 400,
+                  mb: 1,
+                  mx: 1,
+                  borderRadius: "8px",
+                  backgroundColor: isActiveRoute(text)
+                    ? "primary.main"
+                    : "transparent",
+                  color: isActiveRoute(text) ? "white" : "text.primary",
+                  "&:hover": {
+                    backgroundColor: isActiveRoute(text)
+                      ? "primary.dark"
+                      : "action.hover",
                   },
                 }}
-              />
-            </ListItem>
-          )
-        )}
-      </List>
+              >
+                <ListItemText
+                  primary={text}
+                  sx={{
+                    "& .MuiTypography-root": {
+                      fontWeight: isActiveRoute(text) ? 600 : 400,
+                    },
+                  }}
+                />
+              </ListItem>
+            )
+          )}
+        </List>
+
+        <List sx={{ display: open ? "block" : "none", mt: 'auto' }}>
+          <ListItem
+            button
+            onClick={handleLogout}
+            sx={{
+              mb: 2,
+              mx: 1,
+              borderRadius: "8px",
+              "&:hover": {
+                backgroundColor: "action.hover",
+              },
+            }}
+          >
+            <ListItemIcon>
+              <LogoutIcon color="error" />
+            </ListItemIcon>
+            <ListItemText 
+              primary="Sign Out" 
+              sx={{ 
+                color: 'error.main',
+                "& .MuiTypography-root": {
+                  fontWeight: 500,
+                },
+              }} 
+            />
+          </ListItem>
+        </List>
+      </Box>
     </Drawer>
   );
 };

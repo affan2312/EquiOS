@@ -7,6 +7,7 @@ import { getClubs } from '../../utils/apiServices';
 import { useNavigate } from 'react-router-dom';
 const Clubs = () => {
     const [clubs, setClubs] = useState([]);
+    const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -14,6 +15,12 @@ const Clubs = () => {
             setClubs(res.data?.data);
         });
     }, []);
+
+    // Add search filter function
+    const filteredClubs = clubs.filter(club => 
+        club.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        club.location.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
     const columns = [
         {
@@ -97,11 +104,31 @@ const Clubs = () => {
     return (
         <>
         <Box>
-        <GenericTable 
-                    columns={columns} 
-                    data={clubs} 
-                    mobileConfig={mobileConfig}
+            <Box sx={{ 
+                mb: 2, 
+                display: 'flex', 
+                justifyContent: 'flex-end' 
+            }}>
+                <input
+                    type="text"
+                    placeholder="Search clubs..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{
+                        width: '250px',
+                        padding: '8px 12px',
+                        fontSize: '14px',
+                        border: '1px solid #ccc',
+                        borderRadius: '4px',
+                        marginBottom: '16px'
+                    }}
                 />
+            </Box>
+            <GenericTable 
+                columns={columns} 
+                data={filteredClubs} 
+                mobileConfig={mobileConfig}
+            />
         </Box>
         </>
     );
