@@ -88,7 +88,7 @@ const SideNavigation = ({ open, onToggle }) => {
 
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <List sx={{ mt: 2, display: open ? "block" : "none", flexGrow: 1 }}>
-          {["Home", "Clubs", "Seasonal Calendar", "Stats", "Archive"].map(
+          {[ "Archive", "Dashboard", "Clubs", "Seasonal Calendar", "Stats"].map(
             (text) => (
               <ListItem
                 button

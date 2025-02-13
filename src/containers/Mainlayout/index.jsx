@@ -74,8 +74,8 @@ export default function MainLayout() {
                     <Toolbar />
                     <Suspense fallback={<LoadingFallback />}>
                         <Routes>
-                            <Route path="/" element={isAuthenticated ? <Navigate to="/home" /> : <Auth />} />
-                            <Route path="/home" element={isAuthenticated ? <HomePage /> : <Navigate to="/" />} />
+                            <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Auth />} />
+                            <Route path="/dashboard" element={isAuthenticated ? <HomePage /> : <Navigate to="/" />} />
                             <Route path="/clubs" element={isAuthenticated ? <Clubs /> : <Navigate to="/" />} />
                             <Route path="/seasonal-calendar" element={isAuthenticated ? <SeasonalCalendar /> : <Navigate to="/" />} />
                             <Route path="/stats" element={isAuthenticated ? <Stats /> : <Navigate to="/" />} />
