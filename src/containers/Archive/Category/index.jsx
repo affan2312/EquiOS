@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getEventCategories } from '../../../utils/apiServices';
 // import { getEventCategory } from '../../../utils/apiServices';
 

@@ -7,16 +7,21 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import MenuIcon from "@mui/icons-material/Menu";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import CloseIcon from "@mui/icons-material/Close";
 import LogoutIcon from '@mui/icons-material/Logout';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
+import { useTheme, useMediaQuery } from "@mui/material";
+import AppBar from "@mui/material/AppBar";
+import Toolbar from "@mui/material/Toolbar";
 
 const SideNavigation = ({ open, onToggle }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const drawerWidth = open ? 240 : 80;
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const drawerWidth = 240;
   const { dispatch } = useContext(AuthContext);
 
   const isActiveRoute = (path) => {
@@ -24,19 +29,60 @@ const SideNavigation = ({ open, onToggle }) => {
     return location.pathname.startsWith(`/${normalizedPath}`);
   };
 
-  // const handleSignOut = () => {
-  //   navigate('/login');
-  // };
-
   const handleLogout = () => {
     dispatch({ type: "LOGOUT" });
-    // handleClose();
   };
 
-  return (
+  const navigationItems = ["Archive", "Dashboard", "Clubs", "Stats"];
+
+  // Mobile AppBar
+  const MobileAppBar = () => (
+    <AppBar 
+      position="fixed" 
+      sx={{ 
+        display: { sm: 'none' },
+        backgroundColor: 'white',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+        zIndex: (theme) => theme.zIndex.drawer + 1,
+      }}
+    >
+      <Toolbar sx={{ 
+        justifyContent: 'space-between',
+        minHeight: '56px',
+        px: 2
+      }}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <img
+            src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
+            alt="Equios Logo"
+            style={{
+              height: "24px",
+            }}
+          />
+        </Box>
+        <IconButton
+          edge="end"
+          color="primary"
+          onClick={onToggle}
+          sx={{
+            padding: 1,
+            '&:hover': {
+              backgroundColor: 'rgba(0, 0, 0, 0.04)'
+            }
+          }}
+        >
+          <MenuIcon />
+        </IconButton>
+      </Toolbar>
+    </AppBar>
+  );
+
+  // Desktop Drawer
+  const DesktopDrawer = () => (
     <Drawer
       variant="permanent"
       sx={{
+        display: { xs: 'none', sm: 'block' },
         width: drawerWidth,
         flexShrink: 0,
         "& .MuiDrawer-paper": {
@@ -46,113 +92,109 @@ const SideNavigation = ({ open, onToggle }) => {
           height: "100vh",
           backgroundColor: "#f5f5f5",
           borderRight: "1px solid #e0e0e0",
-          overflowX: "hidden",
-          transition: (theme) =>
-            theme.transitions.create(["width"], {
-              easing: theme.transitions.easing.sharp,
-              duration: theme.transitions.duration.enteringScreen,
-            }),
-          "@media (max-width: 768px)": {
-            width: open ? "180px" : "80px",
-          },
         },
       }}
     >
-      <Box
-        sx={{
-          padding: "20px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          borderBottom: "1px solid #e0e0e0",
-        }}
-      >
+      <Box sx={{ p: 2, borderBottom: "1px solid #e0e0e0" }}>
         <img
           src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
           alt="Equios Logo"
           style={{
-            maxWidth: open ? "150px" : "40px",
-            height: "100px",
+            maxWidth: "150px",
+            height: "auto",
           }}
         />
-        <IconButton
-          onClick={onToggle}
-          sx={{
-            marginLeft: open ? "8px" : "auto",
-            marginRight: open ? "0" : "auto",
+      </Box>
+      <NavigationList />
+    </Drawer>
+  );
+
+  // Mobile Drawer
+  const MobileDrawer = () => (
+    <Drawer
+      anchor="right"
+      open={open}
+      onClose={onToggle}
+      sx={{
+        display: { sm: 'none' },
+        "& .MuiDrawer-paper": {
+          width: "100%",
+          maxWidth: "300px",
+          backgroundColor: "#f5f5f5",
+        },
+      }}
+    >
+      <Box sx={{ 
+        p: 2, 
+        display: 'flex', 
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        borderBottom: "1px solid #e0e0e0"
+      }}>
+        <img
+          src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
+          alt="Equios Logo"
+          style={{
+            height: "30px",
           }}
-        >
-          {open ? <ChevronLeftIcon /> : <MenuIcon />}
+        />
+        <IconButton onClick={onToggle}>
+          <CloseIcon />
         </IconButton>
       </Box>
+      <NavigationList />
+    </Drawer>
+  );
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <List sx={{ mt: 2, display: open ? "block" : "none", flexGrow: 1 }}>
-          {[ "Archive", "Dashboard", "Clubs", "Seasonal Calendar", "Stats"].map(
-            (text) => (
-              <ListItem
-                button
-                key={text}
-                onClick={() =>
-                  navigate(`/${text.toLowerCase().replace(" ", "-")}`)
-                }
-                sx={{
-                  mb: 1,
-                  mx: 1,
-                  borderRadius: "8px",
-                  backgroundColor: isActiveRoute(text)
-                    ? "primary.main"
-                    : "transparent",
-                  color: isActiveRoute(text) ? "white" : "text.primary",
-                  "&:hover": {
-                    backgroundColor: isActiveRoute(text)
-                      ? "primary.dark"
-                      : "action.hover",
-                  },
-                }}
-              >
-                <ListItemText
-                  primary={text}
-                  sx={{
-                    "& .MuiTypography-root": {
-                      fontWeight: isActiveRoute(text) ? 600 : 400,
-                    },
-                  }}
-                />
-              </ListItem>
-            )
-          )}
-        </List>
-
-        <List sx={{ display: open ? "block" : "none", mt: 'auto' }}>
-          <ListItem
-            button
-            onClick={handleLogout}
+  // Navigation List Component
+  const NavigationList = () => (
+    <List sx={{ mt: 2, flexGrow: 1 }}>
+      {navigationItems.map((text) => (
+        <ListItem
+          button
+          key={text}
+          onClick={() => {
+            navigate(`/${text.toLowerCase().replace(" ", "-")}`);
+            if (isMobile) onToggle();
+          }}
+          sx={{
+            mb: 1,
+            mx: 1,
+            borderRadius: "8px",
+            backgroundColor: isActiveRoute(text)
+              ? "primary.main"
+              : "transparent",
+            color: isActiveRoute(text) ? "white" : "text.primary",
+            "&:hover": {
+              backgroundColor: isActiveRoute(text)
+                ? "primary.dark"
+                : "action.hover",
+            },
+          }}
+        >
+          <ListItemText
+            primary={text}
             sx={{
-              mb: 2,
-              mx: 1,
-              borderRadius: "8px",
-              "&:hover": {
-                backgroundColor: "action.hover",
+              "& .MuiTypography-root": {
+                fontWeight: isActiveRoute(text) ? 600 : 400,
               },
             }}
-          >
-            <ListItemIcon>
-              <LogoutIcon color="error" />
-            </ListItemIcon>
-            <ListItemText 
-              primary="Sign Out" 
-              sx={{ 
-                color: 'error.main',
-                "& .MuiTypography-root": {
-                  fontWeight: 500,
-                },
-              }} 
-            />
-          </ListItem>
-        </List>
-      </Box>
-    </Drawer>
+          />
+        </ListItem>
+      ))}
+    </List>
+  );
+
+  return (
+    <>
+      <MobileAppBar />
+      <DesktopDrawer />
+      <MobileDrawer />
+      <Box sx={{ 
+        display: { sm: 'none' },
+        height: '56px'
+      }} />
+    </>
   );
 };
 

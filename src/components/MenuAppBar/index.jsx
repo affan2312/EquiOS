@@ -1,19 +1,14 @@
 import React from "react";
 import {
-  AppBar,
-  Box,
-  Toolbar,
   IconButton,
-  Typography,
   Menu,
   MenuItem,
   Avatar,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
 
-const MenuAppBar = ({ toggleSidebar }) => {
+const MenuAppBar = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const { dispatch } = useContext(AuthContext);
 
@@ -31,41 +26,18 @@ const MenuAppBar = ({ toggleSidebar }) => {
   };
 
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <AppBar
-        position="fixed"
-        sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+    <div style={{ position: "absolute", right: "2%", top: "2%", zIndex: 1000 }}>
+      <IconButton onClick={handleMenu} color="inherit">
+        <Avatar sx={{ width: 32, height: 32 }} />
+      </IconButton>
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleClose}
       >
-        <Toolbar>
-          <IconButton
-            size="large"
-            edge="start"
-            color="inherit"
-            aria-label="menu"
-            sx={{ mr: 2 }}
-            onClick={toggleSidebar}
-          >
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Equios Rider
-          </Typography>
-          <div>
-            <IconButton onClick={handleMenu} color="inherit">
-              <Avatar sx={{ width: 32, height: 32 }} />
-            </IconButton>
-            <Menu
-              anchorEl={anchorEl}
-              open={Boolean(anchorEl)}
-              onClose={handleClose}
-            >
-              <MenuItem onClick={handleLogout}>Logout</MenuItem>
-            </Menu>
-          </div>
-        </Toolbar>
-      </AppBar>
-      <Toolbar /> {/* This creates space below fixed AppBar */}
-    </Box>
+        <MenuItem onClick={handleLogout}>Logout</MenuItem>
+      </Menu>
+    </div>
   );
 };
 

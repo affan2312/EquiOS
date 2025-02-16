@@ -26,12 +26,14 @@ const HorseStats = () => {
       field: "image",
       render: (row) => (
         <img
-          src={row.image || "/placeholder-horse.jpg"}
+          src={row.image || "https://flamestorageken42.blob.core.windows.net/flame-storage-ken42/3524835576024872-horse.jpg"}
           alt={row.name}
           style={{
             width: "100px",
             height: "60px",
             objectFit: "contain",
+            borderRadius: "50%",
+            border: "2px solid #eee"
           }}
         />
       ),
@@ -72,34 +74,57 @@ const HorseStats = () => {
       label: "Image",
       field: "image",
       renderMobile: (row) => (
-        <img
-          src={row.image || "/placeholder-horse.jpg"}
-          alt={row.name}
-          style={{
-            width: "100%",
-            height: "140px",
-            objectFit: "contain",
-            marginBottom: "8px",
-          }}
-        />
+        <Box onClick={() => navigate(`/horse-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+          <img
+            src={row.image || "https://flamestorageken42.blob.core.windows.net/flame-storage-ken42/3524835576024872-horse.jpg"}
+            alt={row.name}
+            style={{
+              width: "100%",
+              height: "140px",
+              objectFit: "contain",
+              borderRadius: "50%",
+              border: "2px solid #eee",
+              marginBottom: "8px",
+            }}
+          />
+        </Box>
       ),
     },
     {
       label: "Name",
       field: "name",
+      renderMobile: (row) => (
+        <Box onClick={() => navigate(`/horse-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+          {row.name}
+        </Box>
+      ),
     },
     {
       label: "Breed",
       field: "breed",
+      renderMobile: (row) => (
+        <Box onClick={() => navigate(`/horse-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+          {row.breed}
+        </Box>
+      ),
     },
     {
       label: "Age",
       field: "age",
+      renderMobile: (row) => (
+        <Box onClick={() => navigate(`/horse-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+          {row.age}
+        </Box>
+      ),
     },
     {
       label: "Gender",
       field: "gender",
-      render: (row) => (row.gender ? "Male" : "Female"),
+      renderMobile: (row) => (
+        <Box onClick={() => navigate(`/horse-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+          {row.gender ? "Male" : "Female"}
+        </Box>
+      ),
     },
   ];
 
@@ -108,7 +133,12 @@ const HorseStats = () => {
       <Box sx={{ 
         mb: 2, 
         display: 'flex', 
-        justifyContent: 'flex-end' 
+        justifyContent: 'flex-end',
+        position: { xs: 'sticky', sm: 'static' },
+        top: { xs: '48px', sm: 'auto' },
+        backgroundColor: 'white',
+        zIndex: 999,
+        padding: { xs: '8px 16px', sm: 0 },
       }}>
         <input
           type="text"
@@ -116,12 +146,14 @@ const HorseStats = () => {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           style={{
-            width: '250px',
-            padding: '8px 12px',
-            fontSize: '14px',
+            width: '100%',
+            maxWidth: '350px',
+            padding: '12px 16px',
+            fontSize: '16px',
             border: '1px solid #ccc',
-            borderRadius: '4px',
-            marginBottom: '16px'
+            borderRadius: '8px',
+            marginBottom: '16px',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
           }}
         />
       </Box>

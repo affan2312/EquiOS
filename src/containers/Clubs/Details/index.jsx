@@ -26,7 +26,7 @@ const ClubEvents = () => {
 
     return (
        <>
-       
+            <div style={{ height: '100%', overflow: 'auto' }}>
             <Typography variant="h4" sx={{ mb: 4 }}>Archive</Typography>
             <Grid container spacing={3}>
                 {events.map((event) => (
@@ -63,6 +63,8 @@ const ClubEvents = () => {
                     </Grid>
                 ))}
             </Grid>
+            </div>
+
         </>
 
     );

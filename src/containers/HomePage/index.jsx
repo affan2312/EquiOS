@@ -12,6 +12,9 @@ const StyledPaper = styled(Paper)(({ theme }) => ({
   borderRadius: 16,
   boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
   background: 'linear-gradient(145deg, #ffffff 0%, #f9fafb 100%)',
+  [theme.breakpoints.down('sm')]: {
+    padding: theme.spacing(2),
+  }
 }));
 
 const StatsCard = styled(Card)(({ theme }) => ({
@@ -23,6 +26,9 @@ const StatsCard = styled(Card)(({ theme }) => ({
   '&:hover': {
     transform: 'translateY(-4px)',
   },
+  [theme.breakpoints.down('sm')]: {
+    padding: theme.spacing(1),
+  }
 }));
 
 const HomePage = () => {
@@ -140,85 +146,164 @@ const HomePage = () => {
   ];
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, margin: '0 auto' }}>
-      <StyledPaper elevation={0} sx={{ mb: 4 }}>
-        <Grid container spacing={4} alignItems="center">
-          <Grid item xs={12} md={3} sx={{ textAlign: 'center' }}>
+    <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, margin: '0 auto' }}>
+      {/* Desktop View */}
+      <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+        <StyledPaper elevation={0} sx={{ mb: 4 }}>
+          <Grid container spacing={4} alignItems="center">
+            <Grid item xs={12} md={3} sx={{ textAlign: 'center' }}>
+              <Avatar
+                src={userProfile.profile_picture}
+                alt={userProfile.name}
+                sx={{
+                  width: 180,
+                  height: 180,
+                  margin: 'auto',
+                  border: '4px solid white',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={9}>
+              <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
+                {userProfile.name}
+              </Typography>
+              <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
+                {userProfile.email}
+              </Typography>
+              {userProfile.age && (
+                <Typography variant="body1" color="text.secondary">
+                  Age: {userProfile.age}
+                </Typography>
+              )}
+            </Grid>
+          </Grid>
+        </StyledPaper>
+
+        {/* Rest of desktop view remains unchanged */}
+        <StyledPaper elevation={0} sx={{ mb: 4 }}>
+          <Typography variant="h4" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
+            Achievements
+          </Typography>
+          <Grid container spacing={3} sx={{ mb: 4 }}>
+            {/* Existing medal cards */}
+            <Grid item xs={12}>
+              <Box sx={{ 
+                display: 'flex', 
+                justifyContent: 'center',
+                gap: 3,
+                mt: 2 
+              }}>
+                <Box sx={{ textAlign: 'center' }}>
+                  <EmojiEventsIcon sx={{ color: "#FFD700", fontSize: 40 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 600 }}>
+                    {medals.gold}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Gold
+                  </Typography>
+                </Box>
+                <Box sx={{ textAlign: 'center' }}>
+                  <EmojiEventsIcon sx={{ color: "#C0C0C0", fontSize: 40 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 600 }}>
+                    {medals.silver}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Silver
+                  </Typography>
+                </Box>
+                <Box sx={{ textAlign: 'center' }}>
+                  <EmojiEventsIcon sx={{ color: "#CD7F32", fontSize: 40 }} />
+                  <Typography variant="h5" sx={{ fontWeight: 600 }}>
+                    {medals.bronze}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Bronze
+                  </Typography>
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        </StyledPaper>
+      </Box>
+
+      {/* Mobile View */}
+      <Box sx={{ display: { xs: 'block', md: 'none' } }}>
+        <StyledPaper elevation={0} sx={{ mb: 4 }}>
+          <Box sx={{ textAlign: 'center', mb: 3 }}>
             <Avatar
               src={userProfile.profile_picture}
               alt={userProfile.name}
               sx={{
-                width: 180,
-                height: 180,
+                width: 120,
+                height: 120,
                 margin: 'auto',
                 border: '4px solid white',
                 boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
               }}
             />
-          </Grid>
-          <Grid item xs={12} md={9}>
-            <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
+            <Typography variant="h5" sx={{ 
+              mt: 2,
+              fontWeight: 600,
+            }}>
               {userProfile.name}
             </Typography>
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>
               {userProfile.email}
             </Typography>
             {userProfile.age && (
-              <Typography variant="body1" color="text.secondary">
+              <Typography variant="body2" color="text.secondary">
                 Age: {userProfile.age}
               </Typography>
             )}
-          </Grid>
-        </Grid>
-      </StyledPaper>
 
-      <Typography variant="h4" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
-        Achievements
-      </Typography>
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={4}>
-          <StatsCard>
-            <CardContent>
-              <EmojiEventsIcon sx={{ color: "#FFD700", fontSize: 56, mb: 2 }} />
-              <Typography variant="h4" sx={{ fontWeight: 600 }}>
-                {medals.gold}
-              </Typography>
-              <Typography variant="h6" color="text.secondary">
-                Gold Medals
-              </Typography>
-            </CardContent>
-          </StatsCard>
-        </Grid>
-        <Grid item xs={12} sm={4}>
-          <StatsCard>
-            <CardContent>
-              <EmojiEventsIcon sx={{ color: "#C0C0C0", fontSize: 56, mb: 2 }} />
-              <Typography variant="h4" sx={{ fontWeight: 600 }}>
-                {medals.silver}
-              </Typography>
-              <Typography variant="h6" color="text.secondary">
-                Silver Medals
-              </Typography>
-            </CardContent>
-          </StatsCard>
-        </Grid>
-        <Grid item xs={12} sm={4}>
-          <StatsCard>
-            <CardContent>
-              <EmojiEventsIcon sx={{ color: "#CD7F32", fontSize: 56, mb: 2 }} />
-              <Typography variant="h4" sx={{ fontWeight: 600 }}>
-                {medals.bronze}
-              </Typography>
-              <Typography variant="h6" color="text.secondary">
-                Bronze Medals
-              </Typography>
-            </CardContent>
-          </StatsCard>
-        </Grid>
-      </Grid>
+            {/* Mobile Medals Section */}
+            <Box sx={{ 
+              display: 'flex', 
+              justifyContent: 'center',
+              gap: 3,
+              mt: 3
+            }}>
+              <Box sx={{ textAlign: 'center' }}>
+                <EmojiEventsIcon sx={{ color: "#FFD700", fontSize: 32 }} />
+                <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                  {medals.gold}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Gold
+                </Typography>
+              </Box>
+              <Box sx={{ textAlign: 'center' }}>
+                <EmojiEventsIcon sx={{ color: "#C0C0C0", fontSize: 32 }} />
+                <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                  {medals.silver}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Silver
+                </Typography>
+              </Box>
+              <Box sx={{ textAlign: 'center' }}>
+                <EmojiEventsIcon sx={{ color: "#CD7F32", fontSize: 32 }} />
+                <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                  {medals.bronze}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Bronze
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+        </StyledPaper>
+      </Box>
 
+      {/* Performance Stats Section (shown on both mobile and desktop) */}
       <StyledPaper elevation={0}>
-        <Typography variant="h4" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
+        <Typography variant="h4" gutterBottom sx={{ 
+          mb: 3, 
+          fontWeight: 600,
+          fontSize: { xs: '1.5rem', md: '2.125rem' },
+          textAlign: { xs: 'center', md: 'left' }
+        }}>
           Performance Stats
         </Typography>
         <GenericTable

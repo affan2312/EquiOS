@@ -27,15 +27,18 @@ const Clubs = () => {
             label: 'Image',
             field: 'image',
             render: (row) => (
-                <img
-                    src={row.image}
-                    alt={row.name}
-                    style={{
-                        width: '100px',
-                        height: '60px',
-                        objectFit: 'contain',
-                    }}
-                />
+                <div onClick={() => navigate(`/clubs/${row.id}`)}>
+                    <img
+                        src={row.image}
+                        alt={row.name}
+                        style={{
+                            width: '100px',
+                            height: '60px',
+                            objectFit: 'contain',
+                            cursor: 'pointer'
+                        }}
+                    />
+                </div>
             )
         },
         {
@@ -44,11 +47,6 @@ const Clubs = () => {
             render: (row) => (
                 <span
                     onClick={() => navigate(`/clubs/${row.id}`)}
-                    style={{
-                        cursor: "pointer",
-                        color: "#1976d2",
-                        textDecoration: "underline",
-                    }}
                 >
                     {row.name}
                 </span>
@@ -56,7 +54,17 @@ const Clubs = () => {
         },
         {
             label: 'Location',
-            field: 'location'
+            field: 'location',
+            render: (row) => (
+                <span
+                    onClick={() => navigate(`/clubs/${row.id}`)}
+                    style={{
+                        cursor: "pointer"
+                    }}
+                >
+                    {row.location}
+                </span>
+            )
         }
     ];
 
@@ -65,22 +73,25 @@ const Clubs = () => {
             label: 'Image',
             field: 'image',
             renderMobile: (row) => (
-                <img
-                    src={row.image}
-                    alt={row.name}
-                    style={{
-                        width: '100%',
-                        height: '140px',
-                        objectFit: 'contain',
-                        marginBottom: '8px'
-                    }}
-                />
+                <div onClick={() => navigate(`/clubs/${row.id}`)}>
+                    <img
+                        src={row.image}
+                        alt={row.name}
+                        style={{
+                            width: '100%',
+                            height: '140px',
+                            objectFit: 'contain',
+                            marginBottom: '8px',
+                            cursor: 'pointer'
+                        }}
+                    />
+                </div>
             )
         },
         {
             label: 'Name',
             field: 'name',
-            render: (row) => (
+            renderMobile: (row) => (
                 <span
                     onClick={() => navigate(`/clubs/${row.id}`)}
                     style={{
@@ -92,12 +103,20 @@ const Clubs = () => {
                     {row.name}
                 </span>
             )
-    
-
         },
         {
             label: 'Location',
-            field: 'location'
+            field: 'location',
+            renderMobile: (row) => (
+                <span
+                    onClick={() => navigate(`/clubs/${row.id}`)}
+                    style={{
+                        cursor: "pointer"
+                    }}
+                >
+                    {row.location}
+                </span>
+            )
         }
     ];
 

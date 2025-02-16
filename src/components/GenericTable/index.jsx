@@ -22,30 +22,75 @@ const GenericTable = ({ columns, data, mobileConfig, }) => {
 
     if (isMobile && mobileConfig) {
         return (
-            <>
-                <Box sx={{ display: 'grid', gap: 2 }}>
-                    {data.map((row, index) => (
-                        <Card key={index} sx={{ '&:hover': { boxShadow: 6 } }}>
-                            <CardContent>
-                                <Typography variant="body2" sx={{ mb: 1 }}>
-                                    <strong>S.No:</strong> {index + 1}
-                                </Typography>
+            <TableContainer 
+                component={Paper} 
+                sx={{ 
+                    boxShadow: 'none',
+                    backgroundColor: 'transparent',
+                    '& .MuiTableCell-root': {
+                        padding: '6px 8px',
+                        fontSize: '0.75rem',
+                        borderBottom: `1px solid ${theme.palette.divider}`,
+                    },
+                }}
+            >
+                <Table size="small">
+                    <TableHead>
+                        <TableRow>
+                            {mobileConfig.map((config, index) => (
+                                <TableCell 
+                                    key={index}
+                                    sx={{
+                                        backgroundColor: theme.palette.primary.main,
+                                        color: theme.palette.primary.contrastText,
+                                        fontWeight: 600,
+                                        whiteSpace: 'nowrap',
+                                        textAlign: 'center',
+                                        '&:first-of-type': {
+                                            borderTopLeftRadius: 8,
+                                        },
+                                        '&:last-child': {
+                                            borderTopRightRadius: 8,
+                                        },
+                                    }}
+                                >
+                                    {config.label}
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {data.map((row, rowIndex) => (
+                            <TableRow 
+                                key={rowIndex}
+                                sx={{
+                                    '&:nth-of-type(odd)': {
+                                        backgroundColor: 'rgba(0, 0, 0, 0.02)',
+                                    },
+                                    '&:last-child td': {
+                                        borderBottom: 0,
+                                    },
+                                }}
+                            >
                                 {mobileConfig.map((config, idx) => (
-                                    <Box key={idx} sx={{ mb: 1 }}>
-                                        {config.renderMobile ? (
-                                            config.renderMobile(row, index)
-                                        ) : (
-                                            <Typography variant="body2">
-                                                <strong>{config.label}:</strong> {row[config.field]}
-                                            </Typography>
-                                        )}
-                                    </Box>
+                                    <TableCell 
+                                        key={idx}
+                                        align="center"
+                                        sx={{
+                                            whiteSpace: 'nowrap',
+                                        }}
+                                    >
+                                        {config.renderMobile ? 
+                                            config.renderMobile(row, rowIndex) : 
+                                            row[config.field]
+                                        }
+                                    </TableCell>
                                 ))}
-                            </CardContent>
-                        </Card>
-                    ))}
-                </Box>
-            </>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
         );
     }
 

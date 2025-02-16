@@ -20,6 +20,7 @@ const Archive = React.lazy(() => import("../Archive"));
 const HorseDetails = React.lazy(() => import("../Stats/HorseStats/Details"));
 const RiderDetails = React.lazy(() => import("../Stats/RiderStats/Details"));
 const Category = React.lazy(() => import("../Archive/Category"));
+const MenuAppBar = React.lazy(() => import("../../components/MenuAppBar"));
 const ClubEvents = React.lazy(() => import("../Clubs/Details"));
 
 
@@ -53,6 +54,9 @@ export default function MainLayout() {
                         <SideNavigation 
                             open={sidebarOpen} 
                             onToggle={toggleSidebar}
+                        />
+                        <MenuAppBar 
+                            toggleSidebar={toggleSidebar}
                         />
                     </>
                 )}

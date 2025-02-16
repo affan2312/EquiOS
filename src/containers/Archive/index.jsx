@@ -22,46 +22,46 @@ const Archive = () => {
     };
 
     return (
-       <>
-       
-            <Typography variant="h4" sx={{ mb: 4 }}>Archive</Typography>
-            <Grid container spacing={3}>
-                {events.map((event) => (
-                    <Grid item xs={12} sm={6} md={4} key={event.id}>
-                        <Card 
-                            sx={{ 
-                                height: '100%', 
-                                cursor: 'pointer',
-                                '&:hover': {
-                                    transform: 'scale(1.02)',
-                                    transition: 'transform 0.2s ease-in-out'
-                                }
-                            }}
-                            onClick={() => handleCardClick(event.id)}
-                        >
-                            {event.image && (
-                                <CardMedia
-                                    component="img"
-                                    height="200"
-                                    image={event.image}
-                                    alt={event.event_name}
-                                    sx={{ objectFit: 'cover' }}
-                                />
-                            )}
-                            <CardContent>
-                                <Typography variant="h6" gutterBottom>
-                                    {event.event_name}
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    {new Date(event.event_date).toLocaleDateString()}
-                                </Typography>
-                            </CardContent>
-                        </Card>
-                    </Grid>
-                ))}
-            </Grid>
-        </>
-
+        <div style={{ height: '100%', overflow: 'auto' }}>
+            <div >
+                <Typography variant="h4" sx={{ mb: 4 }}>Archive</Typography>
+                <Grid container spacing={3}>
+                    {events.map((event) => (
+                        <Grid item xs={12} sm={6} md={4} key={event.id}>
+                            <Card 
+                                sx={{ 
+                                    height: '100%', 
+                                    cursor: 'pointer',
+                                    '&:hover': {
+                                        transform: 'scale(1.02)',
+                                        transition: 'transform 0.2s ease-in-out'
+                                    }
+                                }}
+                                onClick={() => handleCardClick(event.id)}
+                            >
+                                {event.image && (
+                                    <CardMedia
+                                        component="img"
+                                        height="200"
+                                        image={event.image}
+                                        alt={event.event_name}
+                                        sx={{ objectFit: 'cover' }}
+                                    />
+                                )}
+                                <CardContent>
+                                    <Typography variant="h6" gutterBottom>
+                                        {event.event_name}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {new Date(event.event_date).toLocaleDateString()}
+                                    </Typography>
+                                </CardContent>
+                            </Card>
+                        </Grid>
+                    ))}
+                </Grid>
+            </div> 
+        </div>
     );
 };
 
