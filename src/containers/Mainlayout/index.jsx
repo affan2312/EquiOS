@@ -65,7 +65,7 @@ export default function MainLayout() {
                     sx={{
                         flexGrow: 1,
                         margin: 0,
-                        padding: isMobileScreen ? '0' : '16px',
+                        padding: isMobileScreen ? '48px 0 0 0' : '16px',
                         height: '100vh',
                         width: '100%',
                         maxWidth: !isMobileScreen && isAuthenticated ? `calc(100% - ${drawerWidth}px)` : '100%',
@@ -73,9 +73,10 @@ export default function MainLayout() {
                             easing: theme.transitions.easing.sharp,
                             duration: theme.transitions.duration.enteringScreen,
                         }),
+                        position: 'relative',
+                        overflow: 'auto',
                     }}
                 >
-                    <Toolbar />
                     <Suspense fallback={<LoadingFallback />}>
                         <Routes>
                             <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Auth />} />
