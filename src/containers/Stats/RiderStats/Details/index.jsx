@@ -136,11 +136,35 @@ const RiderDetails = () => {
         Performance Stats
       </Typography>
 
-      <GenericTable
-        columns={columns}
-        data={stats}
-        mobileConfig={mobileConfig}
-      />
+      {stats.length === 0 ? (
+        <Box sx={{ 
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+        }}>
+            <img 
+                src="https://flamestorageken42.blob.core.windows.net/flame-storage-ken42/61501211958002-empty.jpeg"
+                alt="No data found"
+                style={{
+                    width: '100%',
+                    maxWidth: '400px',
+                    height: 'auto',
+                    marginBottom: '16px'
+                }}
+            />
+            <Typography variant="h5" align="center">
+                No data found
+            </Typography>
+        </Box>
+      ) : (
+        <GenericTable
+          columns={columns}
+          data={stats}
+          mobileConfig={mobileConfig}
+        />
+      )}
     </Box>
   );
 };

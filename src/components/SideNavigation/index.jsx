@@ -49,19 +49,11 @@ const SideNavigation = ({ open, onToggle }) => {
       <Toolbar sx={{ 
         justifyContent: 'space-between',
         minHeight: '56px',
-        px: 2
+        px: 2,
+        position: 'relative'
       }}>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <img
-            src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
-            alt="Equios Logo"
-            style={{
-              height: "24px",
-            }}
-          />
-        </Box>
         <IconButton
-          edge="end"
+          edge="start"
           color="primary"
           onClick={onToggle}
           sx={{
@@ -73,6 +65,36 @@ const SideNavigation = ({ open, onToggle }) => {
         >
           <MenuIcon />
         </IconButton>
+
+        <Box sx={{ 
+          position: 'absolute',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          alignItems: 'center'
+        }}>
+          <img
+            src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
+            alt="Equios Logo"
+            style={{
+              height: "24px",
+            }}
+          />
+        </Box>
+
+        {/* <IconButton
+          edge="end"
+          color="primary"
+          onClick={handleLogout}
+          sx={{
+            padding: 1,
+            '&:hover': {
+              backgroundColor: 'rgba(0, 0, 0, 0.04)'
+            }
+          }}
+        >
+          <LogoutIcon />
+        </IconButton> */}
       </Toolbar>
     </AppBar>
   );
@@ -112,7 +134,7 @@ const SideNavigation = ({ open, onToggle }) => {
   // Mobile Drawer
   const MobileDrawer = () => (
     <Drawer
-      anchor="right"
+      anchor="left"
       open={open}
       onClose={onToggle}
       sx={{

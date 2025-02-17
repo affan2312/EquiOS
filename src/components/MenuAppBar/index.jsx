@@ -32,7 +32,7 @@ const MenuAppBar = () => {
   return (
     <div style={{ 
       position: "fixed",
-      right: isMobileScreen ? "10%" : "2%",
+      right: isMobileScreen ? "2%" : "2%",
       top: isMobileScreen ? "2px" : "16px",
       zIndex: 2000
     }}>

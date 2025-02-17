@@ -126,7 +126,8 @@ const Clubs = () => {
             <Box sx={{ 
                 mb: 2, 
                 display: 'flex', 
-                justifyContent: 'flex-end' 
+                justifyContent: 'center' 
+
             }}>
                 <input
                     type="text"
@@ -134,11 +135,13 @@ const Clubs = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     style={{
-                        width: '250px',
+                        marginTop: '20px',
+                        width: '100%',
                         padding: '8px 12px',
                         fontSize: '14px',
                         border: '1px solid #ccc',
                         borderRadius: '4px',
+                        height: '30px',
                         marginBottom: '16px'
                     }}
                 />
