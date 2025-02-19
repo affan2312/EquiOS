@@ -1,17 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useTheme } from '@emotion/react';
 import { Route, Routes, Navigate } from "react-router-dom";
 import Auth from "../Auth";
-import { Box, CssBaseline, useMediaQuery } from '@mui/material';
+import { Box, CssBaseline, useMediaQuery, CircularProgress } from '@mui/material';
 import { useContext } from 'react';
 import { AuthContext } from '../../context/authContext';
 import SideNavigation from '../../components/SideNavigation';
-import { Suspense } from 'react';
-import CircularProgress from '@mui/material/CircularProgress';
-import { Toolbar } from '@mui/material';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
-
+// Lazy load components
 const HomePage = React.lazy(() => import("../HomePage"));
 const Clubs = React.lazy(() => import("../Clubs"));
 const SeasonalCalendar = React.lazy(() => import("../SeasonalCalendar"));
@@ -22,29 +19,77 @@ const RiderDetails = React.lazy(() => import("../Stats/RiderStats/Details"));
 const Category = React.lazy(() => import("../Archive/Category"));
 const MenuAppBar = React.lazy(() => import("../../components/MenuAppBar"));
 const ClubEvents = React.lazy(() => import("../Clubs/Details"));
+const Results = React.lazy(() => import("../Clubs/Results"));
 
-
-const drawerWidth = 200;
-
-const LoadingFallback = () => (
-    <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
-        <CircularProgress />
+const LoadingSpinner = () => (
+  <Box
+    sx={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: 'white',
+      zIndex: 9999,
+    }}
+  >
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 2,
+      }}
+    >
+      <img
+        src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
+        alt="Equios Logo"
+        style={{
+          width: '150px',
+          animation: 'pulse 1.5s infinite'
+        }}
+      />
+      <style>
+        {`
+          @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+          }
+        `}
+      </style>
     </Box>
+  </Box>
 );
 
 export default function MainLayout() {
     const { state } = useContext(AuthContext);
     const isAuthenticated = state.isAuthenticated;
     const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     const defaultTheme = createTheme();
-    const screenSize = useMediaQuery(defaultTheme.breakpoints.down('sm'));
     const isMobileScreen = useMediaQuery(defaultTheme.breakpoints.down('md'));
+
+    useEffect(() => {
+        // Simulate initial loading
+        const timer = setTimeout(() => {
+            setIsLoading(false);
+        }, 1500);
+        return () => clearTimeout(timer);
+    }, []);
 
     const toggleSidebar = () => {
         setSidebarOpen(!sidebarOpen);
     };
 
     const drawerWidth = sidebarOpen ? 240 : 80;
+
+    if (isLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <ThemeProvider theme={defaultTheme}>
@@ -77,7 +122,7 @@ export default function MainLayout() {
                         overflow: 'auto',
                     }}
                 >
-                    <Suspense fallback={<LoadingFallback />}>
+                    <Suspense fallback={<LoadingSpinner />}>
                         <Routes>
                             <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Auth />} />
                             <Route path="/dashboard" element={isAuthenticated ? <HomePage /> : <Navigate to="/" />} />
@@ -89,11 +134,10 @@ export default function MainLayout() {
                             <Route path="/rider-stats/:riderId" element={isAuthenticated ? <RiderDetails /> : <Navigate to="/" />} />
                             <Route path="/archive/:eventId" element={isAuthenticated ? <Category /> : <Navigate to="/" />} />
                             <Route path="/clubs/:clubId" element={isAuthenticated ? <ClubEvents /> : <Navigate to="/" />} />
+                            <Route path="/results/:eventId" element={isAuthenticated ? <Results /> : <Navigate to="/" />} />
                         </Routes>
                     </Suspense>
                 </Box>
-
-
             </Box>
         </ThemeProvider>
     );

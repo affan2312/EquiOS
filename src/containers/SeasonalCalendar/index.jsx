@@ -1,18 +1,121 @@
-import { Box } from '@mui/material';
-import React, { useState } from 'react';
+import FullCalendar from '@fullcalendar/react'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import { getPastEvents } from '../../utils/apiServices'
+import { useEffect, useState } from 'react'
 
-const SeasonalCalendar = () => {
-  const [selectedDate, setSelectedDate] = useState(new Date());
+const events = [
+  { title: 'Meeting', start: new Date() }
+]
 
-  const handleDateChange = (date) => {
-    setSelectedDate(date);
-  };
+export default function SeasonalCalendar() {
+  const [events, setEvents] = useState([])
+  const [selectedEvent, setSelectedEvent] = useState(null)
+
+  useEffect(() => {
+    getPastEvents().then((res) => {
+      // Transform the data to match FullCalendar event format
+      const formattedEvents = res.data.data.map(event => ({
+        title: event.event_name,
+        start: event.event_date,
+        extendedProps: { ...event }
+      }))
+      setEvents(formattedEvents)
+    })
+  }, [])
+
+  const handleEventClick = (clickInfo) => {
+    setSelectedEvent(clickInfo.event.extendedProps)
+  }
+  
 
   return (
-    <Box sx={{ maxWidth: 540, margin: 'auto' }}>
-     
-    </Box>
-  );
-};
+    <div style={{ marginTop: '3rem', padding: '0 1rem' }}>
+      {/* <h1>Demo App</h1> */}
+      <FullCalendar
+        plugins={[dayGridPlugin]}
+        initialView='dayGridMonth'
+        weekends={false}
+        events={events}
+        eventContent={renderEventContent}
+        eventClick={handleEventClick}
+      />
 
-export default SeasonalCalendar;
+      {/* Popup Modal */}
+      {selectedEvent && (
+        <div className="event-popup" style={popupStyle}>
+          <div className="popup-content" style={popupContentStyle}>
+            <button 
+              onClick={() => setSelectedEvent(null)} 
+              style={closeButtonStyle}
+              aria-label="Close popup"
+            >
+              ×
+            </button>
+            <h3 style={{ marginTop: 0, marginBottom: '16px', paddingRight: '40px' }}>
+              {selectedEvent.event_name}
+            </h3>
+            <p style={{ margin: '8px 0', color: '#666' }}>
+              Date: {new Date(selectedEvent.event_date).toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Styles for the popup
+const popupStyle = {
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  backgroundColor: 'rgba(0, 0, 0, 0.7)',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  zIndex: 1000,
+  padding: '1rem'
+}
+
+const popupContentStyle = {
+  backgroundColor: 'white',
+  padding: '24px',
+  borderRadius: '12px',
+  width: '90%',
+  maxWidth: '500px',
+  maxHeight: '90vh',
+  overflowY: 'auto',
+  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+  position: 'relative'
+}
+
+const closeButtonStyle = {
+  position: 'absolute',
+  top: '12px',
+  right: '12px',
+  padding: '8px',
+  backgroundColor: 'transparent',
+  color: '#666',
+  border: '1px solid #ddd',
+  borderRadius: '50%',
+  cursor: 'pointer',
+  width: '32px',
+  height: '32px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: '18px',
+  transition: 'all 0.2s ease'
+}
+
+// a custom render function
+function renderEventContent(eventInfo) {
+  return (
+    <>
+      <b>{eventInfo.timeText}</b>
+      <i>{eventInfo.event.title}</i>
+    </>
+  )
+}

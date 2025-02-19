@@ -103,21 +103,36 @@ const Category = () => {
                             boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
                             backgroundColor: '#000'
                         }}>
-                            <video
-                                autoPlay
-                                loop
-                                muted
-                                style={{
-                                    width: '100%',
-                                    maxHeight: '600px',
-                                    objectFit: 'cover',
-                                    backgroundColor: '#000',
-                                    display: 'block'
-                                }}
-                            >
-                                <source src={location.state.videoUrl} type="video/mp4" />
-                                Your browser does not support the video tag.
-                            </video>
+                            {location.state.videoUrl.includes('youtube') ? (
+                                <iframe
+                                    width="100%"
+                                    height="600"
+                                    src={location.state.videoUrl}
+                                    title="YouTube video player"
+                                    frameBorder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                    style={{
+                                        display: 'block'
+                                    }}
+                                ></iframe>
+                            ) : (
+                                <video
+                                    autoPlay
+                                    loop
+                                    muted
+                                    style={{
+                                        width: '100%',
+                                        maxHeight: '600px',
+                                        objectFit: 'cover',
+                                        backgroundColor: '#000',
+                                        display: 'block'
+                                    }}
+                                >
+                                    <source src={location.state.videoUrl} type="video/mp4" />
+                                    Your browser does not support the video tag.
+                                </video>
+                            )}
                         </div>
                     )}
                 
@@ -134,7 +149,7 @@ const Category = () => {
                             {category.data.map((item) => (
                                 <div 
                                     key={item.id}
-                                    onClick={() => navigate(`/clubs/results/${item.id}`)}
+                                    onClick={() => navigate(`/results/${item.id}`)}
                                     style={{
                                         border: '1px solid #e0e0e0',
                                         borderRadius: '12px',
@@ -169,7 +184,7 @@ const Category = () => {
                                         gap: '8px',
                                         color: '#666'
                                     }}>
-                                        <span style={{
+                                        {/* <span style={{
                                             backgroundColor: '#f0f2f5',
                                             padding: '4px 12px',
                                             borderRadius: '20px',
@@ -177,7 +192,7 @@ const Category = () => {
                                             whiteSpace: 'nowrap'
                                         }}>
                                             Event ID: {item.event_id}
-                                        </span>
+                                        </span> */}
                                     </div>
                                 </div>
                             ))}
