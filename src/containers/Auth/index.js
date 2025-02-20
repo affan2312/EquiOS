@@ -57,7 +57,7 @@ const Auth = () => {
                         refreshToken:response?.data?.data?.refresh_token,
                     }
                 })
-                navigate('/dashboard');
+                navigate('/archive');
             } else {
                 toast.error(response?.error || 'Login failed');
             }

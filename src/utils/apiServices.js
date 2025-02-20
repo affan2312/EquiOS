@@ -86,5 +86,9 @@ const getResults = async(event_id)=>{
     return axiosInstance.get(`/event/get_eventResultByEventId?category_id=${event_id}`);
 }
 
+const getCalendar = async()=>{
+    return axiosInstance.get(`event/get_calendar`);
+}
 
-export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults };
+
+export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults, getCalendar };

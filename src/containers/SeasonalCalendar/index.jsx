@@ -1,6 +1,6 @@
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
-import { getPastEvents } from '../../utils/apiServices'
+import { getCalendar } from '../../utils/apiServices'
 import { useEffect, useState } from 'react'
 
 const events = [
@@ -12,13 +12,17 @@ export default function SeasonalCalendar() {
   const [selectedEvent, setSelectedEvent] = useState(null)
 
   useEffect(() => {
-    getPastEvents().then((res) => {
+    getCalendar().then((res) => {
       // Transform the data to match FullCalendar event format
-      const formattedEvents = res.data.data.map(event => ({
-        title: event.event_name,
-        start: event.event_date,
-        extendedProps: { ...event }
-      }))
+      console.log(res.data.data)
+      const formattedEvents = res.data.data
+        // .filter(event => new Date(event.date) >= new Date()) // Filter for future events
+        .map(event => ({
+          title: event.title,
+          start: event.date,
+          description: event.description,
+          extendedProps: { ...event }
+        }))
       setEvents(formattedEvents)
     })
   }, [])
@@ -52,10 +56,10 @@ export default function SeasonalCalendar() {
               ×
             </button>
             <h3 style={{ marginTop: 0, marginBottom: '16px', paddingRight: '40px' }}>
-              {selectedEvent.event_name}
+              {selectedEvent.title}
             </h3>
             <p style={{ margin: '8px 0', color: '#666' }}>
-              Date: {new Date(selectedEvent.event_date).toLocaleDateString()}
+              {selectedEvent.description}
             </p>
           </div>
         </div>

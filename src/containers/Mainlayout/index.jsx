@@ -124,7 +124,7 @@ export default function MainLayout() {
                 >
                     <Suspense fallback={<LoadingSpinner />}>
                         <Routes>
-                            <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Auth />} />
+                            <Route path="/" element={isAuthenticated ? <Navigate to="/archive" /> : <Auth />} />
                             <Route path="/dashboard" element={isAuthenticated ? <HomePage /> : <Navigate to="/" />} />
                             <Route path="/clubs" element={isAuthenticated ? <Clubs /> : <Navigate to="/" />} />
                             <Route path="/seasonal-calendar" element={isAuthenticated ? <SeasonalCalendar /> : <Navigate to="/" />} />

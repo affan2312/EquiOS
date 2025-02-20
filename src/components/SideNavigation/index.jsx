@@ -33,7 +33,7 @@ const SideNavigation = ({ open, onToggle }) => {
     dispatch({ type: "LOGOUT" });
   };
 
-  const navigationItems = ["Archive", "Dashboard", "Clubs","Seasonal Calendar", "Stats"];
+  const navigationItems = ["Archive",  "Clubs","Seasonal Calendar", "Stats","Dashboard"];
 
   // Mobile AppBar
   const MobileAppBar = () => (
