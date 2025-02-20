@@ -1,4 +1,4 @@
-import { getRiders,createRider,uploadImage } from "../../Utils/apiServices";
+import { getRiders,createRider,uploadImage,updateRider, deleteRider } from "../../Utils/apiServices";
 import { useState, useEffect } from "react";
 import { 
   Table, 
@@ -16,17 +16,21 @@ import {
   DialogActions,
   TextField,
   IconButton,
+  Tabs,
+  Tab,
 } from '@mui/material';
 import './Riders.css';
 import { useNavigate } from 'react-router-dom';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 // createRider
 
 const Riders = () => {
   const [riders, setRiders] = useState([]);
   const [open, setOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [newRider, setNewRider] = useState({
     name: '',
     user_id: '',
@@ -36,6 +40,7 @@ const Riders = () => {
     profile_picture: ''
   });
   const navigate = useNavigate();
+  const [tabValue, setTabValue] = useState(0);
 
   useEffect(() => {
     getRiders().then((response) => {
@@ -43,8 +48,34 @@ const Riders = () => {
     });
   }, []);
 
+  const handleEdit = (rider) => {
+    setIsEditing(true);
+    setNewRider({
+      ...rider,
+      age: rider.age?.toString() || ''
+    });
+    handleOpen();
+  };
+
+  const handleDelete = (riderId) => {
+    deleteRider(riderId).then((response) => {
+      setRiders(response.data.data);
+    });
+  };
+
   const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
+  const handleClose = () => {
+    setOpen(false);
+    setIsEditing(false);
+    setNewRider({
+      name: '',
+      user_id: '',
+      age: '',
+      user_type: 'Rider',
+      email: '',
+      profile_picture: ''
+    });
+  };
 
   const handleChange = (e) => {
     setNewRider({
@@ -67,8 +98,15 @@ const Riders = () => {
 
   const handleSubmit = async () => {
     try {
-      const response = await createRider(newRider);
-      setRiders([...riders, response.data.data]);
+      let response;
+      if (isEditing) {
+        response = await updateRider(newRider);
+      } else {
+        response = await createRider(newRider);
+      }
+      
+      const updatedRiders = await getRiders();
+      setRiders(updatedRiders.data.data);
       handleClose();
       setNewRider({
         name: '',
@@ -78,14 +116,32 @@ const Riders = () => {
         email: '',
         profile_picture: ''
       });
+      setIsEditing(false);
     } catch (error) {
-      console.error('Error creating rider:', error);
+      console.error('Error saving rider:', error);
     }
   };
 
   const handleNameClick = (riderId) => {
     navigate(`/riders/details/${riderId}`);
   };
+
+  const handleTabChange = (event, newValue) => {
+    setTabValue(newValue);
+  };
+
+  const handleApprove = async (riderId) => {
+    try {
+      await updateRider( {id: riderId, status: 'completed' });
+      const response = await getRiders();
+      setRiders(response.data.data);
+    } catch (error) {
+      console.error('Error approving rider:', error);
+    }
+  };
+
+  const activeRiders = riders.filter(rider => rider.status === 'completed');
+  const inactiveRiders = riders.filter(rider => rider.status === 'pending');
 
   return (
     <Box sx={{ p: 3 }}>
@@ -98,8 +154,15 @@ const Riders = () => {
         </Button>
       </div>
 
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
+        <Tabs value={tabValue} onChange={handleTabChange}>
+          <Tab label="Active Riders" />
+          <Tab label="Inactive Riders" />
+        </Tabs>
+      </Box>
+
       <Dialog open={open} onClose={handleClose}>
-        <DialogTitle>Create New Rider</DialogTitle>
+        <DialogTitle>{isEditing ? 'Edit Rider' : 'Create New Rider'}</DialogTitle>
         <DialogContent>
           <TextField
             name="user_id"
@@ -145,7 +208,9 @@ const Riders = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
-          <Button onClick={handleSubmit} variant="contained">Create</Button>
+          <Button onClick={handleSubmit} variant="contained">
+            {isEditing ? 'Update' : 'Create'}
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -163,7 +228,7 @@ const Riders = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {riders.map((rider) => (
+            {(tabValue === 0 ? activeRiders : inactiveRiders).map((rider) => (
               <TableRow 
                 key={rider.id}
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
@@ -187,14 +252,23 @@ const Riders = () => {
                 </TableCell>
                 <TableCell>{rider.email}</TableCell>
                 <TableCell>{rider.user_type}</TableCell>
-                {/* <TableCell>
+                <TableCell>
+                  {tabValue === 1 && (
+                    <IconButton 
+                      onClick={() => handleApprove(rider.id)} 
+                      color="success"
+                      title="Approve Rider"
+                    >
+                      <CheckCircleIcon />
+                    </IconButton>
+                  )}
                   <IconButton onClick={() => handleEdit(rider)} color="primary">
                     <EditIcon />
                   </IconButton>
                   <IconButton onClick={() => handleDelete(rider.id)} color="error">
                     <DeleteIcon />
                   </IconButton>
-                </TableCell> */}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

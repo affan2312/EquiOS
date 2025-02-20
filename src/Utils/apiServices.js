@@ -4,6 +4,7 @@ import axios from "axios";
 let backUrl = "https://equios-node-795560498566.asia-south1.run.app";
 
 const adminLogin = async(data) => {
+    data.status = "completed";
     const response = await axios.post(`${backUrl}/auth/user_check`, data);
     return response;
 }
@@ -29,7 +30,7 @@ const createHourse = async(data)=>{
 }
 
 const deleteHourse = async(data)=>{
-    const response = await axios.delete(`${backUrl}/user/delete_horse`, {data});
+    const response = await axios.delete(`${backUrl}/user/delete_horse?id=${data?.id}`);
     return response;
 }
 
@@ -38,13 +39,13 @@ const updateHourse = async(id, data)=>{
     return response;
 }
 
-const deleteRider = async(id)=>{
-    const response = await axios.delete(`${backUrl}/auth/delete_user/${id}`);
+const deleteRider = async(data)=>{
+    const response = await axios.delete(`${backUrl}/user/delete_user?id=${data}`);
     return response;
 }
 
-const updateRider = async(id, data)=>{
-    const response = await axios.put(`${backUrl}/auth/update_user`, data);
+const updateRider = async( data)=>{
+    const response = await axios.put(`${backUrl}/user/update_user`, data);
     return response;
 }
 
