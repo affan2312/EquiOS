@@ -42,6 +42,7 @@ axiosInstance.interceptors.response.use(
 const loginUser = async (data) => {
     data.user_type = "Rider";
     delete data.name;
+    data.status = "completed";
     return axiosInstance.post('/auth/user_check', data);
 }
 

@@ -21,7 +21,8 @@ const Auth = () => {
     const [formData, setFormData] = useState({
         email: '',
         password: '',
-        name: ''
+        name: '',
+        user_type: 'Rider'
     });
 
     const navigate = useNavigate();
