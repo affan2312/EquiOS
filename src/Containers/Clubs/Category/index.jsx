@@ -9,6 +9,7 @@ const Category = () => {
     const [category, setCategory] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newCategory, setNewCategory] = useState('');
+    const [youtubeLink, setYoutubeLink] = useState('');
     const [showSnackbar, setShowSnackbar] = useState(false);
     const { id } = useParams();
     const navigate = useNavigate();
@@ -66,7 +67,8 @@ const Category = () => {
         try {
             const response = await createEventCategory({
                 category: newCategory,
-                event_id: id
+                event_id: id,
+                video_url: youtubeLink
             });
             console.log(response);
             if (response.status === 200) {
@@ -171,6 +173,21 @@ const Category = () => {
                         border: '1px solid #ddd',
                         fontSize: '1rem'
                     }}
+                />
+                <input
+                    type="text"
+                    label="Youtube Video Link"
+                    onChange={(e) => setYoutubeLink(e.target.value)}
+                    placeholder="Enter Youtube Video Link"
+                    fullWidth
+                    style={{
+                        width: '100%',
+                        padding: '12px',
+                        borderRadius: '8px',
+                        border: '1px solid #ddd',
+                        fontSize: '1rem'
+                    }}
+                    // InputLabelProps={{ shrink: true }}
                 />
             </Modal>
 

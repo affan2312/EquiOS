@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getClubEvents,postEvent,uploadImage } from '../../../Utils/apiServices';
+import { getClubEvents,postEvent,uploadImage,update_event } from '../../../Utils/apiServices';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -31,6 +31,7 @@ const ClubDetails = () => {
         club_id: id
     });
     const [isUploading, setIsUploading] = useState(false);
+    const [editingEvent, setEditingEvent] = useState(null);
 
     useEffect(() => {
         getClubEvents(id).then((response) => {
@@ -55,6 +56,21 @@ const ClubDetails = () => {
         setIsUploading(false);
     };
 
+    const handleEditClick = (event, e) => {
+        e.stopPropagation();
+        setEditingEvent(event);
+        setFormData({
+            id: event.id,
+            event_name: event.event_name,
+            event_date: event.event_date,
+            event_video: event.event_video,
+            event_video_url: '',
+            image: event.image,
+            club_id: id
+        });
+        setIsModalOpen(true);
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
@@ -62,10 +78,17 @@ const ClubDetails = () => {
                 ...formData,
                 event_video: formData.event_video_url || formData.event_video
             };
-            await postEvent(submitData);
+            
+            if (editingEvent) {
+                await update_event(submitData);
+            } else {
+                await postEvent(submitData);
+            }
+
             const response = await getClubEvents(id);
             setEvents(response.data.data);
             setIsModalOpen(false);
+            setEditingEvent(null);
             setFormData({
                 event_name: '',
                 event_date: '',
@@ -75,7 +98,7 @@ const ClubDetails = () => {
                 club_id: id
             });
         } catch (error) {
-            console.error('Failed to create event:', error);
+            console.error('Failed to save event:', error);
         }
     };
 
@@ -122,6 +145,7 @@ const ClubDetails = () => {
                     <MuiGrid item xs={12} sm={6} md={4} lg={3} key={event.id}>
                         <Card 
                             sx={{ 
+                                position: 'relative',
                                 height: '100%', 
                                 display: 'flex', 
                                 flexDirection: 'column',
@@ -132,6 +156,18 @@ const ClubDetails = () => {
                             }}
                             onClick={() => handleEventClick(event.id)}
                         >
+                            <Button
+                                sx={{
+                                    position: 'absolute',
+                                    right: 8,
+                                    top: 8,
+                                    zIndex: 1,
+                                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                }}
+                                onClick={(e) => handleEditClick(event, e)}
+                            >
+                                Edit
+                            </Button>
                             {event.image ? (
                                 <CardMedia
                                     component="img"
@@ -191,6 +227,7 @@ const ClubDetails = () => {
                     <MuiGrid item xs={12} sm={6} md={4} lg={3} key={event.id}>
                         <Card 
                             sx={{ 
+                                position: 'relative',
                                 height: '100%', 
                                 display: 'flex', 
                                 flexDirection: 'column',
@@ -201,6 +238,18 @@ const ClubDetails = () => {
                             }}
                             onClick={() => handleEventClick(event.id)}
                         >
+                            <Button
+                                sx={{
+                                    position: 'absolute',
+                                    right: 8,
+                                    top: 8,
+                                    zIndex: 1,
+                                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                }}
+                                onClick={(e) => handleEditClick(event, e)}
+                            >
+                                Edit
+                            </Button>
                             {event.image ? (    
                                 <CardMedia
                                     component="img"
@@ -245,7 +294,9 @@ const ClubDetails = () => {
                 maxWidth="sm"
                 fullWidth
             >
-                <DialogTitle>Create New Event</DialogTitle>
+                <DialogTitle>
+                    {editingEvent ? 'Edit Event' : 'Create New Event'}
+                </DialogTitle>
                 <form onSubmit={handleSubmit}>
                     <DialogContent>
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -303,7 +354,7 @@ const ClubDetails = () => {
                             variant="contained"
                             disabled={isUploading}
                         >
-                            {isUploading ? 'Uploading...' : 'Create Event'}
+                            {isUploading ? 'Uploading...' : editingEvent ? 'Update Event' : 'Create Event'}
                         </Button>
                     </DialogActions>
                 </form>

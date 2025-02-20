@@ -103,8 +103,23 @@ const getRiderResults = async(id)=>{
     return response;
 }
 
+const getCalendar = async()=>{
+    const response = await axios.get(`${backUrl}/event/get_calendar`);
+    return response;
+}
+
+const createCalendar = async(data)=>{
+    const response = await axios.post(`${backUrl}/event/create_calendar`, data);
+    return response;
+}
+
+const update_event = async( data)=>{
+    const response = await axios.patch(`${backUrl}/event/update_event`, data);
+    return response;
+}
+
 export { adminLogin, getRiders, createRider,
      getHourse, createHourse, deleteHourse, updateHourse,
       deleteRider, getClubs, updateRider, createClub, uploadImage,
        getClubEvents, postEvent, getEventCategory, 
-    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults };
+    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event };
