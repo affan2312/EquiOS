@@ -16,6 +16,11 @@ const Results = () => {
                 const response = await getResults(eventId);
                 setResults(response.data.data);
                 setLoading(false);
+                // Smooth scroll to results section after data loads
+                const resultsSection = document.getElementById('results-section');
+                if (resultsSection) {
+                    resultsSection.scrollIntoView({ behavior: 'smooth' });
+                }
             } catch (error) {
                 console.error('Error fetching results:', error);
                 setLoading(false);
@@ -49,24 +54,31 @@ const Results = () => {
         <div>
             {videoUrl && (
                 <div style={{ 
-                    marginTop: '2rem',
-                    marginBottom: '2rem',
-                    borderRadius: '12px',
+                    marginTop: '1rem',
+                    marginBottom: '1rem',
+                    borderRadius: '8px',
                     overflow: 'hidden',
                     boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-                    backgroundColor: '#000'
+                    backgroundColor: '#000',
+                    position: 'relative',
+                    paddingTop: '56.25%', // 16:9 aspect ratio
+                    width: '100%'
                 }}>
                     {videoUrl.includes('youtube') ? (
                         <iframe
                             width="100%"
-                            height="600"
+                            height="100%"
                             src={videoUrl}
                             title="YouTube video player"
                             frameBorder="0"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen
                             style={{
-                                display: 'block'
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                height: '100%'
                             }}
                         ></iframe>
                     ) : (
@@ -75,11 +87,12 @@ const Results = () => {
                             loop
                             muted
                             style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
                                 width: '100%',
-                                maxHeight: '600px',
-                                objectFit: 'cover',
-                                backgroundColor: '#000',
-                                display: 'block'
+                                height: '100%',
+                                objectFit: 'cover'
                             }}
                         >
                             <source src={videoUrl} type="video/mp4" />
@@ -89,12 +102,14 @@ const Results = () => {
                 </div>
             )}
 
-            <h1>Results</h1>
-            {loading ? (
-                <p>Loading...</p>
-            ) : (
-                <GenericTable columns={columns} data={results} />
-            )}
+            <div id="results-section">
+                <h1>Results</h1>
+                {loading ? (
+                    <p>Loading...</p>
+                ) : (
+                    <GenericTable columns={columns} data={results} />
+                )}
+            </div>
         </div>
     );
 };
