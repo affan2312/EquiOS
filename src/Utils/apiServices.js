@@ -119,8 +119,13 @@ const update_event = async( data)=>{
     return response;
 }
 
+const updateCalendar = async(data)=>{
+    const response = await axios.patch(`${backUrl}/event/update_calendar`, data);
+    return response;
+}
+
 export { adminLogin, getRiders, createRider,
      getHourse, createHourse, deleteHourse, updateHourse,
       deleteRider, getClubs, updateRider, createClub, uploadImage,
        getClubEvents, postEvent, getEventCategory, 
-    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event };
+    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event, updateCalendar };

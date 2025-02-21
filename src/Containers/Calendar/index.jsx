@@ -1,4 +1,4 @@
-import { getClubs, createClub, uploadImage } from '../../Utils/apiServices';
+import { getClubs, createClub, uploadImage, updateCalendar } from '../../Utils/apiServices';
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -22,6 +22,8 @@ import { getCalendar, createCalendar } from '../../Utils/apiServices';
 const Calendar = () => {
   const [events, setEvents] = useState([]);
   const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const [newEvent, setNewEvent] = useState({
     date: '',
     title: '',
@@ -36,6 +38,35 @@ const Calendar = () => {
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
+
+  const handleEditOpen = (event) => {
+    setSelectedEvent(event);
+    setEditOpen(true);
+  };
+
+  const handleEditClose = () => {
+    setEditOpen(false);
+    setSelectedEvent(null);
+  };
+
+  const handleEditSubmit = async () => {
+    try {
+      const response = await updateCalendar(selectedEvent);
+      setEvents(events.map(event => 
+        event.id === selectedEvent.id ? response.data.data : event
+      ));
+      handleEditClose();
+    } catch (error) {
+      console.error('Error updating event:', error);
+    }
+  };
+
+  const handleEditChange = (e) => {
+    setSelectedEvent({
+      ...selectedEvent,
+      [e.target.name]: e.target.value
+    });
+  };
 
   const handleChange = (e) => {
     setNewEvent({
@@ -108,6 +139,44 @@ const Calendar = () => {
         </DialogActions>
       </Dialog>
 
+      <Dialog open={editOpen} onClose={handleEditClose}>
+        <DialogTitle>Edit Event</DialogTitle>
+        <DialogContent>
+          <TextField
+            name="date"
+            label="Date"
+            type="date"
+            fullWidth
+            margin="dense"
+            value={selectedEvent?.date || ''}
+            onChange={handleEditChange}
+            InputLabelProps={{ shrink: true }}
+          />
+          <TextField
+            name="title"
+            label="Title"
+            fullWidth
+            margin="dense"
+            value={selectedEvent?.title || ''}
+            onChange={handleEditChange}
+          />
+          <TextField
+            name="description"
+            label="Description"
+            fullWidth
+            margin="dense"
+            multiline
+            rows={4}
+            value={selectedEvent?.description || ''}
+            onChange={handleEditChange}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleEditClose}>Cancel</Button>
+          <Button onClick={handleEditSubmit} variant="contained">Save</Button>
+        </DialogActions>
+      </Dialog>
+
       <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
         <Table sx={{ minWidth: 650 }}>
           <TableHead>
@@ -122,7 +191,11 @@ const Calendar = () => {
             {events.map((event) => (
               <TableRow
                 key={event.id}
-                sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                sx={{ 
+                  '&:nth-of-type(odd)': { backgroundColor: 'action.hover' },
+                  cursor: 'pointer'
+                }}
+                onClick={() => handleEditOpen(event)}
               >
                 <TableCell>{event.id}</TableCell>
                 <TableCell>{event.date}</TableCell>
