@@ -16,14 +16,11 @@ import {
   DialogActions,
   TextField,
   IconButton,
-  Tabs,
-  Tab,
 } from '@mui/material';
 import './Riders.css';
 import { useNavigate } from 'react-router-dom';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 // createRider
 
@@ -40,7 +37,6 @@ const Riders = () => {
     profile_picture: ''
   });
   const navigate = useNavigate();
-  const [tabValue, setTabValue] = useState(0);
 
   useEffect(() => {
     getRiders().then((response) => {
@@ -58,8 +54,15 @@ const Riders = () => {
   };
 
   const handleDelete = (riderId) => {
-    deleteRider(riderId).then((response) => {
+    deleteRider(riderId).then(() => {
+      // Fetch fresh riders data after deletion
+      return getRiders();
+    })
+    .then((response) => {
       setRiders(response.data.data);
+    })
+    .catch((error) => {
+      console.error('Error deleting rider:', error);
     });
   };
 
@@ -126,23 +129,6 @@ const Riders = () => {
     navigate(`/riders/details/${riderId}`);
   };
 
-  const handleTabChange = (event, newValue) => {
-    setTabValue(newValue);
-  };
-
-  const handleApprove = async (riderId) => {
-    try {
-      await updateRider( {id: riderId, status: 'completed' });
-      const response = await getRiders();
-      setRiders(response.data.data);
-    } catch (error) {
-      console.error('Error approving rider:', error);
-    }
-  };
-
-  const activeRiders = riders.filter(rider => rider.status === 'completed');
-  const inactiveRiders = riders.filter(rider => rider.status === 'pending');
-
   return (
     <Box sx={{ p: 3 }}>
       <div className="button-container">
@@ -153,13 +139,6 @@ const Riders = () => {
           Add New Rider
         </Button>
       </div>
-
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
-        <Tabs value={tabValue} onChange={handleTabChange}>
-          <Tab label="Active Riders" />
-          <Tab label="Inactive Riders" />
-        </Tabs>
-      </Box>
 
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>{isEditing ? 'Edit Rider' : 'Create New Rider'}</DialogTitle>
@@ -220,20 +199,23 @@ const Riders = () => {
             <TableRow sx={{ backgroundColor: 'primary.main' }}>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User ID</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Name</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Profile Picture</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
+              {/* <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Status</TableCell> */}
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User Type</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {(tabValue === 0 ? activeRiders : inactiveRiders).map((rider) => (
+            {riders.map((rider) => (
               <TableRow 
                 key={rider.id}
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
               >
                 <TableCell>{rider.id}</TableCell>
+                <TableCell>{rider.user_id}</TableCell>
                 <TableCell>
                   <Button
                     onClick={() => handleNameClick(rider.id)}
@@ -253,15 +235,6 @@ const Riders = () => {
                 <TableCell>{rider.email}</TableCell>
                 <TableCell>{rider.user_type}</TableCell>
                 <TableCell>
-                  {tabValue === 1 && (
-                    <IconButton 
-                      onClick={() => handleApprove(rider.id)} 
-                      color="success"
-                      title="Approve Rider"
-                    >
-                      <CheckCircleIcon />
-                    </IconButton>
-                  )}
                   <IconButton onClick={() => handleEdit(rider)} color="primary">
                     <EditIcon />
                   </IconButton>

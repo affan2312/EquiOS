@@ -99,13 +99,27 @@ const Horse = () => {
     try {
       if (isEditing) {
         const response = await updateHourse(selectedHorse.id, newHorse);
-        setHorses(horses.map(horse => 
-          horse.id === selectedHorse.id ? response.data.data : horse
-        ));
-        setIsEditing(false);
+        if (response.data.success) {
+          const refreshResponse = await getHourse();
+          setHorses(refreshResponse.data.data);
+          
+          setSnackbar({
+            message: 'Horse updated successfully',
+            isOpen: true,
+            type: 'success'
+          });
+          setIsEditing(false);
+        }
       } else {
         const response = await createHourse(newHorse);
-        setHorses([...horses, response.data.data]);
+        if (response.status === 200) {
+          setHorses(prevHorses => [...prevHorses, response.data.data]);
+          setSnackbar({
+            message: 'Horse created successfully',
+            isOpen: true,
+            type: 'success'
+          });
+        }
       }
       handleClose();
       setNewHorse({
@@ -115,6 +129,11 @@ const Horse = () => {
         gender: true
       });
     } catch (error) {
+      setSnackbar({
+        message: 'Error saving horse',
+        isOpen: true,
+        type: 'error'
+      });
       console.error('Error saving horse:', error);
     }
   };

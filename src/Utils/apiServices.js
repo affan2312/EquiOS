@@ -2,6 +2,7 @@ import axios from "axios";
 
 
 let backUrl = "https://equios-node-795560498566.asia-south1.run.app";
+// let backUrl = "http://localhost:4000";
 
 const adminLogin = async(data) => {
     data.status = "completed";

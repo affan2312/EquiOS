@@ -52,10 +52,12 @@ const Calendar = () => {
   const handleEditSubmit = async () => {
     try {
       const response = await updateCalendar(selectedEvent);
-      setEvents(events.map(event => 
-        event.id === selectedEvent.id ? response.data.data : event
-      ));
-      handleEditClose();
+      if (response.data.success) {
+        setEvents(events.map(event => 
+          event.id === selectedEvent.id ? selectedEvent : event
+        ));
+        handleEditClose();
+      }
     } catch (error) {
       console.error('Error updating event:', error);
     }
