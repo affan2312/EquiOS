@@ -38,7 +38,7 @@ export default function SeasonalCalendar() {
       <FullCalendar
         plugins={[dayGridPlugin]}
         initialView='dayGridMonth'
-        weekends={false}
+        weekends={true}
         events={events}
         eventContent={renderEventContent}
         eventClick={handleEventClick}

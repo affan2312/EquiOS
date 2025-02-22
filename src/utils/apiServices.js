@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const axiosInstance = axios.create({
     baseURL: 'https://equios-node-795560498566.asia-south1.run.app',
+    // baseURL: 'http://localhost:4000',
     headers: {
         'Content-Type': 'application/json',
     }
@@ -91,5 +92,9 @@ const getCalendar = async()=>{
     return axiosInstance.get(`event/get_calendar`);
 }
 
+const updatePassword = async(data)=>{
+    return axiosInstance.patch(`/auth/update_password`, data);
+}
 
-export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults, getCalendar };
+
+export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults, getCalendar, updatePassword };
