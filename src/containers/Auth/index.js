@@ -6,7 +6,9 @@ import {
   TextField,
   Button,
   Link,
-  CssBaseline
+  CssBaseline,
+  FormControlLabel,
+  Checkbox
 } from '@mui/material';
 import { AuthContext } from '../../context/authContext';
 import './auth.css';
@@ -29,7 +31,8 @@ const Auth = () => {
         confirmPassword: '',
         name: '',
         user_id: '',
-        user_type: 'Rider'
+        user_type: 'Rider',
+        dob: ''
     });
 
     const navigate = useNavigate();
@@ -60,6 +63,7 @@ const Auth = () => {
                 dispatch({
                     type:'LOGIN',
                     payload:{
+                        user_relation:response?.data?.data?.rider_relation ? response?.data?.data?.rider_relation : null,
                         user:response?.data?.data?.user,
                         accessToken:response?.data?.data?.token,
                         refreshToken:response?.data?.data?.refresh_token,
@@ -103,28 +107,16 @@ const Auth = () => {
 
     const handleResetPassword = async () => {
         try {
-            // First verify email and password
-            const response = await loginUser(formData);
-            if (response?.success === true) {
-                if (newPassword.password !== newPassword.confirmPassword) {
-                    toast.error('New passwords do not match');
-                    return;
-                }
-                
-                const resetResponse = await updatePassword({
-                    email: formData.email,
-                    password: newPassword.password
-                });
+            const resetResponse = await updatePassword({
+                email: formData.email
+            });
 
-                if (resetResponse?.success === true) {
-                    toast.success('Password updated successfully');
-                    setIsResetPassword(false);
-                    setNewPassword({ password: '', confirmPassword: '' });
-                } else {
-                    toast.error(resetResponse?.error || 'Password update failed');
-                }
+            if (resetResponse?.success === true) {
+                toast.success('Password reset link sent to your email');
+                setIsResetPassword(false);
+                setNewPassword({ password: '', confirmPassword: '' });
             } else {
-                toast.error('Invalid credentials');
+                toast.error(resetResponse?.error || 'Password reset failed');
             }
         } catch (error) {
             console.error('Reset password error:', error);
@@ -199,6 +191,23 @@ const Auth = () => {
                                         margin="normal"
                                         required
                                         fullWidth
+                                        id="dob"
+                                        label="Date of Birth"
+                                        name="dob"
+                                        type="date"
+                                        value={formData.dob}
+                                        onChange={handleChange}
+                                        InputLabelProps={{
+                                            shrink: true,
+                                        }}
+                                        sx={{ 
+                                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                            borderRadius: 1
+                                        }}
+                                    />
+                                    <TextField
+                                        margin="normal"
+                                        fullWidth
                                         id="riderId"
                                         label="Rider ID"
                                         name="riderId"
@@ -209,6 +218,27 @@ const Auth = () => {
                                             borderRadius: 1
                                         }}
                                     />
+                                    <Box sx={{ 
+                                        mt: 2,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                        borderRadius: 1,
+                                        padding: 2
+                                    }}>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={formData.user_type === 'Rider'}
+                                                    onChange={(e) => setFormData({
+                                                        ...formData,
+                                                        user_type: e.target.checked ? 'Rider' : 'Rider_Relation'
+                                                    })}
+                                                />
+                                            }
+                                            label="I am registering as a rider"
+                                        />
+                                    </Box>
                                 </>
                             )}
                             
@@ -341,48 +371,6 @@ const Auth = () => {
                                     borderRadius: 1
                                 }}
                             />
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                name="password"
-                                label="Current Password"
-                                type="password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                sx={{ 
-                                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                                    borderRadius: 1
-                                }}
-                            />
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                name="newPassword"
-                                label="New Password"
-                                type="password"
-                                value={newPassword.password}
-                                onChange={(e) => setNewPassword({...newPassword, password: e.target.value})}
-                                sx={{ 
-                                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                                    borderRadius: 1
-                                }}
-                            />
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                name="confirmNewPassword"
-                                label="Confirm New Password"
-                                type="password"
-                                value={newPassword.confirmPassword}
-                                onChange={(e) => setNewPassword({...newPassword, confirmPassword: e.target.value})}
-                                sx={{ 
-                                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                                    borderRadius: 1
-                                }}
-                            />
                             <Button
                                 fullWidth
                                 variant="contained"
@@ -398,7 +386,7 @@ const Auth = () => {
                                     fontWeight: 600
                                 }}
                             >
-                                Update Password
+                                Send Reset Link
                             </Button>
                             <Button
                                 fullWidth

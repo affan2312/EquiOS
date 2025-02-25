@@ -122,12 +122,11 @@ const Clubs = () => {
 
     return (
         <>
-        <Box>
+        <Box sx={{ mt: 3 }}>
             <Box sx={{ 
                 mb: 2, 
                 display: 'flex', 
                 justifyContent: 'center' 
-
             }}>
                 <input
                     type="text"

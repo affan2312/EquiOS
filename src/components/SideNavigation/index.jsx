@@ -33,7 +33,13 @@ const SideNavigation = ({ open, onToggle }) => {
     dispatch({ type: "LOGOUT" });
   };
 
-  const navigationItems = ["Archive",  "Clubs","Seasonal Calendar", "Stats","Dashboard"];
+  const user = JSON.parse(localStorage.getItem('user'));
+  let navigationItems = [];
+  if (user?.user_id == null || user?.user_id == ""){
+    navigationItems = ["Archive",  "Clubs","Seasonal Calendar", "Stats"];
+  }else{
+    navigationItems = ["Archive",  "Clubs","Seasonal Calendar", "Stats","Dashboard"];
+  }
 
   // Mobile AppBar
   const MobileAppBar = () => (

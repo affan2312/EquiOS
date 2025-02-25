@@ -20,6 +20,8 @@ const Category = React.lazy(() => import("../Archive/Category"));
 const MenuAppBar = React.lazy(() => import("../../components/MenuAppBar"));
 const ClubEvents = React.lazy(() => import("../Clubs/Details"));
 const Results = React.lazy(() => import("../Clubs/Results"));
+const UpdatePassword = React.lazy(() => import("../UpdatePassword"));
+const Profile = React.lazy(() => import("../Profile"));
 
 const LoadingSpinner = () => (
   <Box
@@ -68,7 +70,7 @@ const LoadingSpinner = () => (
 export default function MainLayout() {
     const { state } = useContext(AuthContext);
     const isAuthenticated = state.isAuthenticated;
-    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const defaultTheme = createTheme();
     const isMobileScreen = useMediaQuery(defaultTheme.breakpoints.down('md'));
@@ -134,7 +136,9 @@ export default function MainLayout() {
                             <Route path="/rider-stats/:riderId" element={isAuthenticated ? <RiderDetails /> : <Navigate to="/" />} />
                             <Route path="/archive/:eventId" element={isAuthenticated ? <Category /> : <Navigate to="/" />} />
                             <Route path="/clubs/:clubId" element={isAuthenticated ? <ClubEvents /> : <Navigate to="/" />} />
+                            <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/" />} />
                             <Route path="/results/:eventId" element={isAuthenticated ? <Results /> : <Navigate to="/" />} />
+                            <Route path="/update-password" element={ <UpdatePassword /> } />
                         </Routes>
                     </Suspense>
                 </Box>

@@ -9,13 +9,13 @@ import {
 } from "@mui/material";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/authContext";
-
+import { useNavigate } from "react-router-dom";
 const MenuAppBar = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const { dispatch } = useContext(AuthContext);
   const theme = useTheme();
   const isMobileScreen = useMediaQuery(theme.breakpoints.down('md'));
-
+  const navigate = useNavigate();
   const handleMenu = (event) => {
     setAnchorEl(event.currentTarget);
   };
@@ -62,6 +62,7 @@ const MenuAppBar = () => {
           horizontal: 'right',
         }}
       >
+        <MenuItem onClick={() => navigate('/profile')}>Profile</MenuItem>
         <MenuItem onClick={handleLogout}>Logout</MenuItem>
       </Menu>
     </div>

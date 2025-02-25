@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getEventCategories } from '../../../utils/apiServices';
 // import { getEventCategory } from '../../../utils/apiServices';
 import { Box, Typography } from '@mui/material';
+import BackButton from '../../../components/BackButton';
 
 const Category = () => {
     const [category, setCategory] = useState(null);
@@ -58,12 +59,14 @@ const Category = () => {
     }, [eventId]);
 
     return (
-        <div style={{ 
-            userSelect: 'none',
-            WebkitUserSelect: 'none',
-            MozUserSelect: 'none',
-            msUserSelect: 'none',
-            padding: '24px',
+        <>
+            <BackButton style={{marginTop: '50rem'}}/>
+            <div style={{ 
+                userSelect: 'none',
+                WebkitUserSelect: 'none',
+                MozUserSelect: 'none',
+                msUserSelect: 'none',
+                padding: '24px',
             height: '100vh',
             overflowY: 'auto'
         }}>
@@ -154,6 +157,7 @@ const Category = () => {
                 </div>
             )}
         </div>
+        </>
     );
 };
 

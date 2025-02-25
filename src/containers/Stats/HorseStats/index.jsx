@@ -39,8 +39,8 @@ const HorseStats = () => {
       ),
     },
     {
-      label: "Name",
-      field: "name",
+      label: "Horse ID",
+      field: "horse_id",
       render: (row) => (
         <span
           onClick={() => navigate(`/horse-stats/${row.id}`)}
@@ -50,9 +50,13 @@ const HorseStats = () => {
             textDecoration: "underline",
           }}
         >
-          {row.name}
+          {row.horse_id}
         </span>
       ),
+    },
+    {
+      label: "Name",
+      field: "name",
     },
     {
       label: "Breed",

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getResults } from '../../../utils/apiServices';
 import { useParams, useLocation } from 'react-router-dom';
 import GenericTable from '../../../components/GenericTable';
+import BackButton from '../../../components/BackButton';
 
 const Results = () => {
     const { eventId } = useParams();
@@ -51,66 +52,69 @@ const Results = () => {
     ];
 
     return (
-        <div>
-            {videoUrl && (
-                <div style={{ 
-                    marginTop: '1rem',
-                    marginBottom: '1rem',
-                    borderRadius: '8px',
-                    overflow: 'hidden',
-                    boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-                    backgroundColor: '#000',
-                    position: 'relative',
-                    paddingTop: '56.25%', // 16:9 aspect ratio
-                    width: '100%'
-                }}>
-                    {videoUrl.includes('youtube') ? (
-                        <iframe
-                            width="100%"
-                            height="100%"
-                            src={videoUrl}
-                            title="YouTube video player"
-                            frameBorder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                            style={{
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: '100%',
-                                height: '100%'
-                            }}
-                        ></iframe>
+        <>
+            <BackButton style={{marginTop: '50rem'}}/>
+            <div>
+                {videoUrl && (
+                    <div style={{ 
+                        marginTop: '1rem',
+                        marginBottom: '1rem',
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                        backgroundColor: '#000',
+                        position: 'relative',
+                        paddingTop: '56.25%', // 16:9 aspect ratio
+                        width: '100%'
+                    }}>
+                        {videoUrl.includes('youtube') ? (
+                            <iframe
+                                width="100%"
+                                height="100%"
+                                src={`${videoUrl}?enablejsapi=1&controls=1&autoplay=0&mute=0`}
+                                title="YouTube video player"
+                                frameBorder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                allowFullScreen
+                                style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    height: '100%'
+                                }}
+                            ></iframe>
+                        ) : (
+                            <video
+                                controls
+                                playsInline
+                                style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover'
+                                }}
+                                controlsList="nodownload"
+                            >
+                                <source src={videoUrl} type="video/mp4" />
+                                Your browser does not support the video tag.
+                            </video>
+                        )}
+                    </div>
+                )}
+
+                <div id="results-section">
+                    <h1>Results</h1>
+                    {loading ? (
+                        <p>Loading...</p>
                     ) : (
-                        <video
-                            autoPlay
-                            loop
-                            muted
-                            style={{
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: '100%',
-                                height: '100%',
-                                objectFit: 'cover'
-                            }}
-                        >
-                            <source src={videoUrl} type="video/mp4" />
-                            Your browser does not support the video tag.
-                        </video>
+                        <GenericTable columns={columns} data={results} />
                     )}
                 </div>
-            )}
-
-            <div id="results-section">
-                <h1>Results</h1>
-                {loading ? (
-                    <p>Loading...</p>
-                ) : (
-                    <GenericTable columns={columns} data={results} />
-                )}
             </div>
-        </div>
+        </>
     );
 };
 

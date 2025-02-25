@@ -12,6 +12,9 @@ export const reducer = (state, action) => {
       localStorage.setItem('user', JSON.stringify(action.payload.user));
       localStorage.setItem('accessToken', action.payload.accessToken);
       localStorage.setItem('refreshToken', action.payload.refreshToken);
+      if(action?.payload?.user_relation){
+        localStorage.setItem('user_relation', JSON.stringify(action?.payload?.user_relation));
+      }
       return {
         ...state,
         isAuthenticated: true,

@@ -38,8 +38,8 @@ const RiderStats = () => {
       ),
     },
     {
-      label: "Name",
-      field: "name",
+      label: "User ID",
+      field: "user_id",
       render: (row) => (
         <span
           onClick={() => navigate(`/rider-stats/${row.id}`)}
@@ -54,17 +54,29 @@ const RiderStats = () => {
       ),
     },
     {
-      label: "Email",
-      field: "email",
+      label: "Name",
+      field: "name",
+     
     },
+    // {
+    //   label: "Email",
+    //   field: "email",
+    // },
     {
       label: "Age",
       field: "age",
+      render: (row) => {
+        const dob = new Date(row.dob);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const monthDiff = today.getMonth() - dob.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+          age--;
+        }
+        return age;
+      },
     },
-    {
-      label: "User ID",
-      field: "user_id",
-    },
+   
   ];
 
   const mobileConfig = [
@@ -88,33 +100,6 @@ const RiderStats = () => {
       ),
     },
     {
-      label: "Name",
-      field: "name",
-      renderMobile: (row) => (
-        <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
-          {row.name}
-        </Box>
-      ),
-    },
-    {
-      label: "Email",
-      field: "email",
-      renderMobile: (row) => (
-        <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
-          {row.email}
-        </Box>
-      ),
-    },
-    {
-      label: "Age",
-      field: "age",
-      renderMobile: (row) => (
-        <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
-          {row.age}
-        </Box>
-      ),
-    },
-    {
       label: "User ID",
       field: "user_id",
       renderMobile: (row) => (
@@ -123,6 +108,43 @@ const RiderStats = () => {
         </Box>
       ),
     },
+    {
+      label: "Name",
+      field: "name",
+      renderMobile: (row) => (
+        <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+          {row.name}
+        </Box>
+      ),
+    },
+    // {
+    //   label: "Email",
+    //   field: "email",
+    //   renderMobile: (row) => (
+    //     <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+    //       {row.email}
+    //     </Box>
+    //   ),
+    // },
+    {
+      label: "Age",
+      field: "age",
+      renderMobile: (row) => {
+        const dob = new Date(row.dob);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const monthDiff = today.getMonth() - dob.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+          age--;
+        }
+        return (
+          <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+            {age}
+          </Box>
+        );
+      },
+    },
+  
   ];
 
   return (

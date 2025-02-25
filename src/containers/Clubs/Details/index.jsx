@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Box, Typography, Card, CardMedia, CardContent, Grid, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import { getClubEvents } from '../../../utils/apiServices';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import BackButton from '../../../components/BackButton';
 
 const ClubEvents = () => {
     const [events, setEvents] = useState([]);
@@ -49,6 +50,7 @@ const ClubEvents = () => {
 
     return (
         <>
+            <BackButton />
             <div style={{ height: '100%', overflow: 'auto', padding: '16px' }}>
                 <Typography variant="h4" sx={{ mb: 4 }}>Archive</Typography>
                 {events.length === 0 ? (

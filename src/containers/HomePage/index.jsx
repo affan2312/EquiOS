@@ -6,6 +6,8 @@ import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import GenericTable from "../../components/GenericTable";
 import Avatar from '@mui/material/Avatar';
 import { styled } from '@mui/material/styles';
+import { updateUser,uploadImage } from "../../utils/apiServices";
+
 
 const StyledPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(3),
@@ -145,6 +147,32 @@ const HomePage = () => {
     },
   ];
 
+  const handleImageUpload = async (e) => {
+    try {
+      const file = e.target.files[0];
+      const formData = new FormData();
+      formData.append('pdf', file);
+      const imageResponse = await uploadImage(formData);
+      const imageUrl = imageResponse.data.file[0];
+
+      // Update user profile with new image URL
+      const updateResponse = await updateUser({
+        id: userProfile.id,
+        profile_picture: imageUrl
+      });
+
+      // Update local state and localStorage
+      const updatedUserData = {
+        ...userProfile,
+        profile_picture: imageUrl
+      };
+      setUserProfile(updatedUserData);
+      localStorage.setItem("user", JSON.stringify(updatedUserData));
+    } catch (error) {
+      console.error("Error uploading image:", error);
+    }
+  };
+
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, margin: '0 auto' }}>
       {/* Desktop View */}
@@ -152,19 +180,32 @@ const HomePage = () => {
         <StyledPaper elevation={0} sx={{ mb: 4 }}>
           <Grid container spacing={4} alignItems="center">
             <Grid item xs={12} md={3} sx={{ textAlign: 'center' }}>
-              <Avatar
-                src={userProfile.profile_picture}
-                alt={userProfile.name}
-                sx={{
-                  width: 180,
-                  height: 180,
-                  margin: 'auto',
-                  border: '4px solid white',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
-                }}
+              <input
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                id="profile-image-upload"
+                onChange={handleImageUpload}
               />
+              <label htmlFor="profile-image-upload">
+                <Avatar
+                  src={userProfile.profile_picture}
+                  alt={userProfile.name}
+                  sx={{
+                    width: 180,
+                    height: 180,
+                    margin: 'auto',
+                    border: '4px solid white',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
+                    cursor: 'pointer'
+                  }}
+                />
+              </label>
             </Grid>
             <Grid item xs={12} md={9}>
+            <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
+                {userProfile.user_id}
+              </Typography>
               <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
                 {userProfile.name}
               </Typography>
@@ -231,17 +272,30 @@ const HomePage = () => {
       <Box sx={{ display: { xs: 'block', md: 'none' } }}>
         <StyledPaper elevation={0} sx={{ mb: 4 }}>
           <Box sx={{ textAlign: 'center', mb: 3 }}>
-            <Avatar
-              src={userProfile.profile_picture}
-              alt={userProfile.name}
-              sx={{
-                width: 120,
-                height: 120,
-                margin: 'auto',
-                border: '4px solid white',
-                boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
-              }}
+            <input
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              id="profile-image-upload"
+              onChange={handleImageUpload}
             />
+            <label htmlFor="profile-image-upload">
+              <Avatar
+                src={userProfile.profile_picture}
+                alt={userProfile.name}
+                sx={{
+                  width: 120,
+                  height: 120,
+                  margin: 'auto',
+                  border: '4px solid white',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.1)',
+                  cursor: 'pointer'
+                }}
+              />
+            </label>
+            <Typography variant="h5" gutterBottom sx={{ fontWeight: 600 }}>
+              {userProfile.user_id}
+            </Typography>
             <Typography variant="h5" sx={{ 
               mt: 2,
               fontWeight: 600,

@@ -41,9 +41,8 @@ axiosInstance.interceptors.response.use(
 );
 
 const loginUser = async (data) => {
-    data.user_type = "Rider";
     delete data.name;
-    data.status = "completed";
+    delete data.user_type;
     return axiosInstance.post('/auth/user_check', data);
 }
 
@@ -53,6 +52,10 @@ const registerUser = async (data) => {
 
 const getClubs = async()=>{
     return axiosInstance.get(`/club/get_all_clubs`);
+}
+
+const updateUser = async(data)=>{
+    return axiosInstance.put(`/user/update_user`, data);
 }
 
 const getHorseStats = async()=>{
@@ -93,8 +96,12 @@ const getCalendar = async()=>{
 }
 
 const updatePassword = async(data)=>{
-    return axiosInstance.patch(`/auth/update_password`, data);
+    return axiosInstance.post(`/auth/forgot_password`, data);
+}
+
+const uploadImage = async(data)=>{
+    return axiosInstance.post(`/user/upload_file`, data);
 }
 
 
-export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults, getCalendar, updatePassword };
+export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults, getCalendar, updatePassword,updateUser,uploadImage };
