@@ -93,6 +93,16 @@ const SideNav = () => {
               {isOpen ? 'Calendar' : '📅'}
             </NavLink>
           </li>
+          <li>
+            <NavLink to="/users" style={({ isActive }) => ({
+              ...linkStyles,
+              backgroundColor: isActive ? '#3498db' : 'transparent',
+              color: isActive ? 'white' : '#ecf0f1',
+              textDecoration: 'none'
+            })}>
+              {isOpen ? 'Users' : '👤'}
+            </NavLink>
+          </li>
         </ul>
       </nav>
     </div>

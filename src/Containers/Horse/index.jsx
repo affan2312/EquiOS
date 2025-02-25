@@ -35,6 +35,7 @@ const Horse = () => {
     name: '',
     breed: '',
     age: '',
+    horse_id: '',
     gender: true
   });
   const [isEditing, setIsEditing] = useState(false);
@@ -126,6 +127,7 @@ const Horse = () => {
         name: '',
         breed: '',
         age: '',
+        horse_id: '',
         gender: true
       });
     } catch (error) {
@@ -182,6 +184,14 @@ const Horse = () => {
             onChange={handleChange}
           />
           <TextField
+            name="horse_id"
+            label="Horse ID"
+            fullWidth
+            margin="dense"
+            value={newHorse.horse_id}
+            onChange={handleChange}
+          />
+          <TextField
             select
             name="gender"
             label="Gender"
@@ -208,6 +218,7 @@ const Horse = () => {
           <TableHead>
             <TableRow sx={{ backgroundColor: 'primary.main' }}>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Horse ID</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Name</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Breed</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
@@ -222,6 +233,7 @@ const Horse = () => {
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
               >
                 <TableCell>{horse.id}</TableCell>
+                <TableCell>{horse.horse_id}</TableCell>
                 <TableCell>
                   <Button
                     onClick={() => handleNameClick(horse.id)}

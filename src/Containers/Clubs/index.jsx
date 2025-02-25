@@ -1,4 +1,4 @@
-import { getClubs, createClub, uploadImage } from '../../Utils/apiServices';
+import { getClubs, createClub, uploadImage, updateClub } from '../../Utils/apiServices';
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -24,8 +24,10 @@ const Clubs = () => {
   const [newClub, setNewClub] = useState({
     name: '',
     location: '',
-    image: ''
+    image: '',
+    id: ''
   });
+  const [editingClub, setEditingClub] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -39,13 +41,26 @@ const Clubs = () => {
 
   const handleImageChange = async (e) => {
     const file = e.target.files[0];
-    const formData = new FormData();
-    formData.append('pdf', file);
-    const response = await uploadImage(formData);
-    setNewClub({
-      ...newClub,
-      image: response.data.file[0]
-    });
+    if (file) {
+      const formData = new FormData();
+      formData.append('pdf', file);
+      try {
+        const response = await uploadImage(formData);
+        if (editingClub) {
+          setEditingClub({
+            ...editingClub,
+            image: response.data.file[0]
+          });
+        } else {
+          setNewClub({
+            ...newClub,
+            image: response.data.file[0]
+          });
+        }
+      } catch (error) {
+        console.error('Error uploading image:', error);
+      }
+    }
   };
 
   const handleChange = (e) => {
@@ -58,17 +73,18 @@ const Clubs = () => {
 
   const handleSubmit = async () => {
     try {
-      const response = await createClub(newClub);
+      const payload = {
+        name: newClub.name,
+        location: newClub.location,
+        image: newClub.image
+      };
+      const response = await createClub(payload);
       setClubs([...clubs, response.data.data]);
       handleClose();
       setNewClub({
-        event_name: '',
-        start_date: null,
-        end_date: null,
-        start_time: null,
-        end_time: null,
-        event_video: null,
-        club_id: ''
+        name: '',
+        location: '',
+        image: ''
       });
     } catch (error) {
       console.error('Error creating club:', error);
@@ -77,6 +93,54 @@ const Clubs = () => {
 
   const handleClubClick = (clubId) => {
     navigate(`/clubs/${clubId}`);
+  };
+
+  const handleEditClick = (club) => {
+    setEditingClub({
+      id: club.id,
+      name: club.name,
+      location: club.location,
+      image: club.image || '',
+      isEditing: true
+    });
+  };
+
+  const handleEditChange = (e) => {
+    console.log(e.target.name,'12');
+    setEditingClub({
+      ...editingClub,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleEditCancel = () => {
+    setEditingClub(null);
+  };
+
+  const handleEditSubmit = async (clubId) => {
+    try {
+      const payload = {
+        id: clubId,
+        name: editingClub.name,
+        location: editingClub.location,
+        image: editingClub.image
+      };
+      const response = await updateClub(payload);
+      
+      setClubs(clubs.map(club => {
+        if (club.id === clubId) {
+          return {
+            ...club,
+            ...response.data.data
+          };
+        }
+        return club;
+      }));
+      
+      setEditingClub(null);
+    } catch (error) {
+      console.error('Error updating club:', error);
+    }
   };
 
   return (
@@ -109,14 +173,32 @@ const Clubs = () => {
             value={newClub.location}
             onChange={handleChange}
           />
-          <TextField
-            name="image"
-            label="Image"
-            type="file"
-            fullWidth
-            margin="dense"
-            onChange={handleImageChange}
-          />
+          <div style={{ marginTop: 16 }}>
+            <input
+              type="file"
+              onChange={handleImageChange}
+              style={{ display: 'none' }}
+              id="create-image-upload"
+            />
+            <label htmlFor="create-image-upload">
+              <Button
+                component="span"
+                variant="outlined"
+                fullWidth
+              >
+                Upload Image
+              </Button>
+            </label>
+            {newClub.image && (
+              <Box mt={2}>
+                <img 
+                  src={newClub.image} 
+                  alt="New Club"
+                  style={{ height: 100 }}
+                />
+              </Box>
+            )}
+          </div>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
@@ -132,6 +214,7 @@ const Clubs = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Club Name</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Location</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Image</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -141,14 +224,97 @@ const Clubs = () => {
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
               >
                 <TableCell>{club.id}</TableCell>
-                <TableCell 
-                  onClick={() => handleClubClick(club.id)}
-                  sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
-                >
-                  {club.name}
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <TextField
+                      name="name"
+                      value={editingClub?.name}
+                      onChange={handleEditChange}
+                      size="small"
+                    />
+                  ) : (
+                    <span
+                      onClick={() => handleClubClick(club.id)}
+                      style={{ cursor: 'pointer', textDecoration: 'underline' }}
+                    >
+                      {club.name}
+                    </span>
+                  )}
                 </TableCell>
-                <TableCell>{club.location}</TableCell>
-                <TableCell>{club.image}</TableCell>
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <TextField
+                      name="location"
+                      value={editingClub?.location}
+                      onChange={handleEditChange}
+                      size="small"
+                    />
+                  ) : (
+                    club.location
+                  )}
+                </TableCell>
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <div>
+                      <input
+                        type="file"
+                        onChange={handleImageChange}
+                        style={{ display: 'none' }}
+                        id={`image-upload-${club.id}`}
+                      />
+                      <label htmlFor={`image-upload-${club.id}`}>
+                        <Button
+                          component="span"
+                          variant="outlined"
+                          size="small"
+                          sx={{ mr: 1 }}
+                        >
+                          Upload Image
+                        </Button>
+                      </label>
+                      {editingClub?.image && (
+                        <img 
+                          src={editingClub.image} 
+                          alt="Club"
+                          style={{ height: 50, marginLeft: 10 }}
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    club?.image && (
+                      <img 
+                        src={club.image} 
+                        alt="Club"
+                        style={{ height: 50 }}
+                      />
+                    )
+                  )}
+                </TableCell>
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <>
+                      <Button 
+                        key="edit-save"
+                        onClick={() => handleEditSubmit(club.id)} 
+                        size="small"
+                        sx={{ mr: 1 }}
+                      >
+                        Save
+                      </Button>
+                      <Button 
+                        key="edit-cancel"
+                        onClick={handleEditCancel} 
+                        size="small"
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  ) : (
+                    <Button onClick={() => handleEditClick(club)} size="small">
+                      Edit
+                    </Button>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -11,6 +11,7 @@ import EventResults from '../Clubs/Results';
 import HorseDetails from '../Horse/Details';
 import RiderDetails from '../Riders/Details';
 import Calendar from '../Calendar';
+import Users from '../Users';
 
 
 const MainLayout = () => {
@@ -55,6 +56,7 @@ const MainLayout = () => {
           <Route path="/horse/details/:id" element={<HorseDetails />} />
           <Route path="/riders/details/:id" element={<RiderDetails />} />
           <Route path="/calendar" element={<Calendar />} />
+          <Route path="/users" element={<Users />} />
         </Routes>
       </div>
     </div>

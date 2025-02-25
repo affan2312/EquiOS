@@ -85,6 +85,11 @@ const createEventCategory = async(data)=>{
     return response;
 }
 
+const updateEventCategory = async(data)=>{
+    const response = await axios.patch(`${backUrl}/event/update_eventCategory`, data);
+    return response;
+}
+
 const getCategoryResults = async(id)=>{
     const response = await axios.get(`${backUrl}/event/get_eventResultByEventId?category_id=${id}`);
     return response;
@@ -125,8 +130,18 @@ const updateCalendar = async(data)=>{
     return response;
 }
 
+const getAllUsers = async()=>{
+    const response = await axios.get(`${backUrl}/user/get_all_users`);
+    return response;
+}
+
+const updateClub = async(data)=>{
+    const response = await axios.patch(`${backUrl}/club/update_club`, data);
+    return response;
+}
+
 export { adminLogin, getRiders, createRider,
      getHourse, createHourse, deleteHourse, updateHourse,
       deleteRider, getClubs, updateRider, createClub, uploadImage,
        getClubEvents, postEvent, getEventCategory, 
-    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event, updateCalendar };
+    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event, updateCalendar, updateClub,updateEventCategory,getAllUsers };

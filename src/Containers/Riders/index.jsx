@@ -31,7 +31,7 @@ const Riders = () => {
   const [newRider, setNewRider] = useState({
     name: '',
     user_id: '',
-    age: '',
+    dob: null,
     user_type: 'Rider',
     email: '',
     profile_picture: ''
@@ -48,7 +48,7 @@ const Riders = () => {
     setIsEditing(true);
     setNewRider({
       ...rider,
-      age: rider.age?.toString() || ''
+      dob: rider.dob ? new Date(rider.dob) : null
     });
     handleOpen();
   };
@@ -73,7 +73,7 @@ const Riders = () => {
     setNewRider({
       name: '',
       user_id: '',
-      age: '',
+      dob: null,
       user_type: 'Rider',
       email: '',
       profile_picture: ''
@@ -114,7 +114,7 @@ const Riders = () => {
       setNewRider({
         name: '',
         user_id: '',
-        age: '',
+        dob: null,
         user_type: 'Rider',
         email: '',
         profile_picture: ''
@@ -152,13 +152,21 @@ const Riders = () => {
             onChange={handleChange}
           />
           <TextField
-            name="age"
-            label="Age"
-            type="number"
+            name="dob"
+            label="Date of Birth"
+            type="date"
             fullWidth
             margin="dense"
-            value={newRider.age}
-            onChange={handleChange}
+            value={newRider.dob ? new Date(newRider.dob).toISOString().split('T')[0] : ''}
+            onChange={(e) => {
+              setNewRider({
+                ...newRider,
+                dob: new Date(e.target.value)
+              });
+            }}
+            InputLabelProps={{
+              shrink: true,
+            }}
           />
           <TextField
             name="name"
@@ -200,7 +208,7 @@ const Riders = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User ID</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Name</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Date of Birth</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Profile Picture</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
               {/* <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Status</TableCell> */}
@@ -224,7 +232,9 @@ const Riders = () => {
                     {rider.name}
                   </Button>
                 </TableCell>
-                <TableCell>{rider.age}</TableCell>
+                <TableCell>
+                  {rider.dob ? new Date(rider.dob).toLocaleDateString() : ''}
+                </TableCell>
                 <TableCell>
                   <img 
                     src={rider.profile_picture} 

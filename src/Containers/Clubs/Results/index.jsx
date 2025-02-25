@@ -62,6 +62,16 @@ const EventResults = () => {
             title: 'Rank',
             dataIndex: 'rank',
             key: 'rank'
+        },
+        {
+            title: 'Penalty',
+            dataIndex: 'penality',
+            key: 'penality'
+        },
+        {
+            title: 'Percentage',
+            dataIndex: 'percentage',
+            key: 'percentage'
         }
     ];
 
@@ -72,6 +82,8 @@ const EventResults = () => {
                 rider_id: values.rider_id ? Number(values.rider_id) : null,
                 cleared: values.cleared,
                 rank: Number(values.rank),
+                penality: Number(values.penalty),
+                percentage: Number(values.percentage),
                 category_id: Number(id)
             };
             
@@ -155,7 +167,7 @@ const EventResults = () => {
                         <Select>
                             {horses.map(horse => (
                                 <Select.Option key={horse.id} value={horse.id}>
-                                    {horse.name}
+                                    {horse.horse_id}
                                 </Select.Option>
                             ))}
                         </Select>
@@ -168,7 +180,7 @@ const EventResults = () => {
                         <Select allowClear>
                             {riders.map(rider => (
                                 <Select.Option key={rider.id} value={rider.id}>
-                                    {rider.name}
+                                    {rider.user_id}
                                 </Select.Option>
                             ))}
                         </Select>
@@ -194,6 +206,33 @@ const EventResults = () => {
                             type="number" 
                             min={1}
                             placeholder="Enter rank"
+                        />
+                    </Form.Item>
+
+                    <Form.Item
+                        name="penalty"
+                        label="Penalty"
+                        rules={[{ required: true }]}
+                    >
+                        <Input 
+                            type="number" 
+                            min={0}
+                            step="0.01"
+                            placeholder="Enter penalty points"
+                        />
+                    </Form.Item>
+
+                    <Form.Item
+                        name="percentage"
+                        label="Percentage"
+                        rules={[{ required: true }]}
+                    >
+                        <Input 
+                            type="number" 
+                            min={0}
+                            max={100}
+                            step="0.01"
+                            placeholder="Enter percentage"
                         />
                     </Form.Item>
 
