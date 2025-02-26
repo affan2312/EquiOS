@@ -96,7 +96,7 @@ const getCalendar = async()=>{
 }
 
 const updatePassword = async(data)=>{
-    return axiosInstance.post(`/auth/update_password`, data);
+    return axiosInstance.patch(`/auth/update_password`, data);
 }
 
 const sendRestPasswordEmail = async(data)=>{
