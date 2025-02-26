@@ -84,7 +84,7 @@ const HorseStats = () => {
             alt={row.name}
             style={{
               width: "100%",
-              height: "140px",
+              height: "60px",
               objectFit: "contain",
               borderRadius: "50%",
               border: "2px solid #eee",

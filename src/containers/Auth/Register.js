@@ -128,6 +128,27 @@ const Register = () => {
                             onChange={handleChange}
                             sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
                         />
+                           <Box sx={{ 
+                            mt: 2,
+                            display: 'flex',
+                            alignItems: 'center',
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            borderRadius: 1,
+                            padding: 2
+                        }}>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={formData.user_type === 'Rider'}
+                                        onChange={(e) => setFormData({
+                                            ...formData,
+                                            user_type: e.target.checked ? 'Rider' : 'Rider_Relation'
+                                        })}
+                                    />
+                                }
+                                label="I am registering as a rider"
+                            />
+                        </Box>
                         <TextField
                             margin="normal"
                             required
@@ -167,27 +188,7 @@ const Register = () => {
                             sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
                         />
 
-                        <Box sx={{ 
-                            mt: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                            borderRadius: 1,
-                            padding: 2
-                        }}>
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        checked={formData.user_type === 'Rider'}
-                                        onChange={(e) => setFormData({
-                                            ...formData,
-                                            user_type: e.target.checked ? 'Rider' : 'Rider_Relation'
-                                        })}
-                                    />
-                                }
-                                label="I am registering as a rider"
-                            />
-                        </Box>
+                     
 
                         <Button
                             type="submit"

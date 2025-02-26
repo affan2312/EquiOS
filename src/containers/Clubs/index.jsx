@@ -79,7 +79,7 @@ const Clubs = () => {
                         alt={row.name}
                         style={{
                             width: '100%',
-                            height: '140px',
+                            height: '60px',
                             objectFit: 'contain',
                             marginBottom: '8px',
                             cursor: 'pointer'

@@ -30,7 +30,7 @@ const ResetPassword = () => {
             }
         } catch (error) {
             console.error('Reset password error:', error);
-            toast.error('Password reset failed');
+            toast.error(error?.error || 'Password reset failed');
         }
     };
 

@@ -250,9 +250,13 @@ const RiderDetails = () => {
                   alt="No data found"
                   style={{
                       width: '100%',
-                      maxWidth: '400px',
+                      maxWidth: {
+                        xs: '280px',  // Smaller width on mobile
+                        sm: '400px'   // Original width on larger screens
+                      },
                       height: 'auto',
-                      marginBottom: '16px'
+                      marginBottom: '16px',
+                      objectFit: 'contain'  // Ensure image maintains aspect ratio
                   }}
               />
               <Typography variant="h5" align="center">
@@ -319,9 +323,13 @@ const RiderDetails = () => {
                 alt="No data found"
                 style={{
                   width: '100%',
-                  maxWidth: '400px',
+                  maxWidth: {
+                    xs: '280px',  // Smaller width on mobile
+                    sm: '400px'   // Original width on larger screens
+                  },
                   height: 'auto',
-                  marginBottom: '16px'
+                  marginBottom: '16px',
+                  objectFit: 'contain'  // Ensure image maintains aspect ratio
                 }}
               />
               <Typography variant="h5" align="center">
