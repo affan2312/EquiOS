@@ -20,7 +20,7 @@ const Category = React.lazy(() => import("../Archive/Category"));
 const MenuAppBar = React.lazy(() => import("../../components/MenuAppBar"));
 const ClubEvents = React.lazy(() => import("../Clubs/Details"));
 const Results = React.lazy(() => import("../Clubs/Results"));
-const UpdatePassword = React.lazy(() => import("../UpdatePassword"));
+const UpdatePassword = React.lazy(() => import("../Auth/UpdatePassword"));
 const Profile = React.lazy(() => import("../Profile"));
 const Login = React.lazy(() => import("../Auth/Login"));
 const Register = React.lazy(() => import("../Auth/Register"));
@@ -80,8 +80,13 @@ export default function MainLayout() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        // Check authentication status when component mounts
-        if (!isAuthenticated) {
+        // Get current path
+        const currentPath = window.location.pathname;
+        // Define public routes that don't require authentication
+        const publicRoutes = ['/login', '/register', '/reset-password', '/update-password'];
+        
+        // Only redirect to login if not authenticated and not on a public route
+        if (!isAuthenticated && !publicRoutes.includes(currentPath)) {
             navigate('/login');
         }
         
@@ -90,7 +95,7 @@ export default function MainLayout() {
             setIsLoading(false);
         }, 1500);
         return () => clearTimeout(timer);
-    }, [isAuthenticated]);
+    }, [isAuthenticated, navigate]);
 
     const toggleSidebar = () => {
         setSidebarOpen(!sidebarOpen);
@@ -136,6 +141,13 @@ export default function MainLayout() {
                 >
                     <Suspense fallback={<LoadingSpinner />}>
                         <Routes>
+                            {/* Public routes */}
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route path="/reset-password" element={<ResetPassword />} />
+                            <Route path="/update-password" element={<UpdatePassword />} />
+                            
+                            {/* Protected routes */}
                             <Route path="/" element={isAuthenticated ? <Navigate to="/archive" /> : <Login />} />
                             <Route path="/dashboard" element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />} />
                             <Route path="/clubs" element={isAuthenticated ? <Clubs /> : <Navigate to="/login" />} />
@@ -148,10 +160,6 @@ export default function MainLayout() {
                             <Route path="/clubs/:clubId" element={isAuthenticated ? <ClubEvents /> : <Navigate to="/login" />} />
                             <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
                             <Route path="/results/:eventId/:category" element={isAuthenticated ? <Results /> : <Navigate to="/login" />} />
-                            <Route path="/update-password" element={ <UpdatePassword /> } />
-                            <Route path="/login" element={ <Login /> } />
-                            <Route path="/register" element={ <Register /> } />
-                            <Route path="/reset-password" element={ <ResetPassword /> } />
                         </Routes>
                     </Suspense>
                 </Box>

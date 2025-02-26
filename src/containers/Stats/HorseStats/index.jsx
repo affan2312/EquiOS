@@ -69,7 +69,7 @@ const HorseStats = () => {
     {
       label: "Gender",
       field: "gender",
-      render: (row) => (row.gender ? "Male" : "Female"),
+      // render: (row) => (row.gender ? "Male" : "Female"),
     },
   ];
 
@@ -126,7 +126,7 @@ const HorseStats = () => {
       field: "gender",
       renderMobile: (row) => (
         <Box onClick={() => navigate(`/horse-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
-          {row.gender ? "Male" : "Female"}
+          {row.gender}
         </Box>
       ),
     },

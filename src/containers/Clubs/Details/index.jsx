@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Box, Typography, Card, CardMedia, CardContent, Grid, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
+import { Box, Typography, Card, CardMedia, CardContent, Grid, Accordion, AccordionSummary, AccordionDetails, TextField } from '@mui/material';
 import { getClubEvents } from '../../../utils/apiServices';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import BackButton from '../../../components/BackButton';
+import SearchIcon from '@mui/icons-material/Search';
 
 const ClubEvents = () => {
     const [events, setEvents] = useState([]);
+    const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
     const { clubId } = useParams();
 
@@ -48,12 +50,39 @@ const ClubEvents = () => {
         );
     };
 
+    const getFilteredEvents = () => {
+        return events.filter(event => 
+            event.event_name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    };
+
     return (
         <>
             <BackButton />
             <div style={{ height: '100%', overflow: 'auto', padding: '16px' }}>
                 <Typography variant="h4" sx={{ mb: 4 }}>Archive</Typography>
-                {events.length === 0 ? (
+                
+                <Box sx={{ 
+                    mb: 3,
+                    position: 'sticky',
+                    top: 0,
+                    backgroundColor: 'white',
+                    zIndex: 1000,
+                    padding: '16px 0'
+                }}>
+                    <TextField
+                        fullWidth
+                        variant="outlined"
+                        placeholder="Search events..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        InputProps={{
+                            startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                        }}
+                    />
+                </Box>
+
+                {getFilteredEvents().length === 0 ? (
                     <Box sx={{ 
                         display: 'flex',
                         flexDirection: 'column',
@@ -77,7 +106,7 @@ const ClubEvents = () => {
                     </Box>
                 ) : (
                     <Box sx={{ maxWidth: '1200px', margin: '0 auto' }}>
-                        {Object.entries(groupEventsByDate()).map(([dateStr, dateEvents]) => (
+                        {Object.entries(groupEventsByDate(getFilteredEvents())).map(([dateStr, dateEvents]) => (
                             <Accordion key={dateStr} defaultExpanded sx={{ mb: 2 }}>
                                 <AccordionSummary
                                     expandIcon={<ExpandMoreIcon />}

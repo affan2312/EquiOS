@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import {
     Box,
     Container,
@@ -11,6 +11,7 @@ import {
 import { updatePassword } from '../../utils/apiServices';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import './auth.css';
 
 const UpdatePassword = () => {
     const navigate = useNavigate();
@@ -64,6 +65,11 @@ const UpdatePassword = () => {
             <Container component="main" maxWidth="xs">
                 <CssBaseline />
                 <Box
+                    component="form"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handlePasswordUpdate();
+                    }}
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
@@ -80,23 +86,11 @@ const UpdatePassword = () => {
                         <img 
                             src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
                             alt="Equios Logo"
-                            style={{ 
-                                width: '120px',
-                                height: 'auto',
-                                marginBottom: '10px'
-                            }}
+                            style={{ width: '120px', height: 'auto', marginBottom: '10px' }}
                         />
                     </Box>
 
-                    <Typography 
-                        component="h1" 
-                        variant="h5" 
-                        sx={{ 
-                            mb: 3,
-                            fontWeight: 600,
-                            color: '#1a237e'
-                        }}
-                    >
+                    <Typography component="h1" variant="h5" sx={{ mb: 3, fontWeight: 600, color: '#1a237e' }}>
                         Update Password
                     </Typography>
 
@@ -110,10 +104,7 @@ const UpdatePassword = () => {
                             type="password"
                             value={newPassword.password}
                             onChange={(e) => setNewPassword({...newPassword, password: e.target.value})}
-                            sx={{ 
-                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                                borderRadius: 1
-                            }}
+                            sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
                         />
                         <TextField
                             margin="normal"
@@ -124,27 +115,31 @@ const UpdatePassword = () => {
                             type="password"
                             value={newPassword.confirmPassword}
                             onChange={(e) => setNewPassword({...newPassword, confirmPassword: e.target.value})}
-                            sx={{ 
-                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                                borderRadius: 1
-                            }}
+                            sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
                         />
                         <Button
+                            type="submit"
                             fullWidth
                             variant="contained"
-                            onClick={handlePasswordUpdate}
                             sx={{ 
                                 mt: 3, 
                                 mb: 2,
                                 height: '48px',
                                 backgroundColor: '#1a237e',
-                                '&:hover': {
-                                    backgroundColor: '#0d47a1'
-                                },
+                                '&:hover': { backgroundColor: '#0d47a1' },
                                 fontWeight: 600
                             }}
                         >
                             Update Password
+                        </Button>
+                        <Button
+                            fullWidth
+                            variant="outlined"
+                            component={Link}
+                            to="/login"
+                            sx={{ mb: 2 }}
+                        >
+                            Back to Login
                         </Button>
                     </Box>
                 </Box>

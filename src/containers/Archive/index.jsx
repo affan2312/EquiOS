@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ContentContainer, PageWrapper } from '../../components/GlobalContainer';
-import { Box, Typography, Card, CardMedia, CardContent, Grid, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
+import { Box, Typography, Card, CardMedia, CardContent, Grid, Accordion, AccordionSummary, AccordionDetails, TextField, InputAdornment } from '@mui/material';
 import { getPastEvents } from '../../utils/apiServices';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import SearchIcon from '@mui/icons-material/Search';
 
 const Archive = () => {
     const [events, setEvents] = useState([]);
     const [categorizedEvents, setCategorizedEvents] = useState({});
+    const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -42,6 +44,18 @@ const Archive = () => {
         });
     }, []);
 
+    // Add search filter function
+    const filteredEvents = Object.entries(categorizedEvents).reduce((acc, [date, dateEvents]) => {
+        const filteredDateEvents = dateEvents.filter(event =>
+            event.event_name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        
+        if (filteredDateEvents.length > 0) {
+            acc[date] = filteredDateEvents;
+        }
+        return acc;
+    }, {});
+
     const handleCardClick = (eventId) => {
         const event = events.find(e => e.id === eventId);
         navigate(`/archive/${eventId}`, {
@@ -52,7 +66,40 @@ const Archive = () => {
     return (
         <div style={{ height: '100%', overflow: 'auto', padding: '16px' }}>
             <Typography variant="h4" sx={{ mb: 4 }}>Archive</Typography>
-            {Object.keys(categorizedEvents).length === 0 ? (
+            
+            {/* Add search bar */}
+            <Box sx={{ 
+                width: '100%',
+                mb: 3,
+                position: 'sticky',
+                top: 0,
+                backgroundColor: 'white',
+                zIndex: 1000,
+                paddingY: 2
+            }}>
+                <TextField
+                    fullWidth
+                    variant="outlined"
+                    placeholder="Search events..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon />
+                            </InputAdornment>
+                        ),
+                    }}
+                    sx={{
+                        maxWidth: '600px',
+                        margin: '0 auto',
+                        display: 'block',
+                        backgroundColor: 'white',
+                    }}
+                />
+            </Box>
+
+            {Object.keys(filteredEvents).length === 0 ? (
                 <Box sx={{ 
                     display: 'flex',
                     flexDirection: 'column',
@@ -76,7 +123,7 @@ const Archive = () => {
                 </Box>
             ) : (
                 <Box sx={{ maxWidth: '1200px', margin: '0 auto' }}>
-                    {Object.entries(categorizedEvents).map(([date, dateEvents]) => (
+                    {Object.entries(filteredEvents).map(([date, dateEvents]) => (
                         <Accordion key={date} defaultExpanded sx={{ mb: 2 }}>
                             <AccordionSummary
                                 expandIcon={<ExpandMoreIcon />}
