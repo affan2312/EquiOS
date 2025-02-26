@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { getCategoryResults, addCategoryResult, getHourse, getRiders } from '../../../Utils/apiServices';
+import { getCategoryResults, addCategoryResult, getHourse, getRiders,updateCategoryResult } from '../../../Utils/apiServices';
 import { Table, Button, Modal, Form, Select, message, Input } from 'antd';
 import { useState, useEffect } from 'react';
 
@@ -10,6 +10,7 @@ const EventResults = () => {
     const [riders, setRiders] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [form] = Form.useForm();
+    const [editingRecord, setEditingRecord] = useState(null);
 
     useEffect(() => {
         fetchResults();
@@ -72,8 +73,30 @@ const EventResults = () => {
             title: 'Percentage',
             dataIndex: 'percentage',
             key: 'percentage'
+        },
+        {
+            title: 'Actions',
+            key: 'actions',
+            render: (_, record) => (
+                <Button type="link" onClick={() => handleEdit(record)}>
+                    Edit
+                </Button>
+            )
         }
     ];
+
+    const handleEdit = (record) => {
+        setEditingRecord(record);
+        form.setFieldsValue({
+            horse_id: record.horse_id,
+            rider_id: record.rider_id,
+            cleared: record.cleared,
+            rank: record.rank,
+            penalty: record.penality,
+            percentage: record.percentage
+        });
+        setIsModalOpen(true);
+    };
 
     const handleSubmit = async (values) => {
         try {
@@ -87,14 +110,22 @@ const EventResults = () => {
                 category_id: Number(id)
             };
             
-            await addCategoryResult(payload);
-            message.success('Result added successfully');
+            if (editingRecord) {
+                payload.id = editingRecord.id;
+                await updateCategoryResult(payload);
+                message.success('Result updated successfully');
+            } else {
+                await addCategoryResult(payload);
+                message.success('Result added successfully');
+            }
+            
             setIsModalOpen(false);
+            setEditingRecord(null);
             form.resetFields();
             fetchResults();
         } catch (error) {
-            console.error('Error adding result:', error);
-            message.error('Failed to add result');
+            console.error('Error saving result:', error);
+            message.error(`Failed to ${editingRecord ? 'update' : 'add'} result`);
         }
     };
 
@@ -145,7 +176,7 @@ const EventResults = () => {
             />
 
             <Modal
-                title="Add Result"
+                title={editingRecord ? "Edit Result" : "Add Result"}
                 open={isModalOpen}
                 onCancel={() => setIsModalOpen(false)}
                 footer={null}
@@ -164,10 +195,16 @@ const EventResults = () => {
                         label="Horse"
                         rules={[{ required: true }]}
                     >
-                        <Select>
+                        <Select
+                            showSearch
+                            optionFilterProp="children"
+                            filterOption={(input, option) =>
+                                option?.children?.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                            }
+                        >
                             {horses.map(horse => (
                                 <Select.Option key={horse.id} value={horse.id}>
-                                    {horse.horse_id}
+                                    {horse.name}
                                 </Select.Option>
                             ))}
                         </Select>
@@ -177,10 +214,17 @@ const EventResults = () => {
                         name="rider_id"
                         label="Rider"
                     >
-                        <Select allowClear>
+                        <Select 
+                            allowClear
+                            showSearch
+                            optionFilterProp="children"
+                            filterOption={(input, option) =>
+                                option?.children?.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                            }
+                        >
                             {riders.map(rider => (
                                 <Select.Option key={rider.id} value={rider.id}>
-                                    {rider.user_id}
+                                    {rider.name}
                                 </Select.Option>
                             ))}
                         </Select>

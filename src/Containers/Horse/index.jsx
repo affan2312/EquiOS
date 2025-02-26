@@ -36,7 +36,7 @@ const Horse = () => {
     breed: '',
     age: '',
     horse_id: '',
-    gender: true
+    gender: 'stallion'
   });
   const [isEditing, setIsEditing] = useState(false);
   const [selectedHorse, setSelectedHorse] = useState(null);
@@ -61,7 +61,7 @@ const Horse = () => {
   const handleGenderChange = (e) => {
     setNewHorse({
       ...newHorse,
-      gender: e.target.value === 'true'
+      gender: e.target.value
     });
   };
 
@@ -128,7 +128,7 @@ const Horse = () => {
         breed: '',
         age: '',
         horse_id: '',
-        gender: true
+        gender: 'stallion'
       });
     } catch (error) {
       setSnackbar({
@@ -197,14 +197,15 @@ const Horse = () => {
             label="Gender"
             fullWidth
             margin="dense"
-            value={newHorse.gender.toString()}
+            value={newHorse.gender}
             onChange={handleGenderChange}
             SelectProps={{
               native: true,
             }}
           >
-            <option value="true">Male</option>
-            <option value="false">Female</option>
+            <option value="stallion">Stallion</option>
+            <option value="gelded">Gelded</option>
+            <option value="mare">Mare</option>
           </TextField>
         </DialogContent>
         <DialogActions>
@@ -244,7 +245,7 @@ const Horse = () => {
                 </TableCell>
                 <TableCell>{horse.breed}</TableCell>
                 <TableCell>{horse.age}</TableCell>
-                <TableCell>{horse.gender ? 'Male' : 'Female'}</TableCell>
+                <TableCell>{horse.gender}</TableCell>
                 <TableCell>
                   <IconButton onClick={() => handleEdit(horse)} color="primary">
                     <EditIcon />
