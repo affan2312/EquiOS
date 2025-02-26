@@ -62,7 +62,11 @@ const Register = () => {
     }
 
     return (
-        <div className="auth-container">
+        <div className="auth-container" style={{ 
+            // minHeight: '100vh',
+            // maxHeight: '100vh',
+            overflowY: 'auto'
+        }}>
             <ToastContainer position='bottom-left'/>
             <Container component="main" maxWidth="xs">
                 <CssBaseline />
