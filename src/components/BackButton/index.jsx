@@ -7,21 +7,26 @@ const BackButton = () => {
 
   return (
     <Box sx={{ 
+      display: 'flex',
+      alignItems: 'center',
+      padding: '16px',
       position: 'sticky',
       top: 0,
       backgroundColor: 'white',
-      zIndex: 1000,
-      py: 1,
-      px: 2,
-      borderBottom: '1px solid #eee'
+      zIndex: 100,
     }}>
       <IconButton 
         onClick={() => navigate(-1)}
         sx={{ 
-          color: 'text.primary',
+          color: '#000',
           '&:hover': {
-            backgroundColor: 'rgba(0, 0, 0, 0.04)'
-          }
+            backgroundColor: 'rgba(0, 0, 0, 0.04)',
+          },
+          width: { xs: 36, sm: 40 },
+          height: { xs: 36, sm: 40 },
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         <ArrowBackIcon />

@@ -105,7 +105,7 @@ const Category = () => {
                     {category.data.map((item) => (
                         <div 
                             key={item.id}
-                            onClick={() => navigate(`/results/${item.id}`, {
+                            onClick={() => navigate(`/results/${item.id}/${item.event_type}`, {
                                 state: { videoUrl: item.video_url }
                             })}
                             style={{

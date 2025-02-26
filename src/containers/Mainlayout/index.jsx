@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useTheme } from '@emotion/react';
 import { Route, Routes, Navigate } from "react-router-dom";
-import Auth from "../Auth";
+// import Auth from "../Auth";
 import { Box, CssBaseline, useMediaQuery, CircularProgress } from '@mui/material';
 import { useContext } from 'react';
 import { AuthContext } from '../../context/authContext';
@@ -22,6 +22,9 @@ const ClubEvents = React.lazy(() => import("../Clubs/Details"));
 const Results = React.lazy(() => import("../Clubs/Results"));
 const UpdatePassword = React.lazy(() => import("../UpdatePassword"));
 const Profile = React.lazy(() => import("../Profile"));
+const Login = React.lazy(() => import("../Auth/Login"));
+const Register = React.lazy(() => import("../Auth/Register"));
+const ResetPassword = React.lazy(() => import("../Auth/ResetPassword"));
 
 const LoadingSpinner = () => (
   <Box
@@ -126,19 +129,22 @@ export default function MainLayout() {
                 >
                     <Suspense fallback={<LoadingSpinner />}>
                         <Routes>
-                            <Route path="/" element={isAuthenticated ? <Navigate to="/archive" /> : <Auth />} />
-                            <Route path="/dashboard" element={isAuthenticated ? <HomePage /> : <Navigate to="/" />} />
-                            <Route path="/clubs" element={isAuthenticated ? <Clubs /> : <Navigate to="/" />} />
-                            <Route path="/seasonal-calendar" element={isAuthenticated ? <SeasonalCalendar /> : <Navigate to="/" />} />
-                            <Route path="/stats" element={isAuthenticated ? <Stats /> : <Navigate to="/" />} />
-                            <Route path="/archive" element={isAuthenticated ? <Archive /> : <Navigate to="/" />} />
-                            <Route path="/horse-stats/:horseId" element={isAuthenticated ? <HorseDetails /> : <Navigate to="/" />} />
-                            <Route path="/rider-stats/:riderId" element={isAuthenticated ? <RiderDetails /> : <Navigate to="/" />} />
-                            <Route path="/archive/:eventId" element={isAuthenticated ? <Category /> : <Navigate to="/" />} />
-                            <Route path="/clubs/:clubId" element={isAuthenticated ? <ClubEvents /> : <Navigate to="/" />} />
-                            <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/" />} />
-                            <Route path="/results/:eventId" element={isAuthenticated ? <Results /> : <Navigate to="/" />} />
+                            <Route path="/" element={isAuthenticated ? <Navigate to="/archive" /> : <Login />} />
+                            <Route path="/dashboard" element={isAuthenticated ? <HomePage /> : <Navigate to="/login" />} />
+                            <Route path="/clubs" element={isAuthenticated ? <Clubs /> : <Navigate to="/login" />} />
+                            <Route path="/seasonal-calendar" element={isAuthenticated ? <SeasonalCalendar /> : <Navigate to="/login" />} />
+                            <Route path="/stats" element={isAuthenticated ? <Stats /> : <Navigate to="/login" />} />
+                            <Route path="/archive" element={isAuthenticated ? <Archive /> : <Navigate to="/login" />} />
+                            <Route path="/horse-stats/:horseId" element={isAuthenticated ? <HorseDetails /> : <Navigate to="/login" />} />
+                            <Route path="/rider-stats/:riderId" element={isAuthenticated ? <RiderDetails /> : <Navigate to="/login" />} />
+                            <Route path="/archive/:eventId" element={isAuthenticated ? <Category /> : <Navigate to="/login" />} />
+                            <Route path="/clubs/:clubId" element={isAuthenticated ? <ClubEvents /> : <Navigate to="/login" />} />
+                            <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
+                            <Route path="/results/:eventId/:category" element={isAuthenticated ? <Results /> : <Navigate to="/login" />} />
                             <Route path="/update-password" element={ <UpdatePassword /> } />
+                            <Route path="/login" element={ <Login /> } />
+                            <Route path="/register" element={ <Register /> } />
+                            <Route path="/reset-password" element={ <ResetPassword /> } />
                         </Routes>
                     </Suspense>
                 </Box>

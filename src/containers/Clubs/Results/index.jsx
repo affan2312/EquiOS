@@ -5,7 +5,7 @@ import GenericTable from '../../../components/GenericTable';
 import BackButton from '../../../components/BackButton';
 
 const Results = () => {
-    const { eventId } = useParams();
+    const { eventId, category } = useParams();
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(true);
     const location = useLocation();
@@ -33,10 +33,6 @@ const Results = () => {
 
     const columns = [
         {
-            label: 'Position',
-            field: 'rank'
-        },
-        {
             label: 'Horse',
             field: 'horseName'
         },
@@ -44,16 +40,32 @@ const Results = () => {
             label: 'Rider',
             field: 'riderName'
         },
+        ...(category === 'Jumping' ? [
+            {
+                label: 'Cleared',
+                field: 'cleared',
+                render: (row) => row.cleared ? 'Yes' : 'No'
+            },
+            {
+                label: 'Penalty',
+                field: 'penality'
+            }
+        ] : [
+            {
+                label: 'Score',
+                field: 'percentage',
+                render: (row) => `${row.percentage}%`
+            }
+        ]),
         {
-            label: 'Cleared',
-            field: 'cleared',
-            render: (row) => row.cleared ? 'Yes' : 'No'
+            label: 'Rank',
+            field: 'rank'
         }
     ];
 
     return (
         <>
-            <BackButton style={{marginTop: '50rem'}}/>
+            <BackButton/>
             <div>
                 {videoUrl && (
                     <div style={{ 

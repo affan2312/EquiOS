@@ -43,19 +43,18 @@ const Profile = () => {
         const file = event.target.files[0];
         if (!file) return;
 
+        const formData = new FormData();
+        formData.append('pdf', file);
+        
         try {
-            const formData = new FormData();
-            formData.append('pdf', file); // Changed from 'pdf' to 'image'
-
-            console.log(formData,'12',file);
-            
-            const imageUrl = await uploadImage(formData);
+            const response = await uploadImage(formData);
             setFormData(prev => ({
                 ...prev,
-                profile_picture: imageUrl
+                profile_picture: response.data.file[0]
             }));
         } catch (error) {
             console.error('Error uploading image:', error);
+            toast.error('Failed to upload image');
         }
     };
 
