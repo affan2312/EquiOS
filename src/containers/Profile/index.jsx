@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { TextField, Button, Box, Container, Paper, Typography } from '@mui/material';
 import { updateUser, uploadImage } from "../../utils/apiServices";
 import './Profile.css';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const Profile = () => {
     const [userData, setUserData] = useState(null);
@@ -66,10 +68,11 @@ const Profile = () => {
             const updatedData = { ...userData, ...formData };
             localStorage.setItem('user', JSON.stringify(updatedData));
             setUserData(updatedData);
-            alert('Profile updated successfully!');
+            // alert('Profile updated successfully!');
+            toast.success('Profile updated successfully!');
         } catch (error) {
             console.error('Error updating profile:', error);
-            alert('Failed to update profile');
+            toast.error('Failed to update profile');
         }
     };
 
@@ -79,6 +82,7 @@ const Profile = () => {
 
     return (
         <Container maxWidth="md" sx={{ py: 4 }}>
+            <ToastContainer position='bottom-left'/>
             <Paper elevation={3} sx={{ p: 4 }}>
                 <form onSubmit={handleSubmit} className="profile-form">
                     <Box className="profile-header">
@@ -121,6 +125,7 @@ const Profile = () => {
                                     label="Email"
                                     name="email"
                                     type="email"
+                                    disabled
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     required

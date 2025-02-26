@@ -96,6 +96,10 @@ const getCalendar = async()=>{
 }
 
 const updatePassword = async(data)=>{
+    return axiosInstance.post(`/auth/update_password`, data);
+}
+
+const sendRestPasswordEmail = async(data)=>{
     return axiosInstance.post(`/auth/forgot_password`, data);
 }
 
@@ -104,4 +108,4 @@ const uploadImage = async(data)=>{
 }
 
 
-export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults, getCalendar, updatePassword,updateUser,uploadImage };
+export { loginUser, registerUser, getClubs, getHorseStats, getRiderStats, getHorseResults, getRiderResults, getPastEvents, getEventCategories, getClubEvents, getResults, getCalendar, updatePassword,updateUser,uploadImage, sendRestPasswordEmail };

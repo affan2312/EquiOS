@@ -12,6 +12,7 @@ const HorseDetails = () => {
   const [stats, setStats] = useState([]);
   const [medals, setMedals] = useState({ gold: 0, silver: 0, bronze: 0 });
   const [discipline, setDiscipline] = useState('jumping');
+  const [placementDiscipline, setPlacementDiscipline] = useState('jumping');
 
   useEffect(() => {
     const fetchResults = async () => {
@@ -48,17 +49,31 @@ const HorseDetails = () => {
     const jumpingStats = {};
     const dressageStats = {};
     const placementStats = {
-      jumping: { starts: 0, top10: 0, wins: 0 },
-      dressage: { starts: 0, top10: 0, wins: 0 }
+      jumping: {},
+      dressage: {}
     };
 
     data.forEach((result) => {
       const isJumping = result.eventType === 'Jumping';
-      // Update placement stats
+      const categoryName = result.categoryName;
+      
+      // Skip if no category name
+      if (!categoryName) return;
+
+      // Initialize category stats if doesn't exist
       const disciplineStats = isJumping ? placementStats.jumping : placementStats.dressage;
-      disciplineStats.starts++;
-      if (result.rank <= 10) disciplineStats.top10++;
-      if (result.rank === 1) disciplineStats.wins++;
+      if (!disciplineStats[categoryName]) {
+        disciplineStats[categoryName] = {
+          starts: 0,
+          top10: 0,
+          wins: 0
+        };
+      }
+
+      // Update placement stats for this category
+      disciplineStats[categoryName].starts++;
+      if (result.rank <= 10) disciplineStats[categoryName].top10++;
+      if (result.rank === 1) disciplineStats[categoryName].wins++;
 
       // Existing stats processing
       if (result.categoryName) {
@@ -100,24 +115,25 @@ const HorseDetails = () => {
       })
     );
 
-    const processedPlacementStats = [
-      {
-        event: 'Jumping',
-        starts: placementStats.jumping.starts,
-        top10: placementStats.jumping.top10,
-        top10Percentage: `${Math.round((placementStats.jumping.top10 / placementStats.jumping.starts) * 100) || 0}%`,
-        wins: placementStats.jumping.wins,
-        winPercentage: `${Math.round((placementStats.jumping.wins / placementStats.jumping.starts) * 100) || 0}%`,
-      },
-      {
-        event: 'Dressage',
-        starts: placementStats.dressage.starts,
-        top10: placementStats.dressage.top10,
-        top10Percentage: `${Math.round((placementStats.dressage.top10 / placementStats.dressage.starts) * 100) || 0}%`,
-        wins: placementStats.dressage.wins,
-        winPercentage: `${Math.round((placementStats.dressage.wins / placementStats.dressage.starts) * 100) || 0}%`,
-      }
-    ];
+    // Process placement stats into array format
+    const processedPlacementStats = {
+      jumping: Object.entries(placementStats.jumping).map(([category, stats]) => ({
+        event: category,
+        starts: stats.starts,
+        top10: stats.top10,
+        top10Percentage: `${Math.round((stats.top10 / stats.starts) * 100) || 0}%`,
+        wins: stats.wins,
+        winPercentage: `${Math.round((stats.wins / stats.starts) * 100) || 0}%`,
+      })),
+      dressage: Object.entries(placementStats.dressage).map(([category, stats]) => ({
+        event: category,
+        starts: stats.starts,
+        top10: stats.top10,
+        top10Percentage: `${Math.round((stats.top10 / stats.starts) * 100) || 0}%`,
+        wins: stats.wins,
+        winPercentage: `${Math.round((stats.wins / stats.starts) * 100) || 0}%`,
+      }))
+    };
 
     setStats({ 
       jumping: processedJumpingStats, 
@@ -127,15 +143,15 @@ const HorseDetails = () => {
   };
 
   const jumpingColumns = [
-    { label: "Height", field: "height" },
-    { label: "Initial rounds", field: "initialRounds" },
+    { label: "Event", field: "height" },
+    { label: "Starts", field: "initialRounds" },
     { label: "Clear rounds", field: "clearRounds" },
     { label: "Clear rate", field: "clearRate" },
   ];
 
   const dressageColumns = [
-    { label: "Height", field: "height" },
-    { label: "Initial rounds", field: "initialRounds" },
+    { label: "Event", field: "height" },
+    { label: "Starts", field: "initialRounds" },
     { label: "Average Score (%)", field: "averageScore" },
     { label: "Best Score (%)", field: "bestScore" },
   ];
@@ -155,13 +171,28 @@ const HorseDetails = () => {
     }
   };
 
+  const handlePlacementDisciplineChange = (event, newDiscipline) => {
+    if (newDiscipline !== null) {
+      setPlacementDiscipline(newDiscipline);
+    }
+  };
+
   return (
     <>
       <BackButton style={{ marginTop: '10%' }}/>
       <Box sx={{ p: 3 }}>
         <Grid container spacing={3} sx={{ mb: 4 }}>
           <Grid item xs={12}>
-            <Typography variant="h4" gutterBottom>
+            <Typography 
+              variant="h4" 
+              gutterBottom
+              sx={{ 
+                fontSize: { 
+                  xs: '1.75rem',  // Smaller on mobile
+                  sm: '2.125rem'  // Default h4 size on larger screens
+                }
+              }}
+            >
               Achievements
             </Typography>
           </Grid>
@@ -181,7 +212,17 @@ const HorseDetails = () => {
 
         <Box sx={{ mb: 6 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-            <Typography variant="h4">Performance Stats</Typography>
+            <Typography 
+              variant="h4"
+              sx={{ 
+                fontSize: { 
+                  xs: '1.75rem',
+                  sm: '2.125rem'
+                }
+              }}
+            >
+              Performance Stats
+            </Typography>
             <ToggleButtonGroup
               value={discipline}
               exclusive
@@ -240,12 +281,63 @@ const HorseDetails = () => {
         </Box>
 
         <Box sx={{ mt: 6 }}>
-          <Typography variant="h4" sx={{ mb: 3 }}>Placement Stats</Typography>
-          <GenericTable
-            columns={placementColumns}
-            data={stats.placement || []}
-            mobileConfig={placementColumns}
-          />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+            <Typography 
+              variant="h4"
+              sx={{ 
+                fontSize: { 
+                  xs: '1.75rem',
+                  sm: '2.125rem'
+                }
+              }}
+            >
+              Placement Stats
+            </Typography>
+            <ToggleButtonGroup
+              value={placementDiscipline}
+              exclusive
+              onChange={handlePlacementDisciplineChange}
+              aria-label="placement-discipline"
+              size="small"
+            >
+              <ToggleButton value="jumping" aria-label="jumping">
+                Jumping
+              </ToggleButton>
+              <ToggleButton value="dressage" aria-label="dressage">
+                Dressage
+              </ToggleButton>
+            </ToggleButtonGroup>
+          </Box>
+          
+          {(!stats.placement?.jumping?.length && !stats.placement?.dressage?.length) ? (
+            <Box sx={{ 
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px'
+            }}>
+              <img 
+                src="https://flamestorageken42.blob.core.windows.net/flame-storage-ken42/61501211958002-empty.jpeg"
+                alt="No data found"
+                style={{
+                  width: '100%',
+                  maxWidth: '400px',
+                  height: 'auto',
+                  marginBottom: '16px'
+                }}
+              />
+              <Typography variant="h5" align="center">
+                No data found
+              </Typography>
+            </Box>
+          ) : (
+            <GenericTable
+              columns={placementColumns}
+              data={stats.placement?.[placementDiscipline] || []}
+              mobileConfig={placementColumns}
+            />
+          )}
         </Box>
       </Box>
     </>

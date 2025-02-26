@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { AuthContext } from '../../context/authContext';
 import './auth.css';
-import { loginUser, registerUser,updatePassword } from '../../utils/apiServices';
+import { loginUser, registerUser,sendRestPasswordEmail  } from '../../utils/apiServices';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -107,7 +107,7 @@ const Auth = () => {
 
     const handleResetPassword = async () => {
         try {
-            const resetResponse = await updatePassword({
+            const resetResponse = await sendRestPasswordEmail({
                 email: formData.email
             });
 
