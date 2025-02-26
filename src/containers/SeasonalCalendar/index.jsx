@@ -33,7 +33,7 @@ export default function SeasonalCalendar() {
   
 
   return (
-    <div style={{ marginTop: '3rem', padding: '0 1rem' }}>
+    <div style={{ margin: '2rem auto', padding: '0 1rem', maxWidth: '1200px' }}>
       {/* <h1>Demo App</h1> */}
       <FullCalendar
         plugins={[dayGridPlugin]}
@@ -44,29 +44,57 @@ export default function SeasonalCalendar() {
         eventClick={handleEventClick}
         headerToolbar={{
           left: 'title',
-          center: 'prev,next today',
-          right: '' // Remove right section for cleaner mobile view
+          center: '',
+          right: 'prev,next today'
         }}
         height="auto"
-        // Add custom class for styling
         className="seasonal-calendar"
+        dayMaxEvents={true}
+        eventDisplay="block"
+        eventBackgroundColor="#3788d8"
+        eventBorderColor="transparent"
+        eventTextColor="white"
+        titleFormat={{ year: 'numeric', month: 'short' }}
+        contentHeight="auto"
+        fixedWeekCount={false}
       />
 
-      {/* Popup Modal */}
+      {/* Updated Modal */}
       {selectedEvent && (
         <div className="event-popup" style={popupStyle}>
-          <div className="popup-content" style={popupContentStyle}>
+          <div className="popup-content" style={{
+            ...popupContentStyle,
+            backgroundColor: '#ffffff',
+            border: 'none',
+          }}>
             <button 
               onClick={() => setSelectedEvent(null)} 
-              style={closeButtonStyle}
+              style={{
+                ...closeButtonStyle,
+                '&:hover': {
+                  backgroundColor: '#f0f0f0',
+                  color: '#333'
+                }
+              }}
               aria-label="Close popup"
             >
               ×
             </button>
-            <h3 style={{ marginTop: 0, marginBottom: '16px', paddingRight: '40px' }}>
+            <h3 style={{ 
+              marginTop: 0, 
+              marginBottom: '16px', 
+              paddingRight: '40px',
+              fontSize: '1.5rem',
+              color: '#2c3e50'
+            }}>
               {selectedEvent.title}
             </h3>
-            <p style={{ margin: '8px 0', color: '#666' }}>
+            <p style={{ 
+              margin: '8px 0', 
+              color: '#505965',
+              lineHeight: '1.6',
+              fontSize: '1rem'
+            }}>
               {selectedEvent.description}
             </p>
           </div>
@@ -122,13 +150,18 @@ const closeButtonStyle = {
   transition: 'all 0.2s ease'
 }
 
-// a custom render function
+// Update renderEventContent for better event display
 function renderEventContent(eventInfo) {
   return (
-    <>
-      <b>{eventInfo.timeText}</b>
+    <div style={{
+      padding: '4px 8px',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      fontSize: '0.9em'
+    }}>
       <i>{eventInfo.event.title}</i>
-    </>
+    </div>
   )
 }
 

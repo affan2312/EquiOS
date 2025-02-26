@@ -100,7 +100,7 @@ const RiderStats = () => {
       ),
     },
     {
-      label: "User ID",
+      label: "Rider ID",
       field: "user_id",
       renderMobile: (row) => (
         <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
