@@ -1,0 +1,24 @@
+.seasonal-calendar .fc-header-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+  
+  .seasonal-calendar .fc-header-toolbar .fc-toolbar-chunk {
+    display: flex;
+    gap: 0.25rem;
+  }
+  
+  @media (max-width: 768px) {
+    .seasonal-calendar .fc-header-toolbar {
+      justify-content: center;
+    }
+    
+    .seasonal-calendar .fc-toolbar-title {
+      font-size: 1.2em !important;
+    }
+    
+    .seasonal-calendar .fc-button {
+      padding: 0.25em 0.5em !important;
+    }
+  }

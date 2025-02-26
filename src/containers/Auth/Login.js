@@ -34,7 +34,6 @@ const Login = () => {
         try {
             const response = await loginUser(formData);
             if (response?.success === true) {
-                toast.success('Login successful');
                 dispatch({
                     type: 'LOGIN',
                     payload: {
@@ -43,8 +42,11 @@ const Login = () => {
                         accessToken: response?.data?.data?.token,
                         refreshToken: response?.data?.data?.refresh_token,
                     }
-                })
-                navigate('/archive');
+                });
+                toast.success('Login successful');
+                setTimeout(() => {
+                    navigate('/archive', { replace: true });
+                }, 100);
             } else {
                 toast.error(response?.error || 'Login failed');
             }

@@ -42,6 +42,14 @@ export default function SeasonalCalendar() {
         events={events}
         eventContent={renderEventContent}
         eventClick={handleEventClick}
+        headerToolbar={{
+          left: 'title',
+          center: 'prev,next today',
+          right: '' // Remove right section for cleaner mobile view
+        }}
+        height="auto"
+        // Add custom class for styling
+        className="seasonal-calendar"
       />
 
       {/* Popup Modal */}
@@ -123,3 +131,4 @@ function renderEventContent(eventInfo) {
     </>
   )
 }
+

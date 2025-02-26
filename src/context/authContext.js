@@ -39,7 +39,10 @@ export const reducer = (state, action) => {
 export const AuthContext = React.createContext();
 
 export const AuthContextProvider = (props) => {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, dispatch] = useReducer(reducer, {
+    ...initialState,
+    isAuthenticated: !!localStorage.getItem('accessToken')
+  });
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('user'));

@@ -89,9 +89,9 @@ const RiderStats = () => {
             src={row.profile_picture || "https://flamestorageken42.blob.core.windows.net/flame-storage-ken42/6592488658498039-default_image.avif"}
             alt={row.name}
             style={{
-              width: "100%",
+              width: "60px",
               height: "60px",
-              objectFit: "contain",
+              objectFit: "cover",
               marginBottom: "8px",
               borderRadius: "50%",
             }}

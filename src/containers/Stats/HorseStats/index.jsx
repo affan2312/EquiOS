@@ -83,9 +83,9 @@ const HorseStats = () => {
             src={row.image || "https://flamestorageken42.blob.core.windows.net/flame-storage-ken42/3524835576024872-horse.jpg"}
             alt={row.name}
             style={{
-              width: "100%",
+              width: "60px",
               height: "60px",
-              objectFit: "contain",
+              objectFit: "cover",
               borderRadius: "50%",
               border: "2px solid #eee",
               marginBottom: "8px",

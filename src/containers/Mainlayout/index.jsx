@@ -1,6 +1,6 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useTheme } from '@emotion/react';
-import { Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes, Navigate, useNavigate } from "react-router-dom";
 // import Auth from "../Auth";
 import { Box, CssBaseline, useMediaQuery, CircularProgress } from '@mui/material';
 import { useContext } from 'react';
@@ -77,14 +77,20 @@ export default function MainLayout() {
     const [isLoading, setIsLoading] = useState(true);
     const defaultTheme = createTheme();
     const isMobileScreen = useMediaQuery(defaultTheme.breakpoints.down('md'));
+    const navigate = useNavigate();
 
     useEffect(() => {
+        // Check authentication status when component mounts
+        if (!isAuthenticated) {
+            navigate('/login');
+        }
+        
         // Simulate initial loading
         const timer = setTimeout(() => {
             setIsLoading(false);
         }, 1500);
         return () => clearTimeout(timer);
-    }, []);
+    }, [isAuthenticated]);
 
     const toggleSidebar = () => {
         setSidebarOpen(!sidebarOpen);
@@ -101,6 +107,7 @@ export default function MainLayout() {
             <Box sx={{ display: 'flex' }}>
                 {isAuthenticated && (
                     <>
+                        <CssBaseline />
                         <SideNavigation 
                             open={sidebarOpen} 
                             onToggle={toggleSidebar}

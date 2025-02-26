@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { getRiderResults } from "../../utils/apiServices";
-import { Box, Typography, Grid, Paper, Card, CardContent } from "@mui/material";
+import { Box, Typography, Grid, Paper, Card, CardContent, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import GenericTable from "../../components/GenericTable";
 import Avatar from '@mui/material/Avatar';
@@ -36,9 +36,11 @@ const StatsCard = styled(Card)(({ theme }) => ({
 const HomePage = () => {
   // const { riderId } = useParams();
   const [results, setResults] = useState([]);
-  const [stats, setStats] = useState([]);
+  const [stats, setStats] = useState({});
   const [medals, setMedals] = useState({ gold: 0, silver: 0, bronze: 0 });
   const [userProfile, setUserProfile] = useState({});
+  const [discipline, setDiscipline] = useState('jumping');
+  const [placementDiscipline, setPlacementDiscipline] = useState('jumping');
 
   const riderId = JSON.parse(localStorage.getItem("user")).id;
   useEffect(() => {
@@ -80,24 +82,54 @@ const HomePage = () => {
   };
 
   const processStats = (data) => {
-    const heightStats = {};
+    const jumpingStats = {};
+    const dressageStats = {};
+    const placementStats = {
+      jumping: {},
+      dressage: {}
+    };
 
     data.forEach((result) => {
-      if (result.categoryName) {
-        if (!heightStats[result.categoryName]) {
-          heightStats[result.categoryName] = {
-            total: 0,
-            cleared: 0,
-          };
-        }
-        heightStats[result.categoryName].total += 1;
-        if (result.cleared) {
-          heightStats[result.categoryName].cleared += 1;
-        }
+      const isJumping = result.eventType === 'Jumping';
+      const categoryName = result.categoryName;
+      
+      if (!categoryName) return;
+
+      // Process placement stats
+      const disciplineStats = isJumping ? placementStats.jumping : placementStats.dressage;
+      if (!disciplineStats[categoryName]) {
+        disciplineStats[categoryName] = {
+          starts: 0,
+          top10: 0,
+          wins: 0
+        };
+      }
+
+      disciplineStats[categoryName].starts++;
+      if (result.rank <= 10) disciplineStats[categoryName].top10++;
+      if (result.rank === 1) disciplineStats[categoryName].wins++;
+
+      // Process performance stats
+      const statsObject = isJumping ? jumpingStats : dressageStats;
+      if (!statsObject[categoryName]) {
+        statsObject[categoryName] = {
+          total: 0,
+          cleared: 0,
+          scores: [],
+        };
+      }
+      
+      statsObject[categoryName].total += 1;
+      if (result.cleared) {
+        statsObject[categoryName].cleared += 1;
+      }
+      if (result.percentage) {
+        statsObject[categoryName].scores.push(result.percentage);
       }
     });
 
-    const processedStats = Object.entries(heightStats).map(
+    // Process jumping stats
+    const processedJumpingStats = Object.entries(jumpingStats).map(
       ([height, stats]) => ({
         height,
         initialRounds: stats.total,
@@ -106,45 +138,77 @@ const HomePage = () => {
       })
     );
 
-    setStats(processedStats);
+    // Process dressage stats
+    const processedDressageStats = Object.entries(dressageStats).map(
+      ([height, stats]) => ({
+        height,
+        initialRounds: stats.total,
+        averageScore: `${Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length)}%`,
+        bestScore: `${Math.max(...stats.scores)}%`,
+      })
+    );
+
+    // Process placement stats
+    const processedPlacementStats = {
+      jumping: Object.entries(placementStats.jumping).map(([category, stats]) => ({
+        event: category,
+        starts: stats.starts,
+        top10: stats.top10,
+        top10Percentage: `${Math.round((stats.top10 / stats.starts) * 100) || 0}%`,
+        wins: stats.wins,
+        winPercentage: `${Math.round((stats.wins / stats.starts) * 100) || 0}%`,
+      })),
+      dressage: Object.entries(placementStats.dressage).map(([category, stats]) => ({
+        event: category,
+        starts: stats.starts,
+        top10: stats.top10,
+        top10Percentage: `${Math.round((stats.top10 / stats.starts) * 100) || 0}%`,
+        wins: stats.wins,
+        winPercentage: `${Math.round((stats.wins / stats.starts) * 100) || 0}%`,
+      }))
+    };
+
+    setStats({ 
+      jumping: processedJumpingStats, 
+      dressage: processedDressageStats,
+      placement: processedPlacementStats 
+    });
   };
 
-  const columns = [
-    {
-      label: "Height",
-      field: "height",
-    },
-    {
-      label: "Initial rounds",
-      field: "initialRounds",
-    },
-    {
-      label: "Clear rounds",
-      field: "clearRounds",
-    },
-    {
-      label: "Clear rate",
-      field: "clearRate",
-    },
+  const handleDisciplineChange = (event, newDiscipline) => {
+    if (newDiscipline !== null) {
+      setDiscipline(newDiscipline);
+    }
+  };
+
+  const handlePlacementDisciplineChange = (event, newDiscipline) => {
+    if (newDiscipline !== null) {
+      setPlacementDiscipline(newDiscipline);
+    }
+  };
+
+  // Update columns definitions
+  const jumpingColumns = [
+    { label: "Event", field: "height" },
+    { label: "Starts", field: "initialRounds" },
+    { label: "Clear rounds", field: "clearRounds" },
+    { label: "Clear rate", field: "clearRate" },
   ];
 
-  const mobileConfig = [
-    {
-      label: "Height",
-      field: "height",
-    },
-    {
-      label: "Initial rounds",
-      field: "initialRounds",
-    },
-    {
-      label: "Clear rounds",
-      field: "clearRounds",
-    },
-    {
-      label: "Clear rate",
-      field: "clearRate",
-    },
+  const dressageColumns = [
+    { label: "Event", field: "height" },
+    { label: "Starts", field: "initialRounds" },
+    { label: "Average Score (%)", field: "averageScore" },
+    { label: "Best Score (%)", field: "bestScore" },
+  ];
+
+  const placementColumns = [
+    { label: "Event", field: "event" },
+    { label: "Starts", field: "starts" },
+    { label: "Top 10 Finishes", field: "top10" },
+    { label: "Top 10 Finishes (%)", field: "top10Percentage" },
+    { label: "Wins", field: "wins" },
+    { label: "Win Percentage (%)", field: "winPercentage" },
   ];
 
   const handleImageUpload = async (e) => {
@@ -180,13 +244,13 @@ const HomePage = () => {
         <StyledPaper elevation={0} sx={{ mb: 4 }}>
           <Grid container spacing={4} alignItems="center">
             <Grid item xs={12} md={3} sx={{ textAlign: 'center' }}>
-              <input
+              {/* <input
                 type="file"
                 accept="image/*"
                 style={{ display: 'none' }}
                 id="profile-image-upload"
                 onChange={handleImageUpload}
-              />
+              /> */}
               <label htmlFor="profile-image-upload">
                 <Avatar
                   src={userProfile.profile_picture}
@@ -203,10 +267,10 @@ const HomePage = () => {
               </label>
             </Grid>
             <Grid item xs={12} md={9}>
-            <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
+            <Typography variant="h4" gutterBottom sx={{ fontWeight: 600,marginTop:"2%" }}>
                 {userProfile.user_id}
               </Typography>
-              <Typography variant="h3" gutterBottom sx={{ fontWeight: 600 }}>
+              <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
                 {userProfile.name}
               </Typography>
               <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
@@ -350,20 +414,65 @@ const HomePage = () => {
         </StyledPaper>
       </Box>
 
-      {/* Performance Stats Section (shown on both mobile and desktop) */}
-      <StyledPaper elevation={0}>
-        <Typography variant="h4" gutterBottom sx={{ 
-          mb: 3, 
-          fontWeight: 600,
-          fontSize: { xs: '1.5rem', md: '2.125rem' },
-          textAlign: { xs: 'center', md: 'left' }
-        }}>
-          Performance Stats
-        </Typography>
+      {/* Performance Stats Section */}
+      <StyledPaper elevation={0} sx={{ mb: 4 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+          <Typography variant="h4" gutterBottom sx={{ 
+            fontWeight: 600,
+            fontSize: { xs: '1.5rem', md: '2.125rem' }
+          }}>
+            Performance Stats
+          </Typography>
+          <ToggleButtonGroup
+            value={discipline}
+            exclusive
+            onChange={handleDisciplineChange}
+            aria-label="discipline"
+            size="small"
+          >
+            <ToggleButton value="jumping" aria-label="jumping">
+              Jumping
+            </ToggleButton>
+            <ToggleButton value="dressage" aria-label="dressage">
+              Dressage
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
         <GenericTable
-          columns={columns}
-          data={stats}
-          mobileConfig={mobileConfig}
+          columns={discipline === 'jumping' ? jumpingColumns : dressageColumns}
+          data={stats[discipline] || []}
+          mobileConfig={discipline === 'jumping' ? jumpingColumns : dressageColumns}
+        />
+      </StyledPaper>
+
+      {/* Placement Stats Section */}
+      <StyledPaper elevation={0}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+          <Typography variant="h4" gutterBottom sx={{ 
+            fontWeight: 600,
+            fontSize: { xs: '1.5rem', md: '2.125rem' }
+          }}>
+            Placement Stats
+          </Typography>
+          <ToggleButtonGroup
+            value={placementDiscipline}
+            exclusive
+            onChange={handlePlacementDisciplineChange}
+            aria-label="placement-discipline"
+            size="small"
+          >
+            <ToggleButton value="jumping" aria-label="jumping">
+              Jumping
+            </ToggleButton>
+            <ToggleButton value="dressage" aria-label="dressage">
+              Dressage
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
+        <GenericTable
+          columns={placementColumns}
+          data={stats.placement?.[placementDiscipline] || []}
+          mobileConfig={placementColumns}
         />
       </StyledPaper>
     </Box>
