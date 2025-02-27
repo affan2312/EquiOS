@@ -95,7 +95,12 @@ export default function SeasonalCalendar() {
               lineHeight: '1.6',
               fontSize: '1rem'
             }}>
-              {selectedEvent.description}
+              {selectedEvent.description.split(';').map((part, index, array) => (
+                <span key={index}>
+                  {part.trim().replace(';', '')}
+                  {index < array.length - 1 && <br />}
+                </span>
+              ))}
             </p>
           </div>
         </div>
