@@ -82,13 +82,23 @@ export default function SeasonalCalendar() {
             </button>
             <h3 style={{ 
               marginTop: 0, 
-              marginBottom: '16px', 
+              marginBottom: '8px',
               paddingRight: '40px',
               fontSize: '1.5rem',
               color: '#2c3e50'
             }}>
               {selectedEvent.title}
             </h3>
+            {selectedEvent.venue && (
+              <p style={{
+                margin: '0 0 16px',
+                color: '#666',
+                fontSize: '0.9rem',
+                fontStyle: 'italic'
+              }}>
+                {selectedEvent.venue}
+              </p>
+            )}
             <p style={{ 
               margin: '8px 0', 
               color: '#505965',

@@ -3,6 +3,7 @@ import { getRiderStats } from "../../../utils/apiServices";
 import { Box } from "@mui/material";
 import GenericTable from "../../../components/GenericTable";
 import { useNavigate } from "react-router-dom";
+import { calculateAge } from "../../../utils/helper/helper";
 
 const RiderStats = () => {
   const [riderStats, setRiderStats] = useState([]);
@@ -56,25 +57,11 @@ const RiderStats = () => {
     {
       label: "Name",
       field: "name",
-     
     },
-    // {
-    //   label: "Email",
-    //   field: "email",
-    // },
     {
       label: "Age",
       field: "age",
-      render: (row) => {
-        const dob = new Date(row.dob);
-        const today = new Date();
-        let age = today.getFullYear() - dob.getFullYear();
-        const monthDiff = today.getMonth() - dob.getMonth();
-        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-          age--;
-        }
-        return age;
-      },
+      render: (row) => calculateAge(row.dob),
     },
    
   ];

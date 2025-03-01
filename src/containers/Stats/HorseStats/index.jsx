@@ -3,6 +3,7 @@ import { getHorseStats } from "../../../utils/apiServices";
 import { Box } from "@mui/material";
 import GenericTable from "../../../components/GenericTable";
 import { useNavigate } from "react-router-dom";
+import { calculateAge } from "../../../utils/helper/helper";
 
 const HorseStats = () => {
   const navigate = useNavigate();
@@ -65,6 +66,7 @@ const HorseStats = () => {
     {
       label: "Age",
       field: "age",
+      render: (row) => calculateAge(row.dob),
     },
     {
       label: "Gender",

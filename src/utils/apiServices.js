@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 const axiosInstance = axios.create({
-    baseURL: 'https://equios-node-795560498566.asia-south1.run.app',
-    // baseURL: 'http://localhost:4000',
+    // baseURL: 'https://equios-node-795560498566.asia-south1.run.app',
+    baseURL: 'http://localhost:4000',
     headers: {
         'Content-Type': 'application/json',
     }
