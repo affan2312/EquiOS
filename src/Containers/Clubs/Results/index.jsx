@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom';
-import { getCategoryResults, addCategoryResult, getHourse, getRiders,updateCategoryResult } from '../../../Utils/apiServices';
+import { getCategoryResults, addCategoryResult, getHourse, getRiders,updateCategoryResult,deleteResult } from '../../../Utils/apiServices';
 import { Table, Button, Modal, Form, Select, message, Input } from 'antd';
 import { useState, useEffect } from 'react';
+import { DeleteOutlined } from '@ant-design/icons';
 
 const EventResults = () => {
     const { id } = useParams();
@@ -78,9 +79,17 @@ const EventResults = () => {
             title: 'Actions',
             key: 'actions',
             render: (_, record) => (
-                <Button type="link" onClick={() => handleEdit(record)}>
-                    Edit
-                </Button>
+                <>
+                    <Button type="link" onClick={() => handleEdit(record)}>
+                        Edit
+                    </Button>
+                    <Button 
+                        type="link" 
+                        danger
+                        icon={<DeleteOutlined />}
+                        onClick={() => handleDelete(record.id)}
+                    />
+                </>
             )
         }
     ];
@@ -126,6 +135,18 @@ const EventResults = () => {
         } catch (error) {
             console.error('Error saving result:', error);
             message.error(`Failed to ${editingRecord ? 'update' : 'add'} result`);
+        }
+    };
+
+    const handleDelete = async (resultId) => {
+        console.log(resultId,'12');
+        try {
+            await deleteResult({ id: resultId });
+            message.success('Result deleted successfully');
+            fetchResults();
+        } catch (error) {
+            console.error('Error deleting result:', error);
+            message.error('Failed to delete result');
         }
     };
 

@@ -27,7 +27,8 @@ const Calendar = () => {
   const [newEvent, setNewEvent] = useState({
     date: '',
     title: '',
-    description: ''
+    description: '',
+    venue: ''
   });
 
   useEffect(() => {
@@ -85,7 +86,8 @@ const Calendar = () => {
       setNewEvent({
         date: '',
         title: '',
-        description: ''
+        description: '',
+        venue: ''
       });
     } catch (error) {
       console.error('Error creating event:', error);
@@ -134,6 +136,14 @@ const Calendar = () => {
             value={newEvent.description}
             onChange={handleChange}
           />
+          <TextField
+            name="venue"
+            label="Venue"
+            fullWidth
+            margin="dense"
+            value={newEvent.venue}
+            onChange={handleChange}
+          />
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
@@ -172,6 +182,14 @@ const Calendar = () => {
             value={selectedEvent?.description || ''}
             onChange={handleEditChange}
           />
+          <TextField
+            name="venue"
+            label="Venue"
+            fullWidth
+            margin="dense"
+            value={selectedEvent?.venue || ''}
+            onChange={handleEditChange}
+          />
         </DialogContent>
         <DialogActions>
           <Button onClick={handleEditClose}>Cancel</Button>
@@ -187,6 +205,7 @@ const Calendar = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Date</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Title</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Description</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Venue</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -203,6 +222,7 @@ const Calendar = () => {
                 <TableCell>{event.date}</TableCell>
                 <TableCell>{event.title}</TableCell>
                 <TableCell>{event.description}</TableCell>
+                <TableCell>{event.venue}</TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -21,6 +21,7 @@ import './Riders.css';
 import { useNavigate } from 'react-router-dom';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { calculateAge } from "../../Utils/helper";
 
 // createRider
 
@@ -233,7 +234,7 @@ const Riders = () => {
                   </Button>
                 </TableCell>
                 <TableCell>
-                  {rider.dob ? new Date(rider.dob).toLocaleDateString() : ''}
+                  {rider.dob ? calculateAge(rider.dob) : ''}
                 </TableCell>
                 <TableCell>
                   <img 

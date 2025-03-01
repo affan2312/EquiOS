@@ -1,8 +1,8 @@
 import axios from "axios";
 
 
-let backUrl = "https://equios-node-795560498566.asia-south1.run.app";
-// let backUrl = "http://localhost:4000";
+// let backUrl = "https://equios-node-795560498566.asia-south1.run.app";
+let backUrl = "http://localhost:4000";
 
 const adminLogin = async(data) => {
     data.status = "completed";
@@ -145,8 +145,30 @@ const updateClub = async(data)=>{
     return response;
 }
 
+const deleteClub = async(data)=>{
+    const response = await axios.delete(`${backUrl}/club/delete_club?id=${data?.id}`);
+    return response;
+}
+
+
+const deleteEventCategory = async(data)=>{
+    const response = await axios.delete(`${backUrl}/event/delete_eventCategory?id=${data?.id}`);
+    return response;
+}
+
+const deleteResult = async(data)=>{
+    console.log(data,'12');
+    const response = await axios.delete(`${backUrl}/event/delete_eventResult?id=${data?.id}`);
+    return response;
+}
+
+const deleteEvent = async(data)=>{
+    const response = await axios.delete(`${backUrl}/event/delete_event?id=${data?.id}`);
+    return response;
+}
+
 export { adminLogin, getRiders, createRider,
      getHourse, createHourse, deleteHourse, updateHourse,
       deleteRider, getClubs, updateRider, createClub, uploadImage,
        getClubEvents, postEvent, getEventCategory, 
-    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event, updateCalendar, updateClub,updateEventCategory,getAllUsers,updateCategoryResult };
+    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event, updateCalendar, updateClub,updateEventCategory,getAllUsers,updateCategoryResult,deleteClub,deleteEventCategory,deleteResult,deleteEvent };

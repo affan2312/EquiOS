@@ -21,6 +21,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import Snackbar from "../../Components/Snackbar";
 import { useNavigate } from 'react-router-dom';
+import { calculateAge } from "../../Utils/helper";
 
 const Horse = () => {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ const Horse = () => {
   const [newHorse, setNewHorse] = useState({
     name: '',
     breed: '',
-    age: '',
+    dob: '',
     horse_id: '',
     gender: 'stallion'
   });
@@ -50,13 +51,16 @@ const Horse = () => {
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
+
+
   const handleChange = (e) => {
-    const value = e.target.name === 'age' ? Number(e.target.value) : e.target.value;
+    const value = e.target.value;
     setNewHorse({
       ...newHorse,
       [e.target.name]: value
     });
   };
+
 
   const handleGenderChange = (e) => {
     setNewHorse({
@@ -126,7 +130,7 @@ const Horse = () => {
       setNewHorse({
         name: '',
         breed: '',
-        age: '',
+        dob: '',
         horse_id: '',
         gender: 'stallion'
       });
@@ -175,13 +179,16 @@ const Horse = () => {
             onChange={handleChange}
           />
           <TextField
-            name="age"
-            label="Age"
-            type="number"
+            name="dob"
+            label="Date of Birth"
+            type="date"
             fullWidth
             margin="dense"
-            value={newHorse.age}
+            value={newHorse.dob}
             onChange={handleChange}
+            InputLabelProps={{
+              shrink: true,
+            }}
           />
           <TextField
             name="horse_id"
@@ -244,7 +251,9 @@ const Horse = () => {
                   </Button>
                 </TableCell>
                 <TableCell>{horse.breed}</TableCell>
-                <TableCell>{horse.age}</TableCell>
+                <TableCell>
+                  {calculateAge(horse.dob)}
+                </TableCell>
                 <TableCell>{horse.gender}</TableCell>
                 <TableCell>
                   <IconButton onClick={() => handleEdit(horse)} color="primary">

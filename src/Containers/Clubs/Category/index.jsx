@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { getEventCategory, createEventCategory, updateEventCategory } from '../../../Utils/apiServices';
+import { getEventCategory, createEventCategory, updateEventCategory,deleteEventCategory } from '../../../Utils/apiServices';
 import Modal from '../../../Components/Modal';
 import Button from '../../../Components/Button';
 import Snackbar from '../../../Components/Snackbar';
@@ -126,6 +126,22 @@ const Category = () => {
         setEventType(item.event_type || '');
         setIsEditing(true);
         setIsModalOpen(true);
+    };
+
+    const handleDelete = async (id, e) => {
+        e.stopPropagation();
+        try {
+            const response = await deleteEventCategory({ id: id });
+            if (response.status === 200) {
+                setShowSnackbar(true);
+                await fetchCategory();
+                setTimeout(() => {
+                    setShowSnackbar(false);
+                }, 3000);
+            }
+        } catch (error) {
+            console.error('Error deleting category:', error);
+        }
     };
 
     return (
@@ -296,22 +312,38 @@ const Category = () => {
                                 }}>
                                     {item.category}
                                 </h3>
-                                <Button
-                                    variant="secondary"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleEdit(item);
-                                    }}
-                                    startIcon={
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
-                                            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                        </svg>
-                                    }
-                                >
-                                    Edit
-                                </Button>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <Button
+                                        variant="secondary"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleEdit(item);
+                                        }}
+                                        startIcon={
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                                                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                            </svg>
+                                        }
+                                    >
+                                        Edit
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        onClick={(e) => handleDelete(item.id, e)}
+                                        startIcon={
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                                                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <path d="M3 6h18"></path>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            </svg>
+                                        }
+                                    >
+                                        Delete
+                                    </Button>
+                                </div>
                             </div>
                             <div style={{
                                 display: 'flex',

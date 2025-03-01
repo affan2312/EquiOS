@@ -1,4 +1,4 @@
-import { getClubs, createClub, uploadImage, updateClub } from '../../Utils/apiServices';
+import { getClubs, createClub, uploadImage, updateClub,deleteClub } from '../../Utils/apiServices';
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -14,9 +14,11 @@ import {
   DialogTitle,
   DialogContent, 
   DialogActions,
-  TextField
+  TextField,
+  IconButton
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const Clubs = () => {
   const [clubs, setClubs] = useState([]);
@@ -140,6 +142,15 @@ const Clubs = () => {
       setEditingClub(null);
     } catch (error) {
       console.error('Error updating club:', error);
+    }
+  };
+
+  const handleDelete = async (clubId) => {
+    try {
+      await deleteClub({id:clubId});
+      setClubs(clubs.filter(club => club.id !== clubId));
+    } catch (error) {
+      console.error('Error deleting club:', error);
     }
   };
 
@@ -310,9 +321,22 @@ const Clubs = () => {
                       </Button>
                     </>
                   ) : (
-                    <Button onClick={() => handleEditClick(club)} size="small">
-                      Edit
-                    </Button>
+                    <>
+                      <Button 
+                        onClick={() => handleEditClick(club)} 
+                        size="small"
+                        sx={{ mr: 1 }}
+                      >
+                        Edit
+                      </Button>
+                      <IconButton 
+                        onClick={() => handleDelete(club.id)}
+                        size="small"
+                        color="error"
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </>
                   )}
                 </TableCell>
               </TableRow>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getClubEvents,postEvent,uploadImage,update_event } from '../../../Utils/apiServices';
+import { getClubEvents,postEvent,uploadImage,update_event,deleteEvent } from '../../../Utils/apiServices';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -16,6 +16,8 @@ import {
   CardContent,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import IconButton from '@mui/material/IconButton';
 
 const ClubDetails = () => {
     const { id } = useParams();
@@ -102,6 +104,18 @@ const ClubDetails = () => {
         }
     };
 
+    const handleDeleteClick = async (event, e) => {
+        e.stopPropagation();
+        try {
+            await deleteEvent({ id: event.id });
+            // Refresh events list after deletion
+            const response = await getClubEvents(id);
+            setEvents(response.data.data);
+        } catch (error) {
+            console.error('Failed to delete event:', error);
+        }
+    };
+
     const currentDate = new Date();
     const pastEvents = events.filter(event => new Date(event.event_date) < currentDate);
     const futureEvents = events.filter(event => new Date(event.event_date) >= currentDate);
@@ -156,18 +170,31 @@ const ClubDetails = () => {
                             }}
                             onClick={() => handleEventClick(event.id)}
                         >
-                            <Button
-                                sx={{
-                                    position: 'absolute',
-                                    right: 8,
-                                    top: 8,
-                                    zIndex: 1,
-                                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                                }}
-                                onClick={(e) => handleEditClick(event, e)}
-                            >
-                                Edit
-                            </Button>
+                            <Box sx={{
+                                position: 'absolute',
+                                right: 8,
+                                top: 8,
+                                zIndex: 1,
+                                display: 'flex',
+                                gap: 1,
+                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                borderRadius: 1,
+                                padding: '4px'
+                            }}>
+                                <Button
+                                    size="small"
+                                    onClick={(e) => handleEditClick(event, e)}
+                                >
+                                    Edit
+                                </Button>
+                                <IconButton
+                                    size="small"
+                                    color="error"
+                                    onClick={(e) => handleDeleteClick(event, e)}
+                                >
+                                    <DeleteIcon />
+                                </IconButton>
+                            </Box>
                             {event.image ? (
                                 <CardMedia
                                     component="img"
@@ -238,18 +265,31 @@ const ClubDetails = () => {
                             }}
                             onClick={() => handleEventClick(event.id)}
                         >
-                            <Button
-                                sx={{
-                                    position: 'absolute',
-                                    right: 8,
-                                    top: 8,
-                                    zIndex: 1,
-                                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                                }}
-                                onClick={(e) => handleEditClick(event, e)}
-                            >
-                                Edit
-                            </Button>
+                            <Box sx={{
+                                position: 'absolute',
+                                right: 8,
+                                top: 8,
+                                zIndex: 1,
+                                display: 'flex',
+                                gap: 1,
+                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                borderRadius: 1,
+                                padding: '4px'
+                            }}>
+                                <Button
+                                    size="small"
+                                    onClick={(e) => handleEditClick(event, e)}
+                                >
+                                    Edit
+                                </Button>
+                                <IconButton
+                                    size="small"
+                                    color="error"
+                                    onClick={(e) => handleDeleteClick(event, e)}
+                                >
+                                    <DeleteIcon />
+                                </IconButton>
+                            </Box>
                             {event.image ? (    
                                 <CardMedia
                                     component="img"
