@@ -37,7 +37,7 @@ const Horse = () => {
     breed: '',
     dob: '',
     horse_id: '',
-    gender: 'stallion'
+    gender: ''
   });
   const [isEditing, setIsEditing] = useState(false);
   const [selectedHorse, setSelectedHorse] = useState(null);
@@ -102,8 +102,15 @@ const Horse = () => {
 
   const handleSubmit = async () => {
     try {
+      const payload = Object.entries(newHorse).reduce((acc, [key, value]) => {
+        if (value !== '') {
+          acc[key] = value;
+        }
+        return acc;
+      }, {});
+
       if (isEditing) {
-        const response = await updateHourse(selectedHorse.id, newHorse);
+        const response = await updateHourse(selectedHorse.id, payload);
         if (response.data.success) {
           const refreshResponse = await getHourse();
           setHorses(refreshResponse.data.data);
@@ -116,7 +123,7 @@ const Horse = () => {
           setIsEditing(false);
         }
       } else {
-        const response = await createHourse(newHorse);
+        const response = await createHourse(payload);
         if (response.status === 200) {
           setHorses(prevHorses => [...prevHorses, response.data.data]);
           setSnackbar({
@@ -132,7 +139,7 @@ const Horse = () => {
         breed: '',
         dob: '',
         horse_id: '',
-        gender: 'stallion'
+        gender: ''
       });
     } catch (error) {
       setSnackbar({
@@ -210,6 +217,7 @@ const Horse = () => {
               native: true,
             }}
           >
+            <option value="">Select Gender</option>
             <option value="stallion">Stallion</option>
             <option value="gelded">Gelded</option>
             <option value="mare">Mare</option>

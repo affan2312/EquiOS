@@ -102,11 +102,19 @@ const Riders = () => {
 
   const handleSubmit = async () => {
     try {
+      // Create a new object with only non-empty values
+      const riderData = {};
+      Object.entries(newRider).forEach(([key, value]) => {
+        if (value !== '' && value !== null) {
+          riderData[key] = value;
+        }
+      });
+
       let response;
       if (isEditing) {
-        response = await updateRider(newRider);
+        response = await updateRider(riderData);
       } else {
-        response = await createRider(newRider);
+        response = await createRider(riderData);
       }
       
       const updatedRiders = await getRiders();

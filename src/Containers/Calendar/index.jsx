@@ -1,4 +1,4 @@
-import { getClubs, createClub, uploadImage, updateCalendar } from '../../Utils/apiServices';
+import {  updateCalendar,deleteCalendar } from '../../Utils/apiServices';
 import { useState, useEffect } from "react";
 import {
   Table,
@@ -91,6 +91,23 @@ const Calendar = () => {
       });
     } catch (error) {
       console.error('Error creating event:', error);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      if (!selectedEvent?.id) {
+        console.error('No event ID found');
+        return;
+      }
+      
+      const response = await deleteCalendar(selectedEvent.id);
+      if (response.data.success) {
+        setEvents(events.filter(event => event.id !== selectedEvent.id));
+        handleEditClose();
+      }
+    } catch (error) {
+      console.error('Error deleting event:', error);
     }
   };
 
@@ -192,6 +209,13 @@ const Calendar = () => {
           />
         </DialogContent>
         <DialogActions>
+          <Button 
+            onClick={handleDelete} 
+            variant="contained" 
+            color="error"
+          >
+            Delete
+          </Button>
           <Button onClick={handleEditClose}>Cancel</Button>
           <Button onClick={handleEditSubmit} variant="contained">Save</Button>
         </DialogActions>
