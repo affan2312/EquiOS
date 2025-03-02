@@ -254,7 +254,6 @@ const EventResults = () => {
                     <Form.Item
                         name="cleared"
                         label="Cleared"
-                        rules={[{ required: true }]}
                     >
                         <Select>
                             <Select.Option value={true}>Yes</Select.Option>
@@ -265,7 +264,7 @@ const EventResults = () => {
                     <Form.Item
                         name="rank"
                         label="Rank"
-                        rules={[{ required: true }]}
+                       
                     >
                         <Input 
                             type="number" 
@@ -277,7 +276,7 @@ const EventResults = () => {
                     <Form.Item
                         name="penalty"
                         label="Penalty"
-                        rules={[{ required: true }]}
+                       
                     >
                         <Input 
                             type="number" 
@@ -290,7 +289,7 @@ const EventResults = () => {
                     <Form.Item
                         name="percentage"
                         label="Percentage"
-                        rules={[{ required: true }]}
+                       
                     >
                         <Input 
                             type="number" 
