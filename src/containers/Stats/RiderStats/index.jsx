@@ -17,8 +17,8 @@ const RiderStats = () => {
   }, []);
 
   const filteredRiderStats = riderStats.filter(rider => 
-    rider.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    rider.email.toLowerCase().includes(searchQuery.toLowerCase())
+    (rider.name?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
+    (rider.email?.toLowerCase() || '').includes(searchQuery.toLowerCase())
   );
 
   const columns = [
@@ -39,7 +39,7 @@ const RiderStats = () => {
       ),
     },
     {
-      label: "User ID",
+      label: "Rider ID",
       field: "user_id",
       render: (row) => (
         <span
@@ -50,7 +50,7 @@ const RiderStats = () => {
             textDecoration: "underline",
           }}
         >
-          {row.name}
+          {row.user_id}
         </span>
       ),
     },
