@@ -17,8 +17,8 @@ const HorseStats = () => {
   }, []);
 
   const filteredHorseStats = horseStats.filter(horse => 
-    horse.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    horse.breed.toLowerCase().includes(searchQuery.toLowerCase())
+    (horse.name?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
+    (horse.breed?.toLowerCase() || '').includes(searchQuery.toLowerCase())
   );
 
   const columns = [

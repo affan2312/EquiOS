@@ -57,7 +57,11 @@ const Register = () => {
             }
         } catch (error) {
             console.error('Registration error:', error);
-            toast.error('Registration failed');
+            if (error?.error === "Validation error") {
+                toast.error("Email already exists");
+            } else {
+                toast.error(error?.error || 'Registration failed');
+            }
         }
     }
 

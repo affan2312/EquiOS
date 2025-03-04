@@ -10,6 +10,7 @@ const Results = () => {
     const [loading, setLoading] = useState(true);
     const location = useLocation();
     const videoUrl = location.state?.videoUrl;
+    const description = location.state?.description;
 
     useEffect(() => {
         const fetchResults = async () => {
@@ -114,6 +115,28 @@ const Results = () => {
                                 Your browser does not support the video tag.
                             </video>
                         )}
+                    </div>
+                )}
+
+                {description && (
+                    <div style={{
+                        margin: '2rem 0',
+                        padding: '1.5rem',
+                        backgroundColor: '#f5f5f5',
+                        borderRadius: '8px',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                    }}>
+                        <h3 style={{ 
+                            marginBottom: '1rem',
+                            color: '#2c3e50'
+                        }}>Description</h3>
+                        <p style={{
+                            lineHeight: '1.6',
+                            color: '#333',
+                            whiteSpace: 'pre-line' // This will preserve line breaks
+                        }}>
+                            {description.split(';').filter(line => line.trim()).join('\n')}
+                        </p>
                     </div>
                 )}
 

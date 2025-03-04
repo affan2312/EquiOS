@@ -106,7 +106,10 @@ const Category = () => {
                         <div 
                             key={item.id}
                             onClick={() => navigate(`/results/${item.id}/${item.event_type}`, {
-                                state: { videoUrl: item.video_url }
+                                state: { 
+                                    videoUrl: item.video_url,
+                                    description: item.description
+                                }
                             })}
                             style={{
                                 border: '1px solid #e0e0e0',
