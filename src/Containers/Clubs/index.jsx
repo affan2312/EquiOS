@@ -22,6 +22,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 
 const Clubs = () => {
   const [clubs, setClubs] = useState([]);
+  const [filteredClubs, setFilteredClubs] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [open, setOpen] = useState(false);
   const [newClub, setNewClub] = useState({
     name: '',
@@ -35,6 +37,7 @@ const Clubs = () => {
   useEffect(() => {
     getClubs().then((response) => {
       setClubs(response.data.data);
+      setFilteredClubs(response.data.data);
     });
   }, []);
 
@@ -154,9 +157,34 @@ const Clubs = () => {
     }
   };
 
+  const handleSearch = (event) => {
+    const term = event.target.value.toLowerCase();
+    setSearchTerm(term);
+    
+    const filtered = clubs.filter(club => 
+      (club.name?.toLowerCase() || '').includes(term) ||
+      (club.location?.toLowerCase() || '').includes(term)
+    );
+    
+    setFilteredClubs(filtered);
+  };
+
   return (
     <Box sx={{ p: 3 }}>
-      <div className="button-container">
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginBottom: '20px'
+      }}>
+        <TextField
+          placeholder="Search clubs..."
+          variant="outlined"
+          size="small"
+          value={searchTerm}
+          onChange={handleSearch}
+          sx={{ width: '300px' }}
+        />
         <Button 
           variant="contained"
           onClick={handleOpen}
@@ -229,7 +257,7 @@ const Clubs = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {clubs.map((club) => (
+            {filteredClubs.map((club) => (
               <TableRow
                 key={club.id}
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}

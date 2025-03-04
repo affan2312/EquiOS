@@ -195,44 +195,86 @@ const ClubDetails = () => {
                                     <DeleteIcon />
                                 </IconButton>
                             </Box>
-                            {event.image ? (
-                                <CardMedia
-                                    component="img"
-                                    height="200"
-                                    image={event.image}
-                                    alt={event.event_name}
+                            <Box sx={{
+                                position: 'absolute',
+                                left: 16,
+                                top: 16,
+                                zIndex: 1,
+                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                borderRadius: '8px',
+                                padding: '8px 16px',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                            }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
+                                    {new Date(event.event_date).toLocaleDateString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        year: 'numeric'
+                                    })}
+                                </Typography>
+                            </Box>
+                            <Box sx={{ position: 'relative', paddingTop: '56.25%' /* 16:9 aspect ratio */ }}>
+                                {event.image ? (
+                                    <CardMedia
+                                        component="img"
+                                        image={event.image}
+                                        alt={event.event_name}
+                                        sx={{
+                                            position: 'absolute',
+                                            top: 0,
+                                            left: 0,
+                                            width: '100%',
+                                            height: '100%',
+                                            objectFit: 'cover'
+                                        }}
+                                    />
+                                ) : (
+                                    <CardMedia
+                                        component="video"
+                                        src={event.event_video}
+                                        autoPlay
+                                        loop
+                                        muted
+                                        playsInline
+                                        sx={{
+                                            position: 'absolute',
+                                            top: 0,
+                                            left: 0,
+                                            width: '100%',
+                                            height: '100%',
+                                            objectFit: 'cover'
+                                        }}
+                                    />
+                                )}
+                            </Box>
+                            <CardContent sx={{ 
+                                flexGrow: 1,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 1,
+                                padding: '16px',
+                                backgroundColor: '#fff'
+                            }}>
+                                <Typography 
+                                    variant="h6" 
+                                    component="h3"
                                     sx={{
-                                        objectFit: 'cover',
-                                        transition: 'transform 0.3s',
-                                        '&:hover': {
-                                            transform: 'scale(1.05)'
-                                        }
+                                        fontWeight: 'bold',
+                                        fontSize: '1.1rem',
+                                        lineHeight: 1.2,
+                                        marginBottom: 1
                                     }}
-                                />
-                            ) : (
-                                <CardMedia
-                                    component="img"
-                                    height="200"
-                                    image={event.image}
-                                    alt={event.event_name}
-                                    sx={{
-                                        objectFit: 'cover',
-                                        transition: 'transform 0.3s',
-                                        '&:hover': {
-                                            transform: 'scale(1.05)'
-                                        }
-                                    }}
-                                />
-                            )}
-                            <CardContent>
-                                <Typography variant="h6" component="div" noWrap>
+                                >
                                     {event.event_name}
                                 </Typography>
-                                {event.event_date && (
-                                    <Typography variant="body2" color="text.secondary">
-                                        {new Date(event.event_date).toLocaleDateString()}
-                                    </Typography>
-                                )}
+                                <Box sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 1,
+                                    color: 'text.secondary'
+                                }}>
+                                    {/* Add any additional event information here */}
+                                </Box>
                             </CardContent>
                         </Card>
                     </MuiGrid>
@@ -290,32 +332,87 @@ const ClubDetails = () => {
                                     <DeleteIcon />
                                 </IconButton>
                             </Box>
-                            {event.image ? (    
-                                <CardMedia
-                                    component="img"
-                                    height="200"
-                                    image={event.image}
-                                    alt={event.event_name}
+                            <Box sx={{
+                                position: 'absolute',
+                                left: 16,
+                                top: 16,
+                                zIndex: 1,
+                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                borderRadius: '8px',
+                                padding: '8px 16px',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                            }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
+                                    {new Date(event.event_date).toLocaleDateString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        year: 'numeric'
+                                    })}
+                                </Typography>
+                            </Box>
+                            <Box sx={{ position: 'relative', paddingTop: '56.25%' /* 16:9 aspect ratio */ }}>
+                                {event.image ? (    
+                                    <CardMedia
+                                        component="img"
+                                        image={event.image}
+                                        alt={event.event_name}
+                                        sx={{
+                                            position: 'absolute',
+                                            top: 0,
+                                            left: 0,
+                                            width: '100%',
+                                            height: '100%',
+                                            objectFit: 'cover'
+                                        }}
+                                    />
+                                ) : (
+                                    <CardMedia
+                                        component="video"
+                                        src={event.event_video}
+                                        autoPlay
+                                        loop
+                                        muted
+                                        playsInline
+                                        sx={{
+                                            position: 'absolute',
+                                            top: 0,
+                                            left: 0,
+                                            width: '100%',
+                                            height: '100%',
+                                            objectFit: 'cover'
+                                        }}
+                                    />
+                                )}
+                            </Box>
+                            <CardContent sx={{ 
+                                flexGrow: 1,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 1,
+                                padding: '16px',
+                                backgroundColor: '#fff'
+                            }}>
+                                <Typography 
+                                    variant="h6" 
+                                    component="h3"
                                     sx={{
-                                        objectFit: 'cover',
-                                        transition: 'transform 0.3s',
-                                        '&:hover': {
-                                            transform: 'scale(1.05)'
-                                        }
+                                        fontWeight: 'bold',
+                                        fontSize: '1.1rem',
+                                        lineHeight: 1.2,
+                                        marginBottom: 1
                                     }}
-                                />
-                            ) : (
-                                <CardMedia
-                                    component="video"
-                                    autoPlay
-                                    loop
-                                    muted
-                                    playsInline
-                                    sx={{ height: 200 }}
-                                    src={event.event_video}
-                                />
-                            )}
-
+                                >
+                                    {event.event_name}
+                                </Typography>
+                                <Box sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 1,
+                                    color: 'text.secondary'
+                                }}>
+                                    {/* Add any additional event information here */}
+                                </Box>
+                            </CardContent>
                         </Card>
                     </MuiGrid>
                 ))}

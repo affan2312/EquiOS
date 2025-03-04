@@ -26,6 +26,8 @@ import { calculateAge } from "../../Utils/helper";
 const Horse = () => {
   const navigate = useNavigate();
   const [horses, setHorses] = useState([]);
+  const [filteredHorses, setFilteredHorses] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [open, setOpen] = useState(false);
   const [snackbar, setSnackbar] = useState({
     message: '',
@@ -45,13 +47,26 @@ const Horse = () => {
   useEffect(() => {
     getHourse().then((response) => {
       setHorses(response.data.data);
+      setFilteredHorses(response.data.data);
     });
   }, []);
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
 
-
+  const handleSearch = (event) => {
+    const term = event.target.value.toLowerCase();
+    setSearchTerm(term);
+    
+    const filtered = horses.filter(horse => 
+      (horse.name?.toLowerCase() || '').includes(term) ||
+      (horse.breed?.toLowerCase() || '').includes(term) ||
+      (horse.horse_id?.toLowerCase() || '').includes(term) ||
+      (horse.gender?.toLowerCase() || '').includes(term)
+    );
+    
+    setFilteredHorses(filtered);
+  };
 
   const handleChange = (e) => {
     const value = e.target.value;
@@ -157,7 +172,20 @@ const Horse = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <div className="button-container">
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginBottom: '20px'
+      }}>
+        <TextField
+          placeholder="Search horses..."
+          variant="outlined"
+          size="small"
+          value={searchTerm}
+          onChange={handleSearch}
+          sx={{ width: '300px' }}
+        />
         <Button 
           variant="contained" 
           onClick={handleOpen}
@@ -243,7 +271,7 @@ const Horse = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {horses.map((horse) => (
+            {filteredHorses.map((horse) => (
               <TableRow 
                 key={horse.id}
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}

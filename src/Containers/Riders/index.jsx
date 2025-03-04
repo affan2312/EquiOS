@@ -27,6 +27,8 @@ import { calculateAge } from "../../Utils/helper";
 
 const Riders = () => {
   const [riders, setRiders] = useState([]);
+  const [filteredRiders, setFilteredRiders] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [newRider, setNewRider] = useState({
@@ -42,8 +44,22 @@ const Riders = () => {
   useEffect(() => {
     getRiders().then((response) => {
       setRiders(response.data.data);
+      setFilteredRiders(response.data.data);
     });
   }, []);
+
+  const handleSearch = (event) => {
+    const term = event.target.value.toLowerCase();
+    setSearchTerm(term);
+    
+    const filtered = riders.filter(rider => 
+      (rider.name?.toLowerCase() || '').includes(term) ||
+      (rider.user_id?.toLowerCase() || '').includes(term) ||
+      (rider.email?.toLowerCase() || '').includes(term)
+    );
+    
+    setFilteredRiders(filtered);
+  };
 
   const handleEdit = (rider) => {
     setIsEditing(true);
@@ -140,7 +156,20 @@ const Riders = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <div className="button-container">
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginBottom: '20px'
+      }}>
+        <TextField
+          placeholder="Search riders..."
+          variant="outlined"
+          size="small"
+          value={searchTerm}
+          onChange={handleSearch}
+          sx={{ width: '300px' }}
+        />
         <Button 
           variant="contained" 
           onClick={handleOpen}
@@ -226,7 +255,7 @@ const Riders = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {riders.map((rider) => (
+            {filteredRiders.map((rider) => (
               <TableRow 
                 key={rider.id}
                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}

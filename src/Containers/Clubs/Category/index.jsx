@@ -14,6 +14,7 @@ const Category = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [eventType, setEventType] = useState('');
+    const [description, setDescription] = useState('');
     const { id } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
@@ -74,7 +75,8 @@ const Category = () => {
                     category: newCategory,
                     event_id: parseInt(id), // Ensure event_id is a number
                     video_url: youtubeLink,
-                    event_type: eventType
+                    event_type: eventType,
+                    description: description
                 };
                 
                 console.log('Updating with data:', updatePayload);
@@ -101,7 +103,8 @@ const Category = () => {
                     category: newCategory,
                     event_id: id,
                     video_url: youtubeLink,
-                    event_type: eventType
+                    event_type: eventType,
+                    description: description
                 });
                 console.log(response);
                 if (response.status === 200) {
@@ -124,6 +127,7 @@ const Category = () => {
         setNewCategory(item.category);
         setYoutubeLink(item.video_url || '');
         setEventType(item.event_type || '');
+        setDescription(item.description || '');
         setIsEditing(true);
         setIsModalOpen(true);
     };
@@ -207,6 +211,7 @@ const Category = () => {
                     setSelectedCategory(null);
                     setNewCategory('');
                     setYoutubeLink('');
+                    setDescription('');
                 }}
                 title={isEditing ? "Edit Category" : "Add New Category"}
                 actions={
@@ -270,6 +275,21 @@ const Category = () => {
                     <option value="Dressage">Dressage</option>
                     <option value="Jumping">Jumping</option>
                 </select>
+                <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Enter description"
+                    style={{
+                        width: '100%',
+                        padding: '12px',
+                        borderRadius: '8px',
+                        border: '1px solid #ddd',
+                        fontSize: '1rem',
+                        minHeight: '100px',
+                        marginTop: '12px',
+                        resize: 'vertical'
+                    }}
+                />
             </Modal>
 
             <Snackbar
@@ -372,6 +392,16 @@ const Category = () => {
                             }}>
                                 {item.event_type || 'No Event Type'}
                             </div>
+                            {item.description && (
+                                <div style={{
+                                    marginTop: '12px',
+                                    color: '#666',
+                                    fontSize: '0.9rem',
+                                    lineHeight: '1.5'
+                                }}>
+                                    {item.description}
+                                </div>
+                            )}
                         </div>
                     ))}
                 </div>

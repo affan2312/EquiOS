@@ -8,21 +8,54 @@ import {
   TableHead, 
   TableRow, 
   Paper,
-  Box
+  Box,
+  TextField
 } from '@mui/material';
 
 const Users = () => {
     const [users, setUsers] = useState([]);
+    const [filteredUsers, setFilteredUsers] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
     
     useEffect(() => {
         getAllUsers().then((res) => {
             setUsers(res.data.data);
+            setFilteredUsers(res.data.data);
         });
     }, []);
 
+    const handleSearch = (event) => {
+        const term = event.target.value.toLowerCase();
+        setSearchTerm(term);
+        
+        const filtered = users.filter(user => 
+            (user.name?.toLowerCase() || '').includes(term) ||
+            (user.user_id?.toLowerCase() || '').includes(term) ||
+            (user.email?.toLowerCase() || '').includes(term) ||
+            (user.user_type?.toLowerCase() || '').includes(term)
+        );
+        
+        setFilteredUsers(filtered);
+    };
+
     return (
         <Box sx={{ p: 3 }}>
-            <h1>Users</h1>
+            <div style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center',
+                marginBottom: '20px'
+            }}>
+                <TextField
+                    placeholder="Search users..."
+                    variant="outlined"
+                    size="small"
+                    value={searchTerm}
+                    onChange={handleSearch}
+                    sx={{ width: '300px' }}
+                />
+            </div>
+
             <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
                 <Table sx={{ minWidth: 650 }}>
                     <TableHead>
@@ -37,7 +70,7 @@ const Users = () => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {users.map((user) => (
+                        {filteredUsers.map((user) => (
                             <TableRow 
                                 key={user.id}
                                 sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}

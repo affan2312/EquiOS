@@ -21,6 +21,8 @@ import { getCalendar, createCalendar } from '../../Utils/apiServices';
 
 const Calendar = () => {
   const [events, setEvents] = useState([]);
+  const [filteredEvents, setFilteredEvents] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -34,6 +36,7 @@ const Calendar = () => {
   useEffect(() => {
     getCalendar().then((response) => {
       setEvents(response.data.data);
+      setFilteredEvents(response.data.data);
     });
   }, []);
 
@@ -95,6 +98,7 @@ const Calendar = () => {
   };
 
   const handleDelete = async () => {
+    console.log('123',selectedEvent?.id);
     try {
       if (!selectedEvent?.id) {
         console.error('No event ID found');
@@ -111,9 +115,36 @@ const Calendar = () => {
     }
   };
 
+  const handleSearch = (event) => {
+    const term = event.target.value.toLowerCase();
+    setSearchTerm(term);
+    
+    const filtered = events.filter(event => 
+      event.title.toLowerCase().includes(term) ||
+      event.description.toLowerCase().includes(term) ||
+      event.venue.toLowerCase().includes(term) ||
+      event.date.toLowerCase().includes(term)
+    );
+    
+    setFilteredEvents(filtered);
+  };
+
   return (
     <Box sx={{ p: 3 }}>
-      <div className="button-container">
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginBottom: '20px'
+      }}>
+        <TextField
+          placeholder="Search events..."
+          variant="outlined"
+          size="small"
+          value={searchTerm}
+          onChange={handleSearch}
+          sx={{ width: '300px' }}
+        />
         <Button 
           variant="contained"
           onClick={handleOpen}
@@ -233,7 +264,7 @@ const Calendar = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {events.map((event) => (
+            {filteredEvents.map((event) => (
               <TableRow
                 key={event.id}
                 sx={{ 
