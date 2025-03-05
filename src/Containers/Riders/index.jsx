@@ -64,8 +64,13 @@ const Riders = () => {
   const handleEdit = (rider) => {
     setIsEditing(true);
     setNewRider({
-      ...rider,
-      dob: rider.dob ? new Date(rider.dob) : null
+        id: rider.id,
+        name: rider.name,
+        user_id: rider.user_id,
+        dob: rider.dob ? new Date(rider.dob) : null,
+        user_type: rider.user_type,
+        email: rider.email,
+        profile_picture: rider.profile_picture
     });
     handleOpen();
   };
@@ -118,13 +123,16 @@ const Riders = () => {
 
   const handleSubmit = async () => {
     try {
-      // Create a new object with only non-empty values
-      const riderData = {};
-      Object.entries(newRider).forEach(([key, value]) => {
-        if (value !== '' && value !== null) {
-          riderData[key] = value;
-        }
-      });
+      // Create a new object with all necessary fields
+      const riderData = {
+        id: newRider.id,           // Make sure ID is included for updates
+        name: newRider.name,
+        user_id: newRider.user_id,
+        dob: newRider.dob,
+        user_type: newRider.user_type,
+        email: newRider.email,     // Explicitly include email
+        profile_picture: newRider.profile_picture
+      };
 
       let response;
       if (isEditing) {
