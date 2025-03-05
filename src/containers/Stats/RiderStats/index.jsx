@@ -116,20 +116,11 @@ const RiderStats = () => {
     {
       label: "Age",
       field: "age",
-      renderMobile: (row) => {
-        const dob = new Date(row.dob);
-        const today = new Date();
-        let age = today.getFullYear() - dob.getFullYear();
-        const monthDiff = today.getMonth() - dob.getMonth();
-        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-          age--;
-        }
-        return (
-          <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
-            {age}
-          </Box>
-        );
-      },
+      renderMobile: (row) => (
+        <Box onClick={() => navigate(`/rider-stats/${row.id}`)} sx={{ cursor: 'pointer' }}>
+          {calculateAge(row.dob)}
+        </Box>
+      ),
     },
   
   ];
