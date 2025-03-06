@@ -103,8 +103,12 @@ const sendRestPasswordEmail = async(data)=>{
     return axiosInstance.post(`/auth/forgot_password`, data);
 }
 
-const uploadImage = async(data)=>{
-    return axiosInstance.post(`/user/upload_file`, data);
+const uploadImage = async(data) => {
+    return axiosInstance.post(`/user/upload_file`, data, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    });
 }
 
 

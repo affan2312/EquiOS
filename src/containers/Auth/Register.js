@@ -8,7 +8,8 @@ import {
     Link,
     CssBaseline,
     FormControlLabel,
-    Checkbox
+    Checkbox,
+    CircularProgress
 } from '@mui/material';
 import './auth.css';
 import { registerUser } from '../../utils/apiServices';
@@ -23,9 +24,10 @@ const Register = () => {
         confirmPassword: '',
         name: '',
         user_id: '',
-        user_type: 'Rider',
+        user_type: 'Rider_Relation',
         dob: ''
     });
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -34,6 +36,11 @@ const Register = () => {
         });
     }
 
+    // Add validation function
+    const isValidRiderId = (id) => {
+        return /^P\d{6}$/.test(id); // Tests for P followed by exactly 6 digits
+    };
+
     const handleRegister = async (e) => {
         e.preventDefault();
         try {
@@ -41,6 +48,19 @@ const Register = () => {
                 toast.error('Passwords do not match');
                 return;
             }
+            
+            if (formData.user_type === 'Rider') {
+                if (!formData.riderId) {
+                    toast.error('Rider ID is required for riders');
+                    return;
+                }
+                if (!isValidRiderId(formData.riderId)) {
+                    toast.error('Invalid Rider ID format. Must be P followed by 6 digits');
+                    return;
+                }
+            }
+            
+            setLoading(true);
             
             const registrationData = {
                 ...formData,
@@ -62,6 +82,8 @@ const Register = () => {
             } else {
                 toast.error(error?.error || 'Registration failed');
             }
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -129,11 +151,23 @@ const Register = () => {
                         <TextField
                             margin="normal"
                             fullWidth
+                            required={formData.user_type === 'Rider'}
                             id="riderId"
                             label="Rider ID"
                             name="riderId"
                             value={formData.riderId}
                             onChange={handleChange}
+                            error={formData.user_type === 'Rider' && 
+                                  ((!formData.riderId) || (formData.riderId && !isValidRiderId(formData.riderId)))}
+                            helperText={
+                                formData.user_type === 'Rider' 
+                                    ? (!formData.riderId 
+                                        ? 'Rider ID is required' 
+                                        : !isValidRiderId(formData.riderId)
+                                            ? 'Invalid format. Must be P followed by 6 digits (e.g., P102681)'
+                                            : 'Format: P followed by 6 digits (e.g., P102681)')
+                                    : 'Format: P followed by 6 digits (e.g., P102681)'
+                            }
                             sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
                         />
                            <Box sx={{ 
@@ -202,16 +236,32 @@ const Register = () => {
                             type="submit"
                             fullWidth
                             variant="contained"
+                            disabled={loading}
                             sx={{ 
                                 mt: 3, 
                                 mb: 2,
                                 height: '48px',
                                 backgroundColor: '#1a237e',
                                 '&:hover': { backgroundColor: '#0d47a1' },
-                                fontWeight: 600
+                                fontWeight: 600,
+                                position: 'relative'
                             }}
                         >
-                            Sign Up
+                            {loading ? (
+                                <CircularProgress
+                                    size={24}
+                                    sx={{
+                                        color: 'white',
+                                        position: 'absolute',
+                                        top: '50%',
+                                        left: '50%',
+                                        marginTop: '-12px',
+                                        marginLeft: '-12px',
+                                    }}
+                                />
+                            ) : (
+                                'Sign Up'
+                            )}
                         </Button>
 
                         <Box sx={{ textAlign: 'center' }}>

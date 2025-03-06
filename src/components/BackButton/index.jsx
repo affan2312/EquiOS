@@ -10,10 +10,13 @@ const BackButton = () => {
       display: 'flex',
       alignItems: 'center',
       padding: '16px',
-      position: 'sticky',
+      position: 'fixed',
       top: 0,
+      left: 0,
       backgroundColor: 'white',
-      zIndex: 100,
+      zIndex: 1500,
+      width: '100%',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
     }}>
       <IconButton 
         onClick={() => navigate(-1)}

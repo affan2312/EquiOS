@@ -45,6 +45,11 @@ const Profile = () => {
 
         const formData = new FormData();
         formData.append('pdf', file);
+
+        // If you want to verify the FormData content
+        for (let pair of formData.entries()) {
+            console.log('key',pair[0], 'value',pair[1]); // This will show the actual content of FormData
+        }
         
         try {
             const response = await uploadImage(formData);
