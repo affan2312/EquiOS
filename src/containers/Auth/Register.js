@@ -90,7 +90,10 @@ const Register = () => {
     return (
         <div className="auth-container" style={{ 
             minHeight: '100vh',
-            padding: '20px',
+            backgroundColor: '#f5f5f5',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
             overflowY: 'auto'
         }}>
             <ToastContainer position='bottom-left'/>
@@ -98,10 +101,11 @@ const Register = () => {
                 component="main" 
                 maxWidth="xs"
                 sx={{
-                    py: 4,
                     display: 'flex',
                     flexDirection: 'column',
-                    minHeight: '100%'
+                    width: '100%',
+                    pt: { xs: '40px', sm: 0 }, // Padding top only on mobile (xs)
+                    marginTop: { xs: 3, sm: 4 }
                 }}
             >
                 <CssBaseline />
@@ -115,7 +119,7 @@ const Register = () => {
                     boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
                     backdropFilter: 'blur(8px)',
                     border: '1px solid rgba(255, 255, 255, 0.18)',
-                    mb: 4
+                    width: '100%'
                 }}>
                     <Box sx={{ 
                         mb: 3,
