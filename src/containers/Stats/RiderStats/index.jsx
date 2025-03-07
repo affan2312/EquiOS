@@ -12,7 +12,12 @@ const RiderStats = () => {
 
   useEffect(() => {
     getRiderStats().then((res) => {
-      setRiderStats(res.data?.data);
+      const sortedData = res.data?.data.sort((a, b) => {
+        const numA = parseInt(a.user_id?.replace('P', '') || '0');
+        const numB = parseInt(b.user_id?.replace('P', '') || '0');
+        return numA - numB;
+      });
+      setRiderStats(sortedData);
     });
   }, []);
 

@@ -89,29 +89,54 @@ const Register = () => {
 
     return (
         <div className="auth-container" style={{ 
-            // minHeight: '100vh',
-            // maxHeight: '100vh',
+            minHeight: '100vh',
+            padding: '20px',
             overflowY: 'auto'
         }}>
             <ToastContainer position='bottom-left'/>
-            <Container component="main" maxWidth="xs">
+            <Container 
+                component="main" 
+                maxWidth="xs"
+                sx={{
+                    py: 4,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    minHeight: '100%'
+                }}
+            >
                 <CssBaseline />
                 <Box sx={{
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                    padding: 3,
+                    padding: { xs: 2, sm: 3 },
                     borderRadius: 2,
                     boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
                     backdropFilter: 'blur(8px)',
-                    border: '1px solid rgba(255, 255, 255, 0.18)'
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    mb: 4
                 }}>
-                    <Box sx={{ mb: 3 }}>
+                    <Box sx={{ 
+                        mb: 3,
+                        mt: 2,
+                        width: '100%',
+                        height: '60px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center'
+                    }}>
                         <img 
                             src="https://alumnikenverse.blob.core.windows.net/images/equios.svg"
                             alt="Equios Logo"
-                            style={{ width: '120px', height: 'auto', marginBottom: '10px' }}
+                            style={{ 
+                                maxWidth: '120px',
+                                maxHeight: '100%',
+                                width: 'auto',
+                                height: 'auto',
+                                objectFit: 'contain',
+                                display: 'block'
+                            }}
                         />
                     </Box>
 
@@ -119,7 +144,14 @@ const Register = () => {
                         Create Account
                     </Typography>
 
-                    <Box component="form" onSubmit={handleRegister} sx={{ mt: 1, width: '100%' }}>
+                    <Box component="form" onSubmit={handleRegister} sx={{ 
+                        mt: 1, 
+                        width: '100%',
+                        px: { xs: 1, sm: 2 }, // Responsive padding left/right
+                        '& .MuiTextField-root': {
+                            mb: 2 // Consistent spacing between fields
+                        }
+                    }}>
                         <TextField
                             margin="normal"
                             required
@@ -264,7 +296,12 @@ const Register = () => {
                             )}
                         </Button>
 
-                        <Box sx={{ textAlign: 'center' }}>
+                        <Box sx={{ 
+                            textAlign: 'center',
+                            width: '100%',
+                            mt: 3,
+                            mb: 2
+                        }}>
                             <Link 
                                 href="/login"
                                 variant="body2"
@@ -272,6 +309,8 @@ const Register = () => {
                                     color: '#1a237e',
                                     textDecoration: 'none',
                                     fontWeight: 500,
+                                    padding: '8px 0',
+                                    display: 'inline-block',
                                     '&:hover': { textDecoration: 'underline' }
                                 }}
                             >
