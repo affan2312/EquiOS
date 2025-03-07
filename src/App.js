@@ -2,16 +2,12 @@ import './App.css';
 import { useState, useEffect } from 'react';
 
 function App() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isSidenavOpen, setIsSidenavOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      // You can remove this effect entirely if you don't need any scroll-based styling
+      // Or keep it if you need other scroll-based effects, but remove the logo change
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -28,10 +24,10 @@ function App() {
 
   return (
     <div className="App">
-      <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+      <nav className="navbar">
         <div className="logo-container">
           <img 
-            src={`https://alumnikenverse.blob.core.windows.net/images/${isScrolled ? 'equios.svg' : 'logo1.svg'}`} 
+            src="https://alumnikenverse.blob.core.windows.net/images/logo1.svg"
             alt="EQUIOS" 
             className="logo" 
           />
@@ -69,7 +65,7 @@ function App() {
           {/* <h1>EQUIOS</h1> */}
           <h4 className="hero-text">Connecting the Equestrian World, One Ride at a Time</h4>
           <p className="sub-text">A smarter way to track events, analyze performance, and grow your equestrian journey.</p>
-          <button className="cta-button slide-up">Explore Now</button>
+          <button className="cta-button slide-up" onClick={() => window.location.href = 'https://rider.equios.co'}>Explore Now</button>
         </div>
       </header>
 
@@ -101,6 +97,11 @@ function App() {
                 <p>Gain valuable insights into your performance with real-time stats, competition analytics, and progress tracking. Make data-driven decisions to improve your riding skills and strategy.</p>
               </div>
 
+              <div className="feature-card">
+                <h3>Dashboard</h3>
+                <p>Track your progress, analyze performance, and celebrate achievements, all in a personalized dashboard. Stay informed with real-time stats, competition history, and key milestones to elevate your riding experience.</p>
+              </div>
+
               {/* <div className="feature-card">
                 <h3>Horse Stats</h3>
                 <p>Detailed analytics and performance tracking for equine athletes</p>
@@ -108,7 +109,7 @@ function App() {
             </div>
           </div>
           <div className="features-image">
-            <img src="https://alumnikenverse.blob.core.windows.net/images/feature.jpeg" alt="Feature" />
+            <img src="https://storage.googleapis.com/zipzap_food/rider_image.jpeg" alt="Feature" />
           </div>
         </div>
       </section>
@@ -161,7 +162,7 @@ function App() {
         <div className="footer-content">
           <div className="footer-section brand">
             <img 
-              src="https://alumnikenverse.blob.core.windows.net/images/equios.svg" 
+              src="https://alumnikenverse.blob.core.windows.net/images/logo1.svg"
               alt="EQUIOS" 
               className="footer-logo" 
             />
@@ -209,6 +210,21 @@ function App() {
                   alt="Instagram"
                   className="social-icon-image"
                 />
+              </a>
+              <a 
+                href="https://www.linkedin.com/company/equiosapp/" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                aria-label="Follow us on Instagram"
+                className="social-icon instagram"
+                style={{marginLeft: '3%'}}
+              >
+                <img 
+                  src="https://storage.googleapis.com/zipzap_food/linkedin-1.png"
+                  alt="Instagram"
+                  className="social-icon-image"
+                />
+              {/* </a> */}
               </a>
             </div>
           </div>
