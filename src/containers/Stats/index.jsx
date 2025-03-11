@@ -37,8 +37,19 @@ const Stats = () => {
                     variant={isMobile ? "fullWidth" : "standard"}
                     sx={{
                         '& .MuiTab-root': {
-                            fontSize: isMobile ? '14px' : '16px',
-                            padding: isMobile ? '10px' : '12px 16px',
+                            fontSize: isMobile ? '15px' : '16px',
+                            fontWeight: 600,
+                            padding: isMobile ? '12px' : '14px 20px',
+                            color: '#666', // Lighter color for inactive tabs
+                            textTransform: 'none', // Prevents all-caps
+                            '&.Mui-selected': {
+                                color: '#1a237e', // Darker color for active tab
+                                fontWeight: 700,
+                            }
+                        },
+                        '& .MuiTabs-indicator': {
+                            height: 3, // Thicker indicator
+                            backgroundColor: '#1a237e' // Matching active tab color
                         }
                     }}
                 >

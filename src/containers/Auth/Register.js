@@ -104,7 +104,8 @@ const Register = () => {
                     display: 'flex',
                     flexDirection: 'column',
                     width: '100%',
-                    pt: { xs: '40px', sm: 0 }, // Padding top only on mobile (xs)
+                    pt: { xs: '40px', sm: 0 }, // Padding top only on mobile
+                    pb: { xs: '40px', sm: 0 }, // Padding bottom only on mobile
                     marginTop: { xs: 3, sm: 4 }
                 }}
             >
