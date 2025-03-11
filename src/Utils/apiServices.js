@@ -168,7 +168,12 @@ const deleteEvent = async(data)=>{
 }
 
 const deleteCalendar = async(data)=>{
-    const response = await axios.delete(`${backUrl}/event/delete_calendar?id=${data?.id}`);
+    const response = await axios.delete(`${backUrl}/event/delete_calendar?id=${data}`);
+    return response;
+}
+
+const updateUserRole = async(data)=>{
+    const response = await axios.patch(`${backUrl}/user/update_user_role`, data);
     return response;
 }
 
@@ -176,4 +181,4 @@ export { adminLogin, getRiders, createRider,
      getHourse, createHourse, deleteHourse, updateHourse,
       deleteRider, getClubs, updateRider, createClub, uploadImage,
        getClubEvents, postEvent, getEventCategory, 
-    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event, updateCalendar, updateClub,updateEventCategory,getAllUsers,updateCategoryResult,deleteClub,deleteEventCategory,deleteResult,deleteEvent,deleteCalendar };
+    createEventCategory, getCategoryResults, addCategoryResult, getHorseResults, getRiderResults, getCalendar, createCalendar, update_event, updateCalendar, updateClub,updateEventCategory,getAllUsers,updateCategoryResult,deleteClub,deleteEventCategory,deleteResult,deleteEvent,deleteCalendar,updateUserRole };

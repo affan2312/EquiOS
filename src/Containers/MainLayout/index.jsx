@@ -12,7 +12,7 @@ import HorseDetails from '../Horse/Details';
 import RiderDetails from '../Riders/Details';
 import Calendar from '../Calendar';
 import Users from '../Users';
-
+import Dashboard from '../Dashboard';
 
 const MainLayout = () => {
   const navigate = useNavigate();
@@ -55,6 +55,7 @@ const MainLayout = () => {
           <Route path="/clubs/results/:id" element={<EventResults />} />
           <Route path="/horse/details/:id" element={<HorseDetails />} />
           <Route path="/riders/details/:id" element={<RiderDetails />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/users" element={<Users />} />
         </Routes>
