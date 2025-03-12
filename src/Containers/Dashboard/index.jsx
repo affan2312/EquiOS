@@ -13,7 +13,14 @@ import {
   CircularProgress,
   IconButton,
   Fade,
-  Paper
+  Paper,
+  alpha,
+  Skeleton,
+  Tooltip,
+  Zoom,
+  Chip,
+  Stack,
+  LinearProgress
 } from '@mui/material';
 import {
   BarChart,
@@ -25,7 +32,7 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   Legend,
   ResponsiveContainer,
   Cell
@@ -36,6 +43,8 @@ import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import GroupIcon from '@mui/icons-material/Group';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 
 const Dashboard = () => {
   const theme = useTheme();
@@ -119,106 +128,211 @@ const Dashboard = () => {
 
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28'];
 
-  const StatCard = ({ title, value, icon, color }) => (
-    <Fade in={true} timeout={500}>
-      <Card
-        sx={{
-          height: '100%',
-          background: `linear-gradient(135deg, ${color}15, ${color}25)`,
-          borderRadius: '16px',
-          boxShadow: '0 8px 16px rgba(0,0,0,0.1)',
-          transition: 'transform 0.3s ease-in-out',
-          '&:hover': {
-            transform: 'translateY(-5px)',
-          }
-        }}
-      >
-        <CardContent>
-          <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-            <Box
-              sx={{
-                backgroundColor: color,
-                borderRadius: '12px',
-                p: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {icon}
+  const StatCard = ({ title, value, icon, color, trend }) => {
+    const isPositiveTrend = trend > 0;
+    
+    return (
+      <Zoom in={true} timeout={500}>
+        <Card
+          sx={{
+            height: '100%',
+            background: `linear-gradient(145deg, ${alpha(color, 0.05)} 0%, ${alpha(color, 0.2)} 100%)`,
+            borderRadius: '24px',
+            boxShadow: `0 10px 40px -10px ${alpha(color, 0.3)}`,
+            backdropFilter: 'blur(20px)',
+            transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+            overflow: 'hidden',
+            position: 'relative',
+            '&:hover': {
+              transform: 'translateY(-8px) scale(1.02)',
+              boxShadow: `0 20px 60px -15px ${alpha(color, 0.4)}`,
+              '& .stat-icon': {
+                transform: 'scale(1.1) rotate(10deg)',
+              },
+              '& .trend-indicator': {
+                transform: 'translateY(-2px)',
+              }
+            },
+            '&:before': {
+              content: '""',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              background: `linear-gradient(45deg, transparent, ${alpha(color, 0.03)}, transparent)`,
+              animation: 'shimmer 2s infinite',
+            }
+          }}
+        >
+          <CardContent sx={{ p: 3.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+              <Box
+                className="stat-icon"
+                sx={{
+                  backgroundColor: alpha(color, 0.95),
+                  borderRadius: '18px',
+                  p: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: `0 8px 16px ${alpha(color, 0.4)}`,
+                  transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                }}
+              >
+                {icon}
+              </Box>
+              <Box sx={{ ml: 2.5, flex: 1 }}>
+                <Typography 
+                  variant="h6" 
+                  sx={{ 
+                    color: 'text.primary',
+                    fontWeight: 600,
+                    fontSize: '1.1rem',
+                    letterSpacing: '0.5px',
+                    mb: 0.5
+                  }}
+                >
+                  {title}
+                </Typography>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Chip
+                    className="trend-indicator"
+                    icon={isPositiveTrend ? <TrendingUpIcon /> : <TrendingDownIcon />}
+                    label={`${Math.abs(trend)}% ${isPositiveTrend ? 'increase' : 'decrease'}`}
+                    size="small"
+                    sx={{
+                      backgroundColor: isPositiveTrend ? alpha('#4caf50', 0.1) : alpha('#f44336', 0.1),
+                      color: isPositiveTrend ? '#4caf50' : '#f44336',
+                      fontWeight: 500,
+                      transition: 'transform 0.3s ease'
+                    }}
+                  />
+                </Stack>
+              </Box>
             </Box>
             <Typography 
-              variant="h6" 
+              variant="h3" 
               sx={{ 
-                ml: 2,
-                color: 'text.secondary',
-                fontWeight: 500
+                fontWeight: 700,
+                color,
+                textShadow: `0 2px 10px ${alpha(color, 0.3)}`,
+                letterSpacing: '-0.5px',
+                position: 'relative'
               }}
             >
-              {title}
+              {value}
+              <LinearProgress
+                variant="determinate"
+                value={70}
+                sx={{
+                  position: 'absolute',
+                  bottom: -8,
+                  left: 0,
+                  right: 0,
+                  height: 4,
+                  borderRadius: 2,
+                  backgroundColor: alpha(color, 0.1),
+                  '& .MuiLinearProgress-bar': {
+                    backgroundColor: alpha(color, 0.5),
+                  }
+                }}
+              />
             </Typography>
-          </Box>
-          <Typography 
-            variant="h4" 
-            sx={{ 
-              fontWeight: 'bold',
-              color: 'text.primary'
-            }}
-          >
-            {value}
-          </Typography>
-        </CardContent>
-      </Card>
-    </Fade>
-  );
+          </CardContent>
+        </Card>
+      </Zoom>
+    );
+  };
 
-  const ChartCard = ({ title, children }) => (
-    <Fade in={true} timeout={500}>
+  const ChartCard = ({ title, children, subtitle }) => (
+    <Zoom in={true} timeout={500}>
       <Card
         sx={{
           height: '100%',
-          borderRadius: '16px',
-          boxShadow: '0 8px 16px rgba(0,0,0,0.1)',
-          background: 'white',
-          backdropFilter: 'blur(10px)',
-          transition: 'transform 0.3s ease-in-out',
+          borderRadius: '24px',
+          boxShadow: '0 10px 40px -10px rgba(0,0,0,0.1)',
+          background: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(20px)',
+          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+          overflow: 'hidden',
+          position: 'relative',
           '&:hover': {
-            transform: 'translateY(-5px)',
+            transform: 'translateY(-8px) scale(1.01)',
+            boxShadow: '0 20px 60px -15px rgba(0,0,0,0.15)',
+            '& .refresh-icon': {
+              transform: 'rotate(180deg)',
+            }
+          },
+          '&:before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            background: 'linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent)',
+            animation: 'shimmer 2s infinite',
           }
         }}
       >
-        <CardContent>
+        <CardContent sx={{ p: 3.5 }}>
           <Box sx={{ 
             display: 'flex', 
             justifyContent: 'space-between', 
-            alignItems: 'center',
-            mb: 3
+            alignItems: 'flex-start',
+            mb: 4
           }}>
-            <Typography 
-              variant="h6" 
-              sx={{ 
-                fontWeight: 600,
-                color: 'text.primary'
-              }}
-            >
-              {title}
-            </Typography>
-            <IconButton 
-              onClick={fetchData}
-              sx={{ 
-                backgroundColor: theme.palette.primary.light,
-                '&:hover': {
-                  backgroundColor: theme.palette.primary.main,
-                }
-              }}
-            >
-              <RefreshIcon />
-            </IconButton>
+            <Box>
+              <Typography 
+                variant="h5" 
+                sx={{ 
+                  fontWeight: 700,
+                  fontSize: '1.4rem',
+                  background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.light})`,
+                  backgroundClip: 'text',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  letterSpacing: '-0.5px',
+                  mb: 0.5
+                }}
+              >
+                {title}
+              </Typography>
+              {subtitle && (
+                <Typography 
+                  variant="body2" 
+                  sx={{ 
+                    color: 'text.secondary',
+                    fontSize: '0.875rem'
+                  }}
+                >
+                  {subtitle}
+                </Typography>
+              )}
+            </Box>
+            <Tooltip title="Refresh data" placement="left" arrow>
+              <IconButton 
+                onClick={fetchData}
+                className="refresh-icon"
+                sx={{ 
+                  backgroundColor: alpha(theme.palette.primary.main, 0.1),
+                  backdropFilter: 'blur(10px)',
+                  p: 1.2,
+                  '&:hover': {
+                    backgroundColor: alpha(theme.palette.primary.main, 0.2),
+                  },
+                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                }}
+              >
+                <RefreshIcon color="primary" />
+              </IconButton>
+            </Tooltip>
           </Box>
           {children}
         </CardContent>
       </Card>
-    </Fade>
+    </Zoom>
   );
 
   if (loading) {
@@ -229,10 +343,26 @@ const Dashboard = () => {
         justifyContent: 'center', 
         alignItems: 'center', 
         height: '100vh',
-        gap: 2
+        gap: 3,
+        background: 'linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%)',
       }}>
-        <CircularProgress size={60} />
-        <Typography variant="h6" color="text.secondary">
+        <CircularProgress 
+          size={80} 
+          thickness={4} 
+          sx={{
+            color: theme.palette.primary.main,
+            boxShadow: `0 0 40px ${alpha(theme.palette.primary.main, 0.2)}`,
+          }}
+        />
+        <Typography 
+          variant="h5" 
+          sx={{ 
+            fontWeight: 600,
+            color: 'text.secondary',
+            textShadow: '0 2px 10px rgba(0,0,0,0.1)',
+            letterSpacing: '0.5px'
+          }}
+        >
           Loading Dashboard...
         </Typography>
       </Box>
@@ -242,41 +372,60 @@ const Dashboard = () => {
   return (
     <Box 
       sx={{ 
-        p: 3,
-        background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
-        minHeight: '100vh'
+        p: 4,
+        background: 'linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%)',
+        minHeight: '100vh',
+        transition: 'all 0.3s ease-in-out'
       }}
     >
       <Box 
         sx={{ 
-          mb: 4, 
+          mb: 5, 
           display: 'flex', 
           justifyContent: 'space-between', 
           alignItems: 'center',
-          backgroundColor: 'rgba(255, 255, 255, 0.8)',
-          borderRadius: '16px',
-          p: 2,
-          backdropFilter: 'blur(10px)'
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          borderRadius: '24px',
+          p: 3,
+          backdropFilter: 'blur(20px)',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
         }}
       >
-        <Typography 
-          variant="h4" 
-          sx={{ 
-            fontWeight: 'bold',
-            background: 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
-            backgroundClip: 'text',
-            textFillColor: 'transparent',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent'
-          }}
-        >
-          Dashboard Overview
-        </Typography>
+        <Box>
+          <Typography 
+            variant="h3" 
+            sx={{ 
+              fontWeight: 800,
+              background: 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              letterSpacing: '-0.5px',
+              mb: 1
+            }}
+          >
+            Dashboard Overview
+          </Typography>
+          <Typography 
+            variant="body1" 
+            sx={{ 
+              color: 'text.secondary',
+              fontWeight: 500
+            }}
+          >
+            Track your platform's performance and user engagement
+          </Typography>
+        </Box>
         <FormControl 
           sx={{ 
-            minWidth: 120,
+            minWidth: 150,
             '& .MuiOutlinedInput-root': {
-              borderRadius: '12px'
+              borderRadius: '16px',
+              backgroundColor: 'rgba(255, 255, 255, 0.8)',
+              '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              }
             }
           }}
         >
@@ -293,13 +442,14 @@ const Dashboard = () => {
         </FormControl>
       </Box>
 
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      <Grid container spacing={4} sx={{ mb: 4 }}>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
             title="Total Users"
             value={stats.totalUsers}
             icon={<PeopleAltIcon sx={{ color: 'white' }} />}
             color={theme.palette.primary.main}
+            trend={15}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
@@ -308,6 +458,7 @@ const Dashboard = () => {
             value={stats.newSignups}
             icon={<PersonAddIcon sx={{ color: 'white' }} />}
             color={theme.palette.success.main}
+            trend={8}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
@@ -316,6 +467,7 @@ const Dashboard = () => {
             value={stats.activeUsers}
             icon={<GroupIcon sx={{ color: 'white' }} />}
             color={theme.palette.warning.main}
+            trend={-5}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
@@ -324,39 +476,47 @@ const Dashboard = () => {
             value={stats.avgSessionDuration}
             icon={<AccessTimeIcon sx={{ color: 'white' }} />}
             color={theme.palette.info.main}
+            trend={12}
           />
         </Grid>
       </Grid>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={4}>
         <Grid item xs={12} md={8}>
-          <ChartCard title="Top Event Visits">
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={eventVisitsData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip 
+          <ChartCard 
+            title="Top Event Visits"
+            subtitle="Most popular events based on visitor count"
+          >
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={eventVisitsData} barSize={40}>
+                <CartesianGrid strokeDasharray="3 3" stroke={alpha(theme.palette.text.secondary, 0.1)} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                <YAxis axisLine={false} tickLine={false} />
+                <RechartsTooltip 
                   contentStyle={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                    borderRadius: '8px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderRadius: '16px',
                     border: 'none',
-                    boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+                    padding: '12px'
                   }}
                 />
                 <Legend />
                 <Bar 
                   dataKey="visits" 
                   fill={theme.palette.primary.main}
-                  radius={[4, 4, 0, 0]}
+                  radius={[8, 8, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
         </Grid>
         <Grid item xs={12} md={4}>
-          <ChartCard title="User Type Distribution">
-            <ResponsiveContainer width="100%" height={300}>
+          <ChartCard 
+            title="User Type Distribution"
+            subtitle="Breakdown of user roles across platform"
+          >
+            <ResponsiveContainer width="100%" height={350}>
               <PieChart>
                 <Pie
                   data={userTypeData}
@@ -364,43 +524,53 @@ const Dashboard = () => {
                   cy="50%"
                   labelLine={false}
                   label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={80}
+                  outerRadius={100}
+                  innerRadius={60}
                   fill="#8884d8"
                   dataKey="value"
+                  paddingAngle={5}
                 >
                   {userTypeData.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`} 
                       fill={COLORS[index % COLORS.length]}
+                      style={{
+                        filter: `drop-shadow(0px 4px 8px ${alpha(COLORS[index % COLORS.length], 0.3)})`
+                      }}
                     />
                   ))}
                 </Pie>
-                <Tooltip 
+                <RechartsTooltip 
                   contentStyle={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                    borderRadius: '8px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderRadius: '16px',
                     border: 'none',
-                    boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+                    padding: '12px'
                   }}
                 />
-                <Legend />
+                <Legend verticalAlign="bottom" height={36} />
               </PieChart>
             </ResponsiveContainer>
           </ChartCard>
         </Grid>
         <Grid item xs={12}>
-          <ChartCard title="User Growth Trend">
-            <ResponsiveContainer width="100%" height={300}>
+          <ChartCard 
+            title="User Growth Trend"
+            subtitle="Monthly user acquisition and retention metrics"
+          >
+            <ResponsiveContainer width="100%" height={350}>
               <LineChart data={userGrowthData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip 
+                <CartesianGrid strokeDasharray="3 3" stroke={alpha(theme.palette.text.secondary, 0.1)} />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} />
+                <YAxis axisLine={false} tickLine={false} />
+                <RechartsTooltip 
                   contentStyle={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                    borderRadius: '8px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderRadius: '16px',
                     border: 'none',
-                    boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+                    padding: '12px'
                   }}
                 />
                 <Legend />
@@ -408,9 +578,18 @@ const Dashboard = () => {
                   type="monotone"
                   dataKey="users"
                   stroke={theme.palette.success.main}
-                  strokeWidth={2}
-                  dot={{ r: 4 }}
-                  activeDot={{ r: 8 }}
+                  strokeWidth={3}
+                  dot={{ 
+                    r: 6, 
+                    strokeWidth: 3,
+                    fill: '#fff',
+                    stroke: theme.palette.success.main 
+                  }}
+                  activeDot={{ 
+                    r: 8,
+                    strokeWidth: 0,
+                    fill: theme.palette.success.main
+                  }}
                 />
               </LineChart>
             </ResponsiveContainer>
