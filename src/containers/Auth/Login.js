@@ -21,6 +21,7 @@ const Login = () => {
         email: '',
         password: '',
     });
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -31,10 +32,11 @@ const Login = () => {
 
     const handleLogin = async (e) => {
         e.preventDefault();
+        setLoading(true);
         try {
             const response = await loginUser(formData);
             if (response?.success === true) {
-                dispatch({
+                await dispatch({
                     type: 'LOGIN',
                     payload: {
                         user_relation: response?.data?.data?.rider_relation ? response?.data?.data?.rider_relation : null,
@@ -45,14 +47,16 @@ const Login = () => {
                 });
                 toast.success('Login successful');
                 setTimeout(() => {
-                    navigate('/archive', { replace: true });
-                }, 100);
+                    window.location.href = '/archive';
+                }, 10);
             } else {
                 toast.error(response?.error || 'Login failed');
+                setLoading(false);
             }
         } catch (error) {
             console.error('Login error:', error);
             toast.error('Login failed');
+            setLoading(false);
         }
     }
 
@@ -132,6 +136,7 @@ const Login = () => {
                             type="submit"
                             fullWidth
                             variant="contained"
+                            disabled={loading}
                             sx={{ 
                                 mt: 3, 
                                 mb: 2,
@@ -141,7 +146,7 @@ const Login = () => {
                                 fontWeight: 600
                             }}
                         >
-                            Sign In
+                            {loading ? 'Signing in...' : 'Sign In'}
                         </Button>
 
                         <Box sx={{ textAlign: 'center' }}>

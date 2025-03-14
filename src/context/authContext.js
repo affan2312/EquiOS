@@ -12,6 +12,7 @@ export const reducer = (state, action) => {
       localStorage.setItem('user', JSON.stringify(action.payload.user));
       localStorage.setItem('accessToken', action.payload.accessToken);
       localStorage.setItem('refreshToken', action.payload.refreshToken);
+      sessionStorage.setItem('authInProgress', 'true');
       if(action?.payload?.user_relation){
         localStorage.setItem('user_relation', JSON.stringify(action?.payload?.user_relation));
       }
@@ -19,8 +20,8 @@ export const reducer = (state, action) => {
         ...state,
         isAuthenticated: true,
         user: action.payload.user,
-          search: action.payload.search,
-          programSearch: action.payload.programSearch,
+        search: action.payload.search,
+        programSearch: action.payload.programSearch,
       };
     case 'LOGOUT':
       localStorage.clear();

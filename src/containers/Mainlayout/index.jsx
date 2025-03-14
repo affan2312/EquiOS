@@ -80,20 +80,22 @@ export default function MainLayout() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        // Get current path
         const currentPath = window.location.pathname;
-        // Define public routes that don't require authentication
         const publicRoutes = ['/login', '/register', '/reset-password', '/update-password'];
         
-        // Only redirect to login if not authenticated and not on a public route
-        if (!isAuthenticated && !publicRoutes.includes(currentPath)) {
+        // Add check for authentication in progress
+        const authInProgress = sessionStorage.getItem('authInProgress');
+        
+        if (!isAuthenticated && !publicRoutes.includes(currentPath) && !authInProgress) {
             navigate('/login');
         }
         
-        // Simulate initial loading
+        // Increased loading time to ensure auth state is properly set
         const timer = setTimeout(() => {
+            sessionStorage.removeItem('authInProgress');
             setIsLoading(false);
-        }, 1500);
+        }, 2000);
+        
         return () => clearTimeout(timer);
     }, [isAuthenticated, navigate]);
 
