@@ -3,6 +3,13 @@ import { useState, useEffect } from 'react';
 
 function App() {
   const [isSidenavOpen, setIsSidenavOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    message: ''
+  });
+  const [submitStatus, setSubmitStatus] = useState('');
+  
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,6 +27,37 @@ function App() {
 
   const closeSidenav = () => {
     setIsSidenavOpen(false);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prevState => ({
+      ...prevState,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('https://equios-node-795560498566.asia-south1.run.app/website/send_feedback_email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      });
+
+      if (response.ok) {
+        setSubmitStatus('Thank you for your feedback!');
+        setFormData({ name: '', email: '', message: '' });
+      } else {
+        setSubmitStatus('Failed to send feedback. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error sending feedback:', error);
+      setSubmitStatus('Failed to send feedback. Please try again.');
+    }
   };
 
   return (
@@ -149,11 +187,32 @@ function App() {
       <section className="contact" id="contact">
         <h2 className="section-title slide-up">Get in Touch</h2>
         <div className="contact-container">
-          <form className="contact-form fade-in">
-            <input type="text" placeholder="Name" />
-            <input type="email" placeholder="Email" />
-            <textarea placeholder="Give us a feedback"></textarea>
-            <button className="submit-btn">Send Message</button>
+          <form className="contact-form fade-in" onSubmit={handleSubmit}>
+            {submitStatus && <div className="submit-status">{submitStatus}</div>}
+            <input 
+              type="text" 
+              placeholder="Name" 
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              required
+            />
+            <input 
+              type="email" 
+              placeholder="Email" 
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              required
+            />
+            <textarea 
+              placeholder="Give us a feedback" 
+              name="message"
+              value={formData.message}
+              onChange={handleInputChange}
+              required
+            ></textarea>
+            <button type="submit" className="submit-btn">Send Message</button>
           </form>
         </div>
       </section>
