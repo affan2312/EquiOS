@@ -113,9 +113,9 @@ const EventResults = () => {
                 horse_id: Number(values.horse_id),
                 rider_id: values.rider_id ? Number(values.rider_id) : null,
                 cleared: values.cleared,
-                rank: Number(values.rank),
-                penality: Number(values.penalty),
-                percentage: Number(values.percentage),
+                rank: values.rank ? values.rank : null,
+                penality: values.penalty ? Number(values.penalty) : null,
+                percentage: values.percentage ? Number(values.percentage) : null,
                 category_id: Number(id)
             };
             
@@ -267,8 +267,7 @@ const EventResults = () => {
                        
                     >
                         <Input 
-                            type="number" 
-                            min={1}
+                            type="text"
                             placeholder="Enter rank"
                         />
                     </Form.Item>

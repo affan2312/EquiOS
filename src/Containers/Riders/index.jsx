@@ -16,6 +16,10 @@ import {
   DialogActions,
   TextField,
   IconButton,
+  FormControl,
+  Select,
+  MenuItem,
+  InputLabel,
 } from '@mui/material';
 import './Riders.css';
 import { useNavigate } from 'react-router-dom';
@@ -32,13 +36,15 @@ const Riders = () => {
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [newRider, setNewRider] = useState({
-    name: '',
-    user_id: '',
+    name: null,
+    user_id: null,
     dob: null,
     user_type: 'Rider',
-    email: '',
-    profile_picture: ''
+    email: null,
+    profile_picture: null
   });
+  const [convertToRelation, setConvertToRelation] = useState(false);
+  const [relatedRiderId, setRelatedRiderId] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -63,6 +69,8 @@ const Riders = () => {
 
   const handleEdit = (rider) => {
     setIsEditing(true);
+    setConvertToRelation(false);
+    setRelatedRiderId('');
     setNewRider({
         id: rider.id,
         name: rider.name,
@@ -92,6 +100,8 @@ const Riders = () => {
   const handleClose = () => {
     setOpen(false);
     setIsEditing(false);
+    setConvertToRelation(false);
+    setRelatedRiderId('');
     setNewRider({
       name: '',
       user_id: '',
@@ -123,36 +133,26 @@ const Riders = () => {
 
   const handleSubmit = async () => {
     try {
-      // Create a new object with all necessary fields
       const riderData = {
-        id: newRider.id,           // Make sure ID is included for updates
+        id: newRider.id,
         name: newRider.name,
         user_id: newRider.user_id,
         dob: newRider.dob,
-        user_type: newRider.user_type,
-        email: newRider.email,     // Explicitly include email
-        profile_picture: newRider.profile_picture
+        user_type: convertToRelation ? 'Rider_Relation' : newRider.user_type,
+        email: newRider.email,
+        profile_picture: newRider.profile_picture,
+        related_rider_id: convertToRelation ? relatedRiderId : null
       };
 
-      let response;
       if (isEditing) {
-        response = await updateRider(riderData);
+        await updateRider(riderData);
       } else {
-        response = await createRider(riderData);
+        await createRider(riderData);
       }
       
       const updatedRiders = await getRiders();
       setRiders(updatedRiders.data.data);
       handleClose();
-      setNewRider({
-        name: '',
-        user_id: '',
-        dob: null,
-        user_type: 'Rider',
-        email: '',
-        profile_picture: ''
-      });
-      setIsEditing(false);
     } catch (error) {
       console.error('Error saving rider:', error);
     }
@@ -189,6 +189,40 @@ const Riders = () => {
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>{isEditing ? 'Edit Rider' : 'Create New Rider'}</DialogTitle>
         <DialogContent>
+          {isEditing && (
+            <FormControl fullWidth margin="dense">
+              <InputLabel>Convert To</InputLabel>
+              <Select
+                value={convertToRelation ? 'relation' : 'rider'}
+                onChange={(e) => setConvertToRelation(e.target.value === 'relation')}
+                label="Convert To"
+              >
+                <MenuItem value="rider">Keep as Rider</MenuItem>
+                <MenuItem value="relation">Convert to Rider Relation</MenuItem>
+              </Select>
+            </FormControl>
+          )}
+
+          {convertToRelation && (
+            <FormControl fullWidth margin="dense">
+              <InputLabel>Related Rider</InputLabel>
+              <Select
+                value={relatedRiderId}
+                onChange={(e) => setRelatedRiderId(e.target.value)}
+                label="Related Rider"
+              >
+                {riders
+                  .filter(r => r.user_type === 'Rider' && r.id !== newRider.id)
+                  .map(rider => (
+                    <MenuItem key={rider.id} value={rider.id}>
+                      {rider.name} ({rider.user_id})
+                    </MenuItem>
+                  ))
+                }
+              </Select>
+            </FormControl>
+          )}
+
           <TextField
             name="user_id"
             label="User ID"
@@ -241,7 +275,11 @@ const Riders = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
-          <Button onClick={handleSubmit} variant="contained">
+          <Button 
+            onClick={handleSubmit} 
+            variant="contained"
+            disabled={convertToRelation && !relatedRiderId}
+          >
             {isEditing ? 'Update' : 'Create'}
           </Button>
         </DialogActions>
