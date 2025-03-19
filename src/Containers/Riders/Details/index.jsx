@@ -40,15 +40,17 @@ const RiderDetails = () => {
   const calculateMedals = (data) => {
     const medalCount = {
       gold: 0,
-
       silver: 0,
       bronze: 0
     };
 
     data.forEach(result => {
-      if (result.rank === 1) medalCount.gold++;
-      if (result.rank === 2) medalCount.silver++;
-      if (result.rank === 3) medalCount.bronze++;
+      const rank = Number(result.rank);
+      if (!isNaN(rank)) {
+        if (rank === 1) medalCount.gold++;
+        if (rank === 2) medalCount.silver++;
+        if (rank === 3) medalCount.bronze++;
+      }
     });
 
     setMedals(medalCount);
@@ -58,7 +60,8 @@ const RiderDetails = () => {
     const heightStats = {};
     
     data.forEach(result => {
-      if (result.categoryName) {
+      const rank = Number(result.rank);
+      if (!isNaN(rank) && result.categoryName) {
         if (!heightStats[result.categoryName]) {
           heightStats[result.categoryName] = {
             total: 0,

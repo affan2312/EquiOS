@@ -44,9 +44,13 @@ const HorseDetails = () => {
     };
 
     data.forEach(result => {
-      if (result.rank === 1) medalCount.gold++;
-      if (result.rank === 2) medalCount.silver++;
-      if (result.rank === 3) medalCount.bronze++;
+      // Convert rank to number and check if it's a valid number
+      const rank = Number(result.rank);
+      if (!isNaN(rank)) { // Only process if rank is a valid number
+        if (rank === 1) medalCount.gold++;
+        if (rank === 2) medalCount.silver++;
+        if (rank === 3) medalCount.bronze++;
+      }
     });
 
     setMedals(medalCount);
@@ -55,9 +59,10 @@ const HorseDetails = () => {
   const processStats = (data) => {
     const heightStats = {};
     
-    // Group results by categoryName
     data.forEach(result => {
-      if (result.categoryName) {
+      // Only process if rank is a valid number
+      const rank = Number(result.rank);
+      if (!isNaN(rank) && result.categoryName) {
         if (!heightStats[result.categoryName]) {
           heightStats[result.categoryName] = {
             total: 0,
@@ -71,7 +76,6 @@ const HorseDetails = () => {
       }
     });
 
-    // Convert to array format for table
     const processedStats = Object.entries(heightStats).map(([height, stats]) => ({
       height,
       initialRounds: stats.total,
