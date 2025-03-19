@@ -141,7 +141,7 @@ const Riders = () => {
         user_type: convertToRelation ? 'Rider_Relation' : newRider.user_type,
         email: newRider.email,
         profile_picture: newRider.profile_picture,
-        related_rider_id: convertToRelation ? relatedRiderId : null
+        related_rider_id: convertToRelation && relatedRiderId ? relatedRiderId : null
       };
 
       if (isEditing) {
@@ -211,6 +211,7 @@ const Riders = () => {
                 onChange={(e) => setRelatedRiderId(e.target.value)}
                 label="Related Rider"
               >
+                <MenuItem value="">None</MenuItem>
                 {riders
                   .filter(r => r.user_type === 'Rider' && r.id !== newRider.id)
                   .map(rider => (
@@ -278,7 +279,6 @@ const Riders = () => {
           <Button 
             onClick={handleSubmit} 
             variant="contained"
-            disabled={convertToRelation && !relatedRiderId}
           >
             {isEditing ? 'Update' : 'Create'}
           </Button>
