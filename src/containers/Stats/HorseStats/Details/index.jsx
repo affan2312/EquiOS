@@ -37,9 +37,13 @@ const HorseDetails = () => {
     };
 
     data.forEach((result) => {
-      if (result.rank === 1) medalCount.gold++;
-      if (result.rank === 2) medalCount.silver++;
-      if (result.rank === 3) medalCount.bronze++;
+      // Convert rank to number and check if it's a valid number
+      const rank = parseInt(result.rank);
+      if (!isNaN(rank)) { // Only count if rank is a valid number
+        if (rank === 1) medalCount.gold++;
+        if (rank === 2) medalCount.silver++;
+        if (rank === 3) medalCount.bronze++;
+      }
     });
 
     setMedals(medalCount);
@@ -54,6 +58,10 @@ const HorseDetails = () => {
     };
 
     data.forEach((result) => {
+      // Convert rank to number and check if it's valid
+      const rank = parseInt(result.rank);
+      if (isNaN(rank)) return; // Skip if rank is not a valid number
+
       const isJumping = result.eventType === 'Jumping';
       const categoryName = result.categoryName;
       
@@ -72,8 +80,8 @@ const HorseDetails = () => {
 
       // Update placement stats for this category
       disciplineStats[categoryName].starts++;
-      if (result.rank <= 10) disciplineStats[categoryName].top10++;
-      if (result.rank === 1) disciplineStats[categoryName].wins++;
+      if (rank <= 10) disciplineStats[categoryName].top10++;
+      if (rank === 1) disciplineStats[categoryName].wins++;
 
       // Existing stats processing
       if (result.categoryName) {
