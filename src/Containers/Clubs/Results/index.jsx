@@ -280,7 +280,7 @@ const EventResults = () => {
                         <Input 
                             type="number" 
                             min={0}
-                            step="0.001"
+                            step="0.01"
                             placeholder="Enter penalty points"
                         />
                     </Form.Item>
@@ -294,7 +294,7 @@ const EventResults = () => {
                             type="number" 
                             min={0}
                             max={100}
-                            step="0.01"
+                            step="0.001"
                             placeholder="Enter percentage"
                         />
                     </Form.Item>
