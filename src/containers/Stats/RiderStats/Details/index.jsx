@@ -58,17 +58,13 @@ const RiderDetails = () => {
     };
 
     data.forEach((result) => {
-      // Convert rank to number and check if it's valid
-      const rank = parseInt(result.rank);
-      if (isNaN(rank)) return; // Skip if rank is not a valid number
-
       const isJumping = result.eventType === 'Jumping';
       const categoryName = result.categoryName;
       
       // Skip if no category name
       if (!categoryName) return;
 
-      // Initialize category stats if doesn't exist
+      // Initialize placement stats for the category
       const disciplineStats = isJumping ? placementStats.jumping : placementStats.dressage;
       if (!disciplineStats[categoryName]) {
         disciplineStats[categoryName] = {
@@ -78,28 +74,43 @@ const RiderDetails = () => {
         };
       }
 
-      // Update placement stats for this category
+      // Always increment starts count regardless of rank
       disciplineStats[categoryName].starts++;
-      if (rank <= 10) disciplineStats[categoryName].top10++;
-      if (rank === 1) disciplineStats[categoryName].wins++;
 
-      // Existing stats processing for jumping/dressage
-      if (result.categoryName) {
-        const statsObject = isJumping ? jumpingStats : dressageStats;
-        if (!statsObject[result.categoryName]) {
-          statsObject[result.categoryName] = {
+      // Process placement stats only for valid ranks
+      const rank = parseInt(result.rank);
+      if (!isNaN(rank)) {
+        if (rank <= 10) disciplineStats[categoryName].top10++;
+        if (rank === 1) disciplineStats[categoryName].wins++;
+      }
+
+      // Process jumping/dressage stats for all entries
+      if (isJumping) {
+        if (!jumpingStats[categoryName]) {
+          jumpingStats[categoryName] = {
             total: 0,
             cleared: 0,
             scores: [],
           };
         }
         
-        statsObject[result.categoryName].total += 1;
+        jumpingStats[categoryName].total += 1;
         if (result.cleared) {
-          statsObject[result.categoryName].cleared += 1;
+          jumpingStats[categoryName].cleared += 1;
         }
+      } else {
+        // Dressage stats processing
+        if (!dressageStats[categoryName]) {
+          dressageStats[categoryName] = {
+            total: 0,
+            cleared: 0,
+            scores: [],
+          };
+        }
+        
+        dressageStats[categoryName].total += 1;
         if (result.percentage) {
-          statsObject[result.categoryName].scores.push(result.percentage);
+          dressageStats[categoryName].scores.push(result.percentage);
         }
       }
     });
