@@ -28,6 +28,7 @@ const Register = () => {
         dob: ''
     });
     const [loading, setLoading] = useState(false);
+    const [isInternational, setIsInternational] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -36,8 +37,11 @@ const Register = () => {
         });
     }
 
-    // Add validation function
+    // Update validation function to handle both formats
     const isValidRiderId = (id) => {
+        if (isInternational) {
+            return /^\d{8}$/.test(id); // Tests for exactly 8 digits
+        }
         return /^P\d{6}$/.test(id); // Tests for P followed by exactly 6 digits
     };
 
@@ -185,32 +189,11 @@ const Register = () => {
                             }}
                             sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
                         />
-                        <TextField
-                            margin="normal"
-                            fullWidth
-                            required={formData.user_type === 'Rider'}
-                            id="riderId"
-                            label="Rider ID"
-                            name="riderId"
-                            value={formData.riderId}
-                            onChange={handleChange}
-                            error={formData.user_type === 'Rider' && 
-                                  ((!formData.riderId) || (formData.riderId && !isValidRiderId(formData.riderId)))}
-                            helperText={
-                                formData.user_type === 'Rider' 
-                                    ? (!formData.riderId 
-                                        ? 'Rider ID is required' 
-                                        : !isValidRiderId(formData.riderId)
-                                            ? 'Invalid format. Must be P followed by 6 digits (e.g., P102681)'
-                                            : 'Format: P followed by 6 digits (e.g., P102681)')
-                                    : 'Format: P followed by 6 digits (e.g., P102681)'
-                            }
-                            sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
-                        />
-                           <Box sx={{ 
+                        <Box sx={{ 
                             mt: 2,
                             display: 'flex',
-                            alignItems: 'center',
+                            flexDirection: 'column', // Changed to column
+                            gap: 2, // Added gap between checkboxes
                             backgroundColor: 'rgba(255, 255, 255, 0.9)',
                             borderRadius: 1,
                             padding: 2
@@ -227,7 +210,46 @@ const Register = () => {
                                 }
                                 label="I am registering as a rider"
                             />
+                            {formData.user_type === 'Rider' && (
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            checked={isInternational}
+                                            onChange={(e) => setIsInternational(e.target.checked)}
+                                        />
+                                    }
+                                    label="I am an international rider"
+                                />
+                            )}
                         </Box>
+                        <TextField
+                            margin="normal"
+                            fullWidth
+                            required={formData.user_type === 'Rider'}
+                            id="riderId"
+                            label={`Rider ID${isInternational ? ' (International)' : ''}`}
+                            name="riderId"
+                            value={formData.riderId}
+                            onChange={handleChange}
+                            error={formData.user_type === 'Rider' && 
+                                  ((!formData.riderId) || (formData.riderId && !isValidRiderId(formData.riderId)))}
+                            helperText={
+                                formData.user_type === 'Rider' 
+                                    ? (!formData.riderId 
+                                        ? 'Rider ID is required' 
+                                        : !isValidRiderId(formData.riderId)
+                                            ? isInternational 
+                                                ? 'Invalid format. Must be 8 digits (e.g., 12345678)'
+                                                : 'Invalid format. Must be P followed by 6 digits (e.g., P102681)'
+                                            : isInternational
+                                                ? 'Format: 8 digits (e.g., 12345678)'
+                                                : 'Format: P followed by 6 digits (e.g., P102681)')
+                                    : isInternational
+                                        ? 'Format: 8 digits (e.g., 12345678)'
+                                        : 'Format: P followed by 6 digits (e.g., P102681)'
+                            }
+                            sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
+                        />
                         <TextField
                             margin="normal"
                             required
@@ -266,8 +288,6 @@ const Register = () => {
                             onChange={handleChange}
                             sx={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: 1 }}
                         />
-
-                     
 
                         <Button
                             type="submit"
