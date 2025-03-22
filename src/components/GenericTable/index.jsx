@@ -15,12 +15,13 @@ import {
     useTheme,
 } from '@mui/material';
 
-const GenericTable = ({ columns, data, mobileConfig, }) => {
+const GenericTable = ({ columns, data, mobileConfig }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const totalItems = data.length;
 
-    if (isMobile && mobileConfig) {
+    // Mobile view - No S.No column
+    if (isMobile) {
         return (
             <TableContainer 
                 component={Paper} 
@@ -37,7 +38,7 @@ const GenericTable = ({ columns, data, mobileConfig, }) => {
                 <Table size="small">
                     <TableHead>
                         <TableRow>
-                            {mobileConfig.map((config, index) => (
+                            {columns.map((column, index) => (
                                 <TableCell 
                                     key={index}
                                     sx={{
@@ -54,7 +55,7 @@ const GenericTable = ({ columns, data, mobileConfig, }) => {
                                         },
                                     }}
                                 >
-                                    {config.label}
+                                    {column.label}
                                 </TableCell>
                             ))}
                         </TableRow>
@@ -72,7 +73,7 @@ const GenericTable = ({ columns, data, mobileConfig, }) => {
                                     },
                                 }}
                             >
-                                {mobileConfig.map((config, idx) => (
+                                {columns.map((column, idx) => (
                                     <TableCell 
                                         key={idx}
                                         align="center"
@@ -80,10 +81,7 @@ const GenericTable = ({ columns, data, mobileConfig, }) => {
                                             whiteSpace: 'nowrap',
                                         }}
                                     >
-                                        {config.renderMobile ? 
-                                            config.renderMobile(row, rowIndex) : 
-                                            row[config.field]
-                                        }
+                                        {column.render ? column.render(row) : row[column.field]}
                                     </TableCell>
                                 ))}
                             </TableRow>
@@ -94,69 +92,67 @@ const GenericTable = ({ columns, data, mobileConfig, }) => {
         );
     }
 
+    // Desktop view - With S.No column
     return (
-        <>
-           
-            <TableContainer 
-                component={Paper} 
-                sx={{ 
-                    boxShadow: 2,
-                    '& .MuiTableCell-root': {
-                        padding: '16px',
-                    },
-                }}
-            >
-                <Table>
-                    <TableHead>
-                        <TableRow>
+        <TableContainer 
+            component={Paper} 
+            sx={{ 
+                boxShadow: 2,
+                '& .MuiTableCell-root': {
+                    padding: '16px',
+                },
+            }}
+        >
+            <Table>
+                <TableHead>
+                    <TableRow>
+                        <TableCell 
+                            sx={{
+                                backgroundColor: theme.palette.primary.main,
+                                color: theme.palette.primary.contrastText,
+                                fontWeight: 'bold',
+                            }}
+                        >
+                            S.No
+                        </TableCell>
+                        {columns.map((column, index) => (
                             <TableCell 
+                                key={index}
                                 sx={{
                                     backgroundColor: theme.palette.primary.main,
                                     color: theme.palette.primary.contrastText,
                                     fontWeight: 'bold',
                                 }}
                             >
-                                S.No
+                                {column.label}
                             </TableCell>
-                            {columns.map((column, index) => (
-                                <TableCell 
-                                    key={index}
-                                    sx={{
-                                        backgroundColor: theme.palette.primary.main,
-                                        color: theme.palette.primary.contrastText,
-                                        fontWeight: 'bold',
-                                    }}
-                                >
-                                    {column.label}
+                        ))}
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {data.map((row, rowIndex) => (
+                        <TableRow 
+                            key={rowIndex}
+                            sx={{
+                                '&:nth-of-type(odd)': {
+                                    backgroundColor: theme.palette.action.hover,
+                                },
+                                '&:hover': {
+                                    backgroundColor: theme.palette.action.selected,
+                                },
+                            }}
+                        >
+                            <TableCell>{rowIndex + 1}</TableCell>
+                            {columns.map((column, colIndex) => (
+                                <TableCell key={colIndex}>
+                                    {column.render ? column.render(row) : row[column.field]}
                                 </TableCell>
                             ))}
                         </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {data.map((row, rowIndex) => (
-                            <TableRow 
-                                key={rowIndex}
-                                sx={{
-                                    '&:nth-of-type(odd)': {
-                                        backgroundColor: theme.palette.action.hover,
-                                    },
-                                    '&:hover': {
-                                        backgroundColor: theme.palette.action.selected,
-                                    },
-                                }}
-                            >
-                                <TableCell>{rowIndex + 1}</TableCell>
-                                {columns.map((column, colIndex) => (
-                                    <TableCell key={colIndex}>
-                                        {column.render ? column.render(row) : row[column.field]}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-        </>
+                    ))}
+                </TableBody>
+            </Table>
+        </TableContainer>
     );
 };
 

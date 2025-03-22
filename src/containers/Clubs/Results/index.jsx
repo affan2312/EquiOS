@@ -34,6 +34,10 @@ const Results = () => {
 
     const columns = [
         {
+            label: 'Rank',
+            field: 'rank'
+        },
+        {
             label: 'Horse',
             field: 'horseName'
         },
@@ -58,10 +62,7 @@ const Results = () => {
                 render: (row) => `${row.percentage}%`
             }
         ]),
-        {
-            label: 'Rank',
-            field: 'rank'
-        }
+       
     ];
 
     return (
