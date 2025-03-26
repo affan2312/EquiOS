@@ -38,12 +38,28 @@ const Results = () => {
             field: 'rank'
         },
         {
-            label: 'Horse',
-            field: 'horseName'
-        },
-        {
-            label: 'Rider',
-            field: 'riderName'
+            label: 'Horse & Rider',
+            field: 'combined',
+            render: (row) => (
+                <div style={{ 
+                    display: 'flex', 
+                    flexDirection: 'column',
+                    gap: '4px'
+                }}>
+                    <div style={{ 
+                        fontWeight: '500',
+                        fontSize: '0.9rem'
+                    }}>
+                        {row.riderName}
+                    </div>
+                    <div style={{ 
+                        color: '#666',
+                        fontSize: '0.85rem'
+                    }}>
+                        {row.horseName}
+                    </div>
+                </div>
+            )
         },
         ...(category === 'Jumping' ? [
             {
@@ -62,8 +78,10 @@ const Results = () => {
                 render: (row) => `${row.percentage}%`
             }
         ]),
-       
     ];
+
+    // For mobile view, use the same column configuration
+    const mobileConfig = columns;
 
     return (
         <>
@@ -146,7 +164,11 @@ const Results = () => {
                     {loading ? (
                         <p>Loading...</p>
                     ) : (
-                        <GenericTable columns={columns} data={results} />
+                        <GenericTable 
+                            columns={columns} 
+                            data={results} 
+                            mobileConfig={mobileConfig}
+                        />
                     )}
                 </div>
             </div>
