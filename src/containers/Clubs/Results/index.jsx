@@ -35,7 +35,17 @@ const Results = () => {
     const columns = [
         {
             label: 'Rank',
-            field: 'rank'
+            field: 'rank',
+            render: (row) => (
+                <div style={{
+                    fontWeight: '600',
+                    fontSize: '1rem',
+                    color: '#1a237e',
+                    textAlign: 'center'
+                }}>
+                    {row.rank || '-'}
+                </div>
+            )
         },
         {
             label: 'Horse & Rider',
@@ -44,17 +54,22 @@ const Results = () => {
                 <div style={{ 
                     display: 'flex', 
                     flexDirection: 'column',
-                    gap: '4px'
+                    gap: '8px',
+                    padding: '8px 0'
                 }}>
                     <div style={{ 
-                        fontWeight: '500',
-                        fontSize: '0.9rem'
+                        fontWeight: '600',
+                        fontSize: '1rem',
+                        color: '#1a237e',
+                        textAlign: 'left'
                     }}>
                         {row.riderName}
                     </div>
                     <div style={{ 
-                        color: '#666',
-                        fontSize: '0.85rem'
+                        color: '#455a64',
+                        fontSize: '0.95rem',
+                        textAlign: 'left',
+                        fontStyle: 'italic'
                     }}>
                         {row.horseName}
                     </div>
@@ -63,19 +78,70 @@ const Results = () => {
         },
         ...(category === 'Jumping' ? [
             {
-                label: 'Cleared',
-                field: 'cleared',
-                render: (row) => row.cleared ? 'Yes' : 'No'
-            },
-            {
-                label: 'Penalty',
-                field: 'penality'
+                label: 'Penalties/Time',
+                field: 'penalties',
+                render: (row) => (
+                    <div style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px',
+                        alignItems: 'center'
+                    }}>
+                        <div style={{
+                            display: 'flex',
+                            gap: '4px',
+                            alignItems: 'center'
+                        }}>
+                            <span style={{
+                                fontWeight: '500',
+                                fontSize: '0.95rem',
+                                color: row.penality === 0 ? '#2e7d32' : '#d32f2f',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                backgroundColor: row.penality === 0 ? '#e8f5e9' : '#ffebee'
+                            }}>
+                                {row.penality || '0'}
+                            </span>
+                            {row.jumpoff_penality !== undefined && (
+                                <>
+                                    <span style={{ color: '#666' }}>-</span>
+                                    <span style={{
+                                        fontWeight: '500',
+                                        fontSize: '0.95rem',
+                                        color: row.jumpoff_penality === 0 ? '#2e7d32' : '#d32f2f',
+                                        padding: '2px 6px',
+                                        borderRadius: '4px',
+                                        backgroundColor: row.jumpoff_penality === 0 ? '#e8f5e9' : '#ffebee'
+                                    }}>
+                                        {row.jumpoff_penality || '0'}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                        <div style={{
+                            fontSize: '0.9rem',
+                            color: '#666',
+                            fontWeight: '500'
+                        }}>
+                            {row.time ? `${row.time}s` : '-'}
+                        </div>
+                    </div>
+                )
             }
         ] : [
             {
                 label: 'Score',
                 field: 'percentage',
-                render: (row) => `${row.percentage}%`
+                render: (row) => (
+                    <div style={{
+                        fontWeight: '500',
+                        fontSize: '0.95rem',
+                        color: '#1a237e',
+                        textAlign: 'center'
+                    }}>
+                        {`${row.percentage}%`}
+                    </div>
+                )
             }
         ]),
     ];
@@ -86,14 +152,14 @@ const Results = () => {
     return (
         <>
             <BackButton/>
-            <div>
+            <div style={{ padding: '16px' }}>
                 {videoUrl && (
                     <div style={{ 
                         marginTop: '1rem',
-                        marginBottom: '1rem',
-                        borderRadius: '8px',
+                        marginBottom: '2rem',
+                        borderRadius: '12px',
                         overflow: 'hidden',
-                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                        boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
                         backgroundColor: '#000',
                         position: 'relative',
                         paddingTop: '56.25%', // 16:9 aspect ratio
@@ -141,18 +207,21 @@ const Results = () => {
                     <div style={{
                         margin: '2rem 0',
                         padding: '1.5rem',
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: '8px',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                        backgroundColor: '#f8f9fa',
+                        borderRadius: '12px',
+                        boxShadow: '0 2px 12px rgba(0,0,0,0.05)'
                     }}>
                         <h3 style={{ 
                             marginBottom: '1rem',
-                            color: '#2c3e50'
+                            color: '#1a237e',
+                            fontSize: '1.5rem',
+                            fontWeight: '600'
                         }}>Description</h3>
                         <p style={{
-                            lineHeight: '1.6',
-                            color: '#333',
-                            whiteSpace: 'pre-line' // This will preserve line breaks
+                            lineHeight: '1.8',
+                            color: '#455a64',
+                            whiteSpace: 'pre-line',
+                            fontSize: '1rem'
                         }}>
                             {description.split(';').filter(line => line.trim()).join('\n')}
                         </p>
@@ -160,15 +229,29 @@ const Results = () => {
                 )}
 
                 <div id="results-section">
-                    <h1>Results</h1>
+                    <h1 style={{
+                        color: '#1a237e',
+                        fontSize: '2rem',
+                        fontWeight: '600',
+                        marginBottom: '1.5rem',
+                        borderBottom: '2px solid #e3f2fd',
+                        paddingBottom: '0.5rem'
+                    }}>Results</h1>
+                    
                     {loading ? (
                         <p>Loading...</p>
                     ) : (
-                        <GenericTable 
-                            columns={columns} 
-                            data={results} 
-                            mobileConfig={mobileConfig}
-                        />
+                        <div style={{
+                            borderRadius: '12px',
+                            overflow: 'hidden',
+                            boxShadow: '0 4px 20px rgba(0,0,0,0.08)'
+                        }}>
+                            <GenericTable 
+                                columns={columns} 
+                                data={results} 
+                                mobileConfig={columns}
+                            />
+                        </div>
                     )}
                 </div>
             </div>
