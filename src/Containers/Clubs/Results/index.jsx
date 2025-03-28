@@ -71,6 +71,16 @@ const EventResults = () => {
             key: 'penality'
         },
         {
+            title: 'Penalty 2',
+            dataIndex: 'penalty_2',
+            key: 'penalty_2'
+        },
+        {
+            title: 'Duration',
+            dataIndex: 'duration',
+            key: 'duration'
+        },
+        {
             title: 'Percentage',
             dataIndex: 'percentage',
             key: 'percentage'
@@ -102,6 +112,8 @@ const EventResults = () => {
             cleared: record.cleared,
             rank: record.rank,
             penalty: record.penality,
+            penalty_2: record.penalty_2,
+            duration: record.duration,
             percentage: record.percentage
         });
         setIsModalOpen(true);
@@ -115,7 +127,9 @@ const EventResults = () => {
                 cleared: values.cleared,
                 rank: values.rank ? values.rank : null,
                 penality: values.penalty ? Number(values.penalty) : null,
-                percentage: values.percentage ? Number(values.percentage) : null,
+                penalty_2: values.penalty_2 ? Number(values.penalty_2) : null,
+                duration: values.duration || null,
+                percentage: values.percentage ? Number(parseFloat(values.percentage).toFixed(3)) : null,
                 category_id: Number(id)
             };
             
@@ -275,7 +289,6 @@ const EventResults = () => {
                     <Form.Item
                         name="penalty"
                         label="Penalty"
-                       
                     >
                         <Input 
                             type="number" 
@@ -286,9 +299,30 @@ const EventResults = () => {
                     </Form.Item>
 
                     <Form.Item
+                        name="penalty_2"
+                        label="Penalty 2"
+                    >
+                        <Input 
+                            type="number" 
+                            min={0}
+                            step="1"
+                            placeholder="Enter second penalty"
+                        />
+                    </Form.Item>
+
+                    <Form.Item
+                        name="duration"
+                        label="Duration"
+                    >
+                        <Input 
+                            type="text"
+                            placeholder="Enter duration"
+                        />
+                    </Form.Item>
+
+                    <Form.Item
                         name="percentage"
                         label="Percentage"
-                       
                     >
                         <Input 
                             type="number" 
