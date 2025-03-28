@@ -101,29 +101,25 @@ const Results = () => {
                                 backgroundColor: row.penality === 0 ? '#e8f5e9' : '#ffebee'
                             }}>
                                 {row.penality || '0'}
+                            </span> - 
+                            <span style={{
+                                fontWeight: '500',
+                                fontSize: '0.95rem',
+                                color: row.penalty_2 === 0 ? '#2e7d32' : '#d32f2f',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                backgroundColor: row.penalty_2 === 0 ? '#e8f5e9' : '#ffebee'
+                            }}>
+                                {row.penalty_2 || '0'}
                             </span>
-                            {row.jumpoff_penality !== undefined && (
-                                <>
-                                    <span style={{ color: '#666' }}>-</span>
-                                    <span style={{
-                                        fontWeight: '500',
-                                        fontSize: '0.95rem',
-                                        color: row.jumpoff_penality === 0 ? '#2e7d32' : '#d32f2f',
-                                        padding: '2px 6px',
-                                        borderRadius: '4px',
-                                        backgroundColor: row.jumpoff_penality === 0 ? '#e8f5e9' : '#ffebee'
-                                    }}>
-                                        {row.jumpoff_penality || '0'}
-                                    </span>
-                                </>
-                            )}
+                          
                         </div>
                         <div style={{
                             fontSize: '0.9rem',
                             color: '#666',
                             fontWeight: '500'
                         }}>
-                            {row.time ? `${row.time}s` : '-'}
+                            {row.duration ? `${row.duration}s` : '-'}
                         </div>
                     </div>
                 )
