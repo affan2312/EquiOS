@@ -16,7 +16,9 @@ const Results = () => {
         const fetchResults = async () => {
             try {
                 const response = await getResults(eventId);
-                setResults(response.data.data);
+                // Sort the results before setting state
+                const sortedResults = sortResults(response.data.data);
+                setResults(sortedResults);
                 setLoading(false);
                 // Smooth scroll to results section after data loads
                 const resultsSection = document.getElementById('results-section');
@@ -31,6 +33,41 @@ const Results = () => {
 
         fetchResults();
     }, [eventId]);
+
+    // Add this sorting function
+    const sortResults = (data) => {
+        return [...data].sort((a, b) => {
+            const rankA = parseInt(a.rank);
+            const rankB = parseInt(b.rank);
+            
+            // If both are valid numbers, compare them numerically
+            if (!isNaN(rankA) && !isNaN(rankB)) {
+                return rankA - rankB;
+            }
+            
+            // If only A is a valid number, A comes first
+            if (!isNaN(rankA)) {
+                return -1;
+            }
+            
+            // If only B is a valid number, B comes first
+            if (!isNaN(rankB)) {
+                return 1;
+            }
+            
+            // If neither is a number (e.g., both are 'EL' or null), 
+            // maintain their original order or sort alphabetically
+            if (a.rank && b.rank) {
+                return a.rank.localeCompare(b.rank);
+            }
+            
+            // If one is null/undefined, put it at the end
+            if (!a.rank) return 1;
+            if (!b.rank) return -1;
+            
+            return 0;
+        });
+    };
 
     const columns = [
         {
@@ -246,6 +283,7 @@ const Results = () => {
                                 columns={columns} 
                                 data={results} 
                                 mobileConfig={columns}
+                                SNo={false}
                             />
                         </div>
                     )}

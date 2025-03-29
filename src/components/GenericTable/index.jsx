@@ -15,7 +15,7 @@ import {
     useTheme,
 } from '@mui/material';
 
-const GenericTable = ({ columns, data, mobileConfig }) => {
+const GenericTable = ({ columns, data, mobileConfig, SNo = true }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const totalItems = data.length;
@@ -92,7 +92,7 @@ const GenericTable = ({ columns, data, mobileConfig }) => {
         );
     }
 
-    // Desktop view - With S.No column
+    // Desktop view - Conditional S.No column
     return (
         <TableContainer 
             component={Paper} 
@@ -106,15 +106,17 @@ const GenericTable = ({ columns, data, mobileConfig }) => {
             <Table>
                 <TableHead>
                     <TableRow>
-                        <TableCell 
-                            sx={{
-                                backgroundColor: theme.palette.primary.main,
-                                color: theme.palette.primary.contrastText,
-                                fontWeight: 'bold',
-                            }}
-                        >
-                            S.No
-                        </TableCell>
+                        {SNo && (
+                            <TableCell 
+                                sx={{
+                                    backgroundColor: theme.palette.primary.main,
+                                    color: theme.palette.primary.contrastText,
+                                    fontWeight: 'bold',
+                                }}
+                            >
+                                S.No
+                            </TableCell>
+                        )}
                         {columns.map((column, index) => (
                             <TableCell 
                                 key={index}
@@ -142,7 +144,7 @@ const GenericTable = ({ columns, data, mobileConfig }) => {
                                 },
                             }}
                         >
-                            <TableCell>{rowIndex + 1}</TableCell>
+                            {SNo && <TableCell>{rowIndex + 1}</TableCell>}
                             {columns.map((column, colIndex) => (
                                 <TableCell key={colIndex}>
                                     {column.render ? column.render(row) : row[column.field]}
