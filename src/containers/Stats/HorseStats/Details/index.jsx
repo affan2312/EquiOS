@@ -57,95 +57,94 @@ const HorseDetails = () => {
       dressage: {}
     };
 
+    // First initialize all categories
     data.forEach((result) => {
-      // Convert rank to number and check if it's valid
-      const rank = parseInt(result.rank);
-      if (isNaN(rank)) return; // Skip if rank is not a valid number
-
-      const isJumping = result.eventType === 'Jumping';
       const categoryName = result.categoryName;
-      
-      // Skip if no category name
       if (!categoryName) return;
 
-      // Initialize category stats if doesn't exist
-      const disciplineStats = isJumping ? placementStats.jumping : placementStats.dressage;
-      if (!disciplineStats[categoryName]) {
-        disciplineStats[categoryName] = {
-          starts: 0,
-          top10: 0,
-          wins: 0
-        };
-      }
-
-      // Update placement stats for this category
-      disciplineStats[categoryName].starts++;
-      if (rank <= 10) disciplineStats[categoryName].top10++;
-      if (rank === 1) disciplineStats[categoryName].wins++;
-
-      // Existing stats processing
-      if (result.categoryName) {
-        const statsObject = isJumping ? jumpingStats : dressageStats;
-
-        if (!statsObject[result.categoryName]) {
-          statsObject[result.categoryName] = {
+      const isJumping = result.eventType === 'Jumping';
+      
+      // Initialize jumping/dressage stats
+      if (isJumping) {
+        if (!jumpingStats[categoryName]) {
+          jumpingStats[categoryName] = {
             total: 0,
             cleared: 0,
             scores: [],
           };
         }
-        
-        statsObject[result.categoryName].total += 1;
-        if (result.cleared) {
-          statsObject[result.categoryName].cleared += 1;
-        }
-        if (result.percentage) {
-          statsObject[result.categoryName].scores.push(result.percentage);
+        if (!placementStats.jumping[categoryName]) {
+          placementStats.jumping[categoryName] = {
+            starts: 0,
+            top10: 0,
+            wins: 0
+          };
         }
       }
     });
 
-    const processedJumpingStats = Object.entries(jumpingStats).map(
-      ([height, stats]) => ({
+    // Then process all data
+    data.forEach((result) => {
+      const categoryName = result.categoryName;
+      if (!categoryName) return;
+
+      const isJumping = result.eventType === 'Jumping';
+      
+      if (isJumping) {
+        // Always update total counts
+        jumpingStats[categoryName].total += 1;
+        placementStats.jumping[categoryName].starts += 1;
+
+        // Update cleared count if applicable
+        if (result.cleared) {
+          jumpingStats[categoryName].cleared += 1;
+        }
+
+        // Only update placement stats if rank is valid
+        const rank = parseInt(result.rank);
+        if (!isNaN(rank)) {
+          if (rank <= 10) placementStats.jumping[categoryName].top10++;
+          if (rank === 1) placementStats.jumping[categoryName].wins++;
+        }
+      }
+    });
+
+    // Helper function to sort heights
+    const sortHeights = (heights) => {
+      return Object.keys(heights).sort((a, b) => {
+        const heightA = parseFloat(a.replace('m', ''));
+        const heightB = parseFloat(b.replace('m', ''));
+        return heightA - heightB;
+      });
+    };
+
+    const processedJumpingStats = sortHeights(jumpingStats).map(
+      (height) => ({
         height,
-        initialRounds: stats.total,
-        clearRounds: stats.cleared,
-        clearRate: `${Math.round((stats.cleared / stats.total) * 100)}%`,
+        initialRounds: jumpingStats[height].total,
+        clearRounds: jumpingStats[height].cleared,
+        clearRate: `${Math.round((jumpingStats[height].cleared / jumpingStats[height].total) * 100)}%`,
       })
     );
 
-    const processedDressageStats = Object.entries(dressageStats).map(
-      ([height, stats]) => ({
-        height,
-        initialRounds: stats.total,
-        averageScore: `${Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length)}%`,
-        bestScore: `${Math.max(...stats.scores)}%`,
-      })
-    );
-
-    // Process placement stats into array format
     const processedPlacementStats = {
-      jumping: Object.entries(placementStats.jumping).map(([category, stats]) => ({
-        event: category,
-        starts: stats.starts,
-        top10: stats.top10,
-        top10Percentage: `${Math.round((stats.top10 / stats.starts) * 100) || 0}%`,
-        wins: stats.wins,
-        winPercentage: `${Math.round((stats.wins / stats.starts) * 100) || 0}%`,
-      })),
-      dressage: Object.entries(placementStats.dressage).map(([category, stats]) => ({
-        event: category,
-        starts: stats.starts,
-        top10: stats.top10,
-        top10Percentage: `${Math.round((stats.top10 / stats.starts) * 100) || 0}%`,
-        wins: stats.wins,
-        winPercentage: `${Math.round((stats.wins / stats.starts) * 100) || 0}%`,
-      }))
+      jumping: sortHeights(placementStats.jumping).map((category) => {
+        const stats = placementStats.jumping[category];
+        return {
+          event: category,
+          starts: stats.starts,
+          top10: stats.top10,
+          top10Percentage: `${Math.round((stats.top10 / stats.starts) * 100) || 0}%`,
+          wins: stats.wins,
+          winPercentage: `${Math.round((stats.wins / stats.starts) * 100) || 0}%`,
+        };
+      }),
+      dressage: []
     };
 
     setStats({ 
       jumping: processedJumpingStats, 
-      dressage: processedDressageStats,
+      dressage: [],
       placement: processedPlacementStats 
     });
   };
@@ -167,10 +166,31 @@ const HorseDetails = () => {
   const placementColumns = [
     { label: "Event", field: "event" },
     { label: "Starts", field: "starts" },
-    { label: "Top 10 Finishes", field: "top10" },
-    { label: "Top 10 Finishes (%)", field: "top10Percentage" },
+    { 
+      label: (
+        <div style={{ lineHeight: '1.2' }}>
+          Top 10<br />Finishes
+        </div>
+      ), 
+      field: "top10" 
+    },
+    { 
+      label: (
+        <div style={{ lineHeight: '1.2' }}>
+          Top 10<br />Finishes (%)
+        </div>
+      ), 
+      field: "top10Percentage" 
+    },
     { label: "Wins", field: "wins" },
-    { label: "Win Percentage (%)", field: "winPercentage" },
+    { 
+      label: (
+        <div style={{ lineHeight: '1.2' }}>
+          Win<br />Percentage (%)
+        </div>
+      ), 
+      field: "winPercentage" 
+    }
   ];
 
   const handleDisciplineChange = (event, newDiscipline) => {
@@ -288,15 +308,12 @@ const HorseDetails = () => {
           )}
         </Box>
 
-        <Box sx={{ mt: 6 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+        <Box sx={{ mt: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
             <Typography 
-              variant="h4"
+              variant="h5"
               sx={{ 
-                fontSize: { 
-                  xs: '1.75rem',
-                  sm: '2.125rem'
-                }
+                fontSize: '1.3rem',
               }}
             >
               Placement Stats

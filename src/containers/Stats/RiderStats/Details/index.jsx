@@ -177,10 +177,31 @@ const RiderDetails = () => {
   const placementColumns = [
     { label: "Event", field: "event" },
     { label: "Starts", field: "starts" },
-    { label: "Top 10 Finishes", field: "top10" },
-    { label: "Top 10 Finishes (%)", field: "top10Percentage" },
+    { 
+      label: (
+        <div style={{ lineHeight: '1.2' }}>
+          Top 10<br />Finishes
+        </div>
+      ), 
+      field: "top10" 
+    },
+    { 
+      label: (
+        <div style={{ lineHeight: '1.2' }}>
+          Top 10<br />Finishes (%)
+        </div>
+      ), 
+      field: "top10Percentage" 
+    },
     { label: "Wins", field: "wins" },
-    { label: "Win Percentage (%)", field: "winPercentage" },
+    { 
+      label: (
+        <div style={{ lineHeight: '1.2' }}>
+          Win<br />Percentage (%)
+        </div>
+      ), 
+      field: "winPercentage" 
+    }
   ];
 
   const handleDisciplineChange = (event, newDiscipline) => {
@@ -300,15 +321,12 @@ const RiderDetails = () => {
           </>
         )}
 
-        <Box sx={{ mt: 6 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+        <Box sx={{ mt: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
             <Typography 
-              variant="h4"
-              sx={{
-                fontSize: {
-                  xs: '1.5rem',
-                  sm: '2.125rem'
-                }
+              variant="h5"
+              sx={{ 
+                fontSize: '1.3rem',
               }}
             >
               Placement Stats
