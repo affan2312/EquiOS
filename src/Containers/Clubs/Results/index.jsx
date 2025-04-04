@@ -37,22 +37,14 @@ const EventResults = () => {
 
     const columns = [
         {
-            title: 'Horse',
-            dataIndex: 'horse_id',
-            key: 'horse_id',
-            render: (horse_id) => {
-                const horse = horses.find(h => h.id === Number(horse_id));
-                return horse ? horse.name : horse_id;
-            }
+            title: 'Horse Name',
+            dataIndex: 'horseName',
+            key: 'horseName'
         },
         {
-            title: 'Rider',
-            dataIndex: 'rider_id',
-            key: 'rider_id',
-            render: (rider_id) => {
-                const rider = riders.find(r => r.id === Number(rider_id));
-                return rider ? rider.name : rider_id;
-            }
+            title: 'Rider Name',
+            dataIndex: 'riderName',
+            key: 'riderName'
         },
         {
             title: 'Cleared',
