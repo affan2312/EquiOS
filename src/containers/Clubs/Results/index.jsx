@@ -96,7 +96,7 @@ const Results = () => {
                 }}>
                     <div style={{ 
                         fontWeight: '600',
-                        fontSize: '1rem',
+                        fontSize: '0.8rem',
                         color: '#1a237e',
                         textAlign: 'left'
                     }}>
@@ -104,7 +104,7 @@ const Results = () => {
                     </div>
                     <div style={{ 
                         color: '#455a64',
-                        fontSize: '0.95rem',
+                        fontSize: '0.75rem',
                         textAlign: 'left',
                         fontStyle: 'italic'
                     }}>
