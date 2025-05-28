@@ -1,4 +1,4 @@
-import { getRiders,createRider,uploadImage,updateRider, deleteRider } from "../../Utils/apiServices";
+import { getRiders,createRider,uploadImage,updateRider, deleteRider, DeleteUser } from "../../Utils/apiServices";
 import { useState, useEffect } from "react";
 import { 
   Table, 
@@ -20,6 +20,8 @@ import {
   Select,
   MenuItem,
   InputLabel,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 import './Riders.css';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +37,11 @@ const Riders = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success'
+  });
   const [newRider, setNewRider] = useState({
     name: null,
     user_id: null,
@@ -83,16 +90,27 @@ const Riders = () => {
     handleOpen();
   };
 
-  const handleDelete = (riderId) => {
-    deleteRider(riderId).then(() => {
+  const handleDelete = (riderId, deleteCompleteUser) => {
+    DeleteUser({ id: riderId, deleteCompleteUser }).then(() => {
       // Fetch fresh riders data after deletion
       return getRiders();
     })
     .then((response) => {
       setRiders(response.data.data);
+      setFilteredRiders(response.data.data);
+      setSnackbar({
+        open: true,
+        message: `Rider successfully deleted ${deleteCompleteUser ? 'with' : 'without'} records`,
+        severity: 'success'
+      });
     })
     .catch((error) => {
       console.error('Error deleting rider:', error);
+      setSnackbar({
+        open: true,
+        message: 'Error deleting rider',
+        severity: 'error'
+      });
     });
   };
 
@@ -160,6 +178,10 @@ const Riders = () => {
 
   const handleNameClick = (riderId) => {
     navigate(`/riders/details/${riderId}`);
+  };
+
+  const handleCloseSnackbar = () => {
+    setSnackbar(prev => ({ ...prev, open: false }));
   };
 
   return (
@@ -332,15 +354,44 @@ const Riders = () => {
                   <IconButton onClick={() => handleEdit(rider)} color="primary">
                     <EditIcon />
                   </IconButton>
-                  <IconButton onClick={() => handleDelete(rider.id)} color="error">
-                    <DeleteIcon />
-                  </IconButton>
+                  <Button 
+                    variant="contained" 
+                    color="error" 
+                    size="small"
+                    onClick={() => handleDelete(rider.id, true)}
+                    sx={{ mr: 1 }}
+                  >
+                    With Records
+                  </Button>
+                  <Button 
+                    variant="contained" 
+                    color="warning" 
+                    size="small"
+                    onClick={() => handleDelete(rider.id, false)}
+                  >
+                    Without Records
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </TableContainer>
+
+      <Snackbar 
+        open={snackbar.open} 
+        autoHideDuration={6000} 
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert 
+          onClose={handleCloseSnackbar} 
+          severity={snackbar.severity}
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };
