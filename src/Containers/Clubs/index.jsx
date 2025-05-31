@@ -29,7 +29,10 @@ const Clubs = () => {
     name: '',
     location: '',
     image: '',
-    id: ''
+    id: '',
+    website: '',
+    email: '',
+    about: ''
   });
   const [editingClub, setEditingClub] = useState(null);
   const navigate = useNavigate();
@@ -81,7 +84,10 @@ const Clubs = () => {
       const payload = {
         name: newClub.name,
         location: newClub.location,
-        image: newClub.image
+        image: newClub.image,
+        website: newClub.website,
+        email: newClub.email,
+        about: newClub.about
       };
       const response = await createClub(payload);
       setClubs([...clubs, response.data.data]);
@@ -89,7 +95,10 @@ const Clubs = () => {
       setNewClub({
         name: '',
         location: '',
-        image: ''
+        image: '',
+        website: '',
+        email: '',
+        about: ''
       });
     } catch (error) {
       console.error('Error creating club:', error);
@@ -128,7 +137,10 @@ const Clubs = () => {
         id: clubId,
         name: editingClub.name,
         location: editingClub.location,
-        image: editingClub.image
+        image: editingClub.image,
+        website: editingClub.website,
+        email: editingClub.email,
+        about: editingClub.about
       };
       const response = await updateClub(payload);
       
@@ -212,6 +224,32 @@ const Clubs = () => {
             value={newClub.location}
             onChange={handleChange}
           />
+          <TextField
+            name="website"
+            label="Website"
+            fullWidth
+            margin="dense"
+            value={newClub.website}
+            onChange={handleChange}
+          />
+          <TextField
+            name="email"
+            label="Email"
+            fullWidth
+            margin="dense"
+            value={newClub.email}
+            onChange={handleChange}
+          />
+          <TextField
+            name="about"
+            label="About"
+            fullWidth
+            margin="dense"
+            multiline
+            rows={4}
+            value={newClub.about}
+            onChange={handleChange}
+          />
           <div style={{ marginTop: 16 }}>
             <input
               type="file"
@@ -252,6 +290,9 @@ const Clubs = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Club Name</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Location</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Website</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>About</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Image</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
@@ -290,6 +331,48 @@ const Clubs = () => {
                     />
                   ) : (
                     club.location
+                  )}
+                </TableCell>
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <TextField
+                      name="website"
+                      value={editingClub?.website}
+                      onChange={handleEditChange}
+                      size="small"
+                    />
+                  ) : (
+                    <a href={club.website} target="_blank" rel="noopener noreferrer">
+                      {club.website}
+                    </a>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <TextField
+                      name="email"
+                      value={editingClub?.email}
+                      onChange={handleEditChange}
+                      size="small"
+                    />
+                  ) : (
+                    <a href={`mailto:${club.email}`}>{club.email}</a>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <TextField
+                      name="about"
+                      value={editingClub?.about}
+                      onChange={handleEditChange}
+                      size="small"
+                      multiline
+                      rows={2}
+                    />
+                  ) : (
+                    <div style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {club.about}
+                    </div>
                   )}
                 </TableCell>
                 <TableCell>
