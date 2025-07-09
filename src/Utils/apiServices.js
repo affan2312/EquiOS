@@ -214,6 +214,11 @@ const DeleteUser = async (data) => {
   return response;
 };
 
+const uploadSheet = async (data) => {
+  const response = await axios.post(`${backUrl}/club/event_result_upload`, data);
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -228,6 +233,7 @@ export {
   updateRider,
   createClub,
   uploadImage,
+  uploadSheet,
   getClubEvents,
   postEvent,
   getEventCategory,

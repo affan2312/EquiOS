@@ -1,8 +1,8 @@
 import { useParams } from 'react-router-dom';
-import { getCategoryResults, addCategoryResult, getHourse, getRiders,updateCategoryResult,deleteResult } from '../../../Utils/apiServices';
-import { Table, Button, Modal, Form, Select, message, Input } from 'antd';
+import { getCategoryResults, addCategoryResult, getHourse, getRiders,updateCategoryResult,deleteResult, uploadSheet } from '../../../Utils/apiServices';
+import { Table, Button, Modal, Form, Select, message, Input, Upload } from 'antd';
 import { useState, useEffect } from 'react';
-import { DeleteOutlined } from '@ant-design/icons';
+import { DeleteOutlined, UploadOutlined } from '@ant-design/icons';
 
 const EventResults = () => {
     const { id } = useParams();
@@ -163,6 +163,52 @@ const EventResults = () => {
         }
     };
 
+    const handleUploadSheet = async (info) => {
+        console.log(info,'12');
+        const file = info.file;
+        
+        if (!file) {
+            message.error('No file selected');
+            return;
+        }
+        
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('categoryId', id);
+            
+            console.log('FormData:', formData);
+            console.log('File:', file);
+            console.log('CategoryId:', id);
+            
+            await uploadSheet(formData);
+            message.success('Sheet uploaded successfully');
+            fetchResults(); // Refresh the results after upload
+        } catch (error) {
+            console.error('Error uploading sheet:', error);
+            message.error('Failed to upload sheet');
+        }
+    };
+
+    // const uploadProps = {
+    //     beforeUpload: (file) => {
+    //         const isCSV = file.type === 'text/csv' || file.name.endsWith('.csv');
+    //         if (!isCSV) {
+    //             message.error('You can only upload CSV files!');
+    //             return false;
+    //         }
+    //         return false; // Prevent auto upload
+    //     },
+    //     onChange: (info) => {
+    //         console.log(info,'12');
+    //         if (info.file && info.file.originFileObj) {
+    //             handleUploadSheet(info.file.originFileObj);
+    //         }
+    //     },
+    //     showUploadList: false,
+    //     accept: '.csv'
+    // };
+
     return (
         <div className="content-wrapper" style={{ padding: '24px' }}>
             <div className="header-row" style={{ 
@@ -180,17 +226,34 @@ const EventResults = () => {
                     fontWeight: '500',
                     flexShrink: 0
                 }}>Results</h1>
-                <Button 
-                    type="primary" 
-                    onClick={() => setIsModalOpen(true)}
-                    size="large"
-                    style={{ 
-                        borderRadius: '6px',
-                        flexShrink: 0
-                    }}
-                >
-                    Add Result
-                </Button>
+                <div style={{ display: 'flex', gap: '12px', flexShrink: 0 }}>
+                    <Upload 
+                        onChange={handleUploadSheet}
+                        beforeUpload={() => false}
+                        showUploadList={false}
+                        accept=".csv"
+                    >
+                        <Button 
+                            icon={<UploadOutlined />}
+                            size="large"
+                            style={{ 
+                                borderRadius: '6px'
+                            }}
+                        >
+                            Upload Sheet
+                        </Button>
+                    </Upload>
+                    <Button 
+                        type="primary" 
+                        onClick={() => setIsModalOpen(true)}
+                        size="large"
+                        style={{ 
+                            borderRadius: '6px'
+                        }}
+                    >
+                        Add Result
+                    </Button>
+                </div>
             </div>
             
             <Table 
