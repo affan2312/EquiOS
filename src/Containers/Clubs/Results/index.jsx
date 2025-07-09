@@ -37,6 +37,11 @@ const EventResults = () => {
 
     const columns = [
         {
+            title: 'Order',
+            dataIndex: 'order',
+            key: 'order'
+        },
+        {
             title: 'Horse Name',
             dataIndex: 'horseName',
             key: 'horseName'
@@ -106,7 +111,8 @@ const EventResults = () => {
             penalty: record.penality,
             penalty_2: record.penalty_2,
             duration: record.duration,
-            percentage: record.percentage
+            percentage: record.percentage,
+            order: record.order
         });
         setIsModalOpen(true);
     };
@@ -122,6 +128,7 @@ const EventResults = () => {
                 penalty_2: values.penalty_2 ? Number(values.penalty_2) : null,
                 duration: values.duration || null,
                 percentage: values.percentage ? Number(parseFloat(values.percentage).toFixed(3)) : null,
+                order: values.order ? Number(values.order) : null,
                 category_id: Number(id)
             };
             
@@ -322,6 +329,18 @@ const EventResults = () => {
                             max={100}
                             step="0.001"
                             placeholder="Enter percentage"
+                        />
+                    </Form.Item>
+
+                    <Form.Item
+                        name="order"
+                        label="Order"
+                    >
+                        <Input 
+                            type="number" 
+                            min={1}
+                            step="1"
+                            placeholder="Enter order"
                         />
                     </Form.Item>
 

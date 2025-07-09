@@ -5,7 +5,7 @@ let backUrl = "https://equios-node-795560498566.asia-south1.run.app";
 
 const adminLogin = async (data) => {
   data.status = "completed";
-  const response = await axios.post(`${backUrl}/auth/user_check`, data);
+  const response = await axios.post(`${backUrl}/auth/admin_login`, data);
   return response;
 };
 
