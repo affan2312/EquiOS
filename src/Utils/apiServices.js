@@ -219,6 +219,27 @@ const uploadSheet = async (data) => {
   return response;
 };
 
+
+const createChampion = async (data) => {
+  const response = await axios.post(`${backUrl}/club/create_club_champion`, data);
+  return response;
+};
+
+const getChampion = async (id) => {
+  const response = await axios.get(`${backUrl}/club/get_club_champions?clubid=${id}`);
+  return response;
+};
+
+const updateChampion = async (data) => {
+  const response = await axios.patch(`${backUrl}/club/update_club_champion`, data);
+  return response;
+};
+
+const deleteChampion = async (id) => {
+  const response = await axios.delete(`${backUrl}/club/delete_club_champion?id=${id}`);
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -256,4 +277,8 @@ export {
   deleteEvent,
   deleteCalendar,
   updateUserRole,
+  createChampion,
+  getChampion,
+  updateChampion,
+  deleteChampion
 };

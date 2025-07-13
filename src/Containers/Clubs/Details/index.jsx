@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getClubEvents,postEvent,uploadImage,update_event,deleteEvent } from '../../../Utils/apiServices';
+import { getClubEvents,postEvent,uploadImage,update_event,deleteEvent, createChampion, getChampion, updateChampion, deleteChampion, getRiders } from '../../../Utils/apiServices';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -14,13 +14,26 @@ import {
   Card,
   CardMedia,
   CardContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
+import TrophyIcon from '@mui/icons-material/EmojiEvents';
 
 const ClubDetails = () => {
-    const { id } = useParams();
+    const { id,champion_available } = useParams();
+    console.log(champion_available,'champion_available');
     const navigate = useNavigate();
     const [events, setEvents] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,12 +47,43 @@ const ClubDetails = () => {
     });
     const [isUploading, setIsUploading] = useState(false);
     const [editingEvent, setEditingEvent] = useState(null);
+    
+    // Champions state
+    const [champions, setChampions] = useState([]);
+    const [riders, setRiders] = useState([]);
+    const [isChampionModalOpen, setIsChampionModalOpen] = useState(false);
+    const [championFormData, setChampionFormData] = useState({
+        riderid: '',
+        clubid: id,
+        points: ''
+    });
+    const [editingChampion, setEditingChampion] = useState(null);
 
     useEffect(() => {
         getClubEvents(id).then((response) => {
             setEvents(response.data.data);
         });
+        fetchChampions();
+        fetchRiders();
     }, []);
+
+    const fetchChampions = async () => {
+        try {
+            const response = await getChampion(id);
+            setChampions(response.data.data || []);
+        } catch (error) {
+            console.error('Error fetching champions:', error);
+        }
+    };
+
+    const fetchRiders = async () => {
+        try {
+            const response = await getRiders();
+            setRiders(response.data.data || []);
+        } catch (error) {
+            console.error('Error fetching riders:', error);
+        }
+    };
 
     const handleFileUpload = async (e, type) => {
         setIsUploading(true);
@@ -128,8 +172,127 @@ const ClubDetails = () => {
         });
     };
 
+    // Champions handlers
+    const handleChampionEdit = (champion) => {
+        setEditingChampion(champion);
+        setChampionFormData({
+            id: champion.id,
+            riderid: champion.riderid,
+            clubid: id,
+            points: champion.points
+        });
+        setIsChampionModalOpen(true);
+    };
+
+    const handleChampionSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            if (editingChampion) {
+                await updateChampion(championFormData);
+            } else {
+                await createChampion(championFormData);
+            }
+            
+            await fetchChampions();
+            setIsChampionModalOpen(false);
+            setEditingChampion(null);
+            setChampionFormData({
+                riderid: '',
+                clubid: id,
+                points: ''
+            });
+        } catch (error) {
+            console.error('Failed to save champion:', error);
+        }
+    };
+
+    const handleChampionDelete = async (championId) => {
+        try {
+            await deleteChampion(championId);
+            await fetchChampions();
+        } catch (error) {
+            console.error('Failed to delete champion:', error);
+        }
+    };
+
+    const getRiderName = (riderId) => {
+        const rider = riders.find(r => r.id === riderId);
+        return rider ? rider.name : 'Unknown Rider';
+    };
+
     return (
         <Box sx={{ p: 3 }}>
+            {/* Champions Section */}
+            {champion_available === 'true' && (
+                <>
+                    <Typography variant="h6" component="h3" sx={{ mb: 2, mt: 4 }}>
+                        Club Champions
+                    </Typography>
+                    <Box sx={{ mb: 3 }}>
+                        <Button
+                            variant="contained"
+                            startIcon={<TrophyIcon />}
+                            onClick={() => setIsChampionModalOpen(true)}
+                            sx={{
+                                backgroundColor: '#ff9800',
+                                borderRadius: '8px',
+                                textTransform: 'uppercase',
+                                '&:hover': {
+                                    backgroundColor: '#f57c00'
+                                }
+                            }}
+                        >
+                            Add Champion
+                        </Button>
+                    </Box>
+                    
+                    <TableContainer component={Paper} sx={{ mb: 4 }}>
+                        <Table>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell sx={{ fontWeight: 'bold' }}>Rider Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 'bold' }}>Points</TableCell>
+                                    <TableCell sx={{ fontWeight: 'bold' }}>Actions</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {champions.map((champion) => (
+                                    <TableRow key={champion.id}>
+                                        <TableCell>{getRiderName(champion.riderid)}</TableCell>
+                                        <TableCell>{champion.points}</TableCell>
+                                        <TableCell>
+                                            <Button
+                                                size="small"
+                                                onClick={() => handleChampionEdit(champion)}
+                                                sx={{ mr: 1 }}
+                                            >
+                                                Edit
+                                            </Button>
+                                            <IconButton
+                                                size="small"
+                                                color="error"
+                                                onClick={() => handleChampionDelete(champion.id)}
+                                            >
+                                                <DeleteIcon />
+                                            </IconButton>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                                {champions.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={3} align="center">
+                                            <Typography variant="body2" color="text.secondary">
+                                                No champions added yet
+                                            </Typography>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                </>
+            )}
+
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 3 }}>
                 <Typography variant="h5" component="h2" sx={{ fontWeight: 'bold' }}>
                     Club Events
@@ -492,6 +655,59 @@ const ClubDetails = () => {
                             disabled={isUploading}
                         >
                             {isUploading ? 'Uploading...' : editingEvent ? 'Update Event' : 'Create Event'}
+                        </Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
+
+            {/* Champions Modal */}
+            <Dialog 
+                open={isChampionModalOpen} 
+                onClose={() => setIsChampionModalOpen(false)}
+                maxWidth="sm"
+                fullWidth
+            >
+                <DialogTitle>
+                    {editingChampion ? 'Edit Champion' : 'Add New Champion'}
+                </DialogTitle>
+                <form onSubmit={handleChampionSubmit}>
+                    <DialogContent>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <FormControl fullWidth>
+                                <InputLabel>Rider</InputLabel>
+                                <Select
+                                    value={championFormData.riderid}
+                                    onChange={(e) => setChampionFormData(prev => ({...prev, riderid: e.target.value}))}
+                                    label="Rider"
+                                    required
+                                >
+                                    {riders.map((rider) => (
+                                        <MenuItem key={rider.id} value={rider.id}>
+                                            {rider.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <TextField
+                                type="number"
+                                label="Points"
+                                value={championFormData.points}
+                                onChange={(e) => setChampionFormData(prev => ({...prev, points: e.target.value}))}
+                                fullWidth
+                                required
+                                inputProps={{ min: 0 }}
+                            />
+                        </Box>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setIsChampionModalOpen(false)}>
+                            Cancel
+                        </Button>
+                        <Button 
+                            type="submit"
+                            variant="contained"
+                        >
+                            {editingChampion ? 'Update Champion' : 'Add Champion'}
                         </Button>
                     </DialogActions>
                 </form>

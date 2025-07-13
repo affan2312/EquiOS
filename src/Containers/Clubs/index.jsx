@@ -15,7 +15,9 @@ import {
   DialogContent, 
   DialogActions,
   TextField,
-  IconButton
+  IconButton,
+  FormControlLabel,
+  Checkbox
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -32,7 +34,8 @@ const Clubs = () => {
     id: '',
     website: '',
     email: '',
-    about: ''
+    about: '',
+    champion_available: false
   });
   const [editingClub, setEditingClub] = useState(null);
   const navigate = useNavigate();
@@ -72,7 +75,9 @@ const Clubs = () => {
   };
 
   const handleChange = (e) => {
-    const value = e.target.name === 'club_id' ? Number(e.target.value) : e.target.value;
+    const value = e.target.name === 'club_id' ? Number(e.target.value) : 
+                  e.target.name === 'champion_available' ? e.target.checked : 
+                  e.target.value;
     setNewClub({
       ...newClub,
       [e.target.name]: value
@@ -87,7 +92,8 @@ const Clubs = () => {
         image: newClub.image,
         website: newClub.website,
         email: newClub.email,
-        about: newClub.about
+        about: newClub.about,
+        champion_available: newClub.champion_available
       };
       const response = await createClub(payload);
       setClubs([...clubs, response.data.data]);
@@ -98,15 +104,16 @@ const Clubs = () => {
         image: '',
         website: '',
         email: '',
-        about: ''
+        about: '',
+        champion_available: false
       });
     } catch (error) {
       console.error('Error creating club:', error);
     }
   };
 
-  const handleClubClick = (clubId) => {
-    navigate(`/clubs/${clubId}`);
+  const handleClubClick = (clubId,champion_available) => {
+    navigate(`/clubs/${clubId}/${champion_available}`);
   };
 
   const handleEditClick = (club) => {
@@ -115,15 +122,20 @@ const Clubs = () => {
       name: club.name,
       location: club.location,
       image: club.image || '',
+      website: club.website || '',
+      email: club.email || '',
+      about: club.about || '',
+      champion_available: club.champion_available || club.campion_available || false,
       isEditing: true
     });
   };
 
   const handleEditChange = (e) => {
     console.log(e.target.name,'12');
+    const value = e.target.name === 'champion_available' ? e.target.checked : e.target.value;
     setEditingClub({
       ...editingClub,
-      [e.target.name]: e.target.value
+      [e.target.name]: value
     });
   };
 
@@ -140,7 +152,8 @@ const Clubs = () => {
         image: editingClub.image,
         website: editingClub.website,
         email: editingClub.email,
-        about: editingClub.about
+        about: editingClub.about,
+        champion_available: editingClub.champion_available
       };
       const response = await updateClub(payload);
       
@@ -250,6 +263,17 @@ const Clubs = () => {
             value={newClub.about}
             onChange={handleChange}
           />
+          <FormControlLabel
+            control={
+              <Checkbox
+                name="champion_available"
+                checked={newClub.champion_available}
+                onChange={handleChange}
+              />
+            }
+            label="Champion Available"
+            sx={{ mt: 1 }}
+          />
           <div style={{ marginTop: 16 }}>
             <input
               type="file"
@@ -293,6 +317,7 @@ const Clubs = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Website</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>About</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Champion Available</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Image</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
@@ -314,7 +339,7 @@ const Clubs = () => {
                     />
                   ) : (
                     <span
-                      onClick={() => handleClubClick(club.id)}
+                      onClick={() => handleClubClick(club.id,club.campion_available)}
                       style={{ cursor: 'pointer', textDecoration: 'underline' }}
                     >
                       {club.name}
@@ -373,6 +398,17 @@ const Clubs = () => {
                     <div style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {club.about}
                     </div>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {editingClub?.id === club.id ? (
+                    <Checkbox
+                      name="champion_available"
+                      checked={editingClub?.champion_available}
+                      onChange={handleEditChange}
+                    />
+                  ) : (
+                    (club.champion_available || club.campion_available) ? 'Yes' : 'No'
                   )}
                 </TableCell>
                 <TableCell>

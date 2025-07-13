@@ -50,7 +50,7 @@ const MainLayout = () => {
           <Route path="/riders" element={<Riders />} />
           <Route path="/horse" element={<Horse />} />
           <Route path="/clubs" element={<Clubs />} />
-          <Route path="/clubs/:id" element={<ClubDetails />} />
+          <Route path="/clubs/:id/:champion_available" element={<ClubDetails />} />
           <Route path="/clubs/category/:id" element={<Category />} />
           <Route path="/clubs/results/:id" element={<EventResults />} />
           <Route path="/horse/details/:id" element={<HorseDetails />} />
