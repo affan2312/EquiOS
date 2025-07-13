@@ -240,6 +240,26 @@ const deleteChampion = async (id) => {
   return response;
 };
 
+const getMarketPlace = async () => {
+  const response = await axios.get(`${backUrl}/marketplace/get_marketplace_listing`);
+  return response;
+};
+
+const createMarketPlace = async (data) => {
+  const response = await axios.post(`${backUrl}/marketplace/create_marketplace_listing`, data);
+  return response;
+};
+
+const deleteMarketPlace = async (id) => {
+  const response = await axios.delete(`${backUrl}/marketplace/delete_marketplace_listing?id=${id}`);
+  return response;
+};
+
+const updateMarketPlace = async (data) => {
+  const response = await axios.patch(`${backUrl}/marketplace/update_marketplace_listing`, data);
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -280,5 +300,9 @@ export {
   createChampion,
   getChampion,
   updateChampion,
-  deleteChampion
+  deleteChampion,
+  getMarketPlace,
+  createMarketPlace,
+  deleteMarketPlace,
+  updateMarketPlace
 };

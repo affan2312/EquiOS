@@ -113,6 +113,16 @@ const SideNav = () => {
               {isOpen ? 'Dashboard' : '🏠'}
             </NavLink>
           </li>
+          <li>
+            <NavLink to="/marketplace" style={({ isActive }) => ({
+              ...linkStyles,
+              backgroundColor: isActive ? '#3498db' : 'transparent',
+              color: isActive ? 'white' : '#ecf0f1',
+              textDecoration: 'none'
+            })}>
+              {isOpen ? 'Marketplace' : '🛒'}
+            </NavLink>
+          </li>
         </ul>
       </nav>
     </div>

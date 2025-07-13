@@ -12,6 +12,7 @@ import HorseDetails from '../Horse/Details';
 import RiderDetails from '../Riders/Details';
 import Calendar from '../Calendar';
 import Users from '../Users';
+import MarketPlace from '../MarketPlace';
 import Dashboard from '../Dashboard';
 
 const MainLayout = () => {
@@ -58,6 +59,7 @@ const MainLayout = () => {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/users" element={<Users />} />
+          <Route path="/marketplace" element={<MarketPlace />} />
         </Routes>
       </div>
     </div>
