@@ -55,7 +55,8 @@ const ClubDetails = () => {
     const [championFormData, setChampionFormData] = useState({
         riderid: '',
         clubid: id,
-        points: ''
+        points: '',
+        type: ''
     });
     const [editingChampion, setEditingChampion] = useState(null);
 
@@ -177,9 +178,10 @@ const ClubDetails = () => {
         setEditingChampion(champion);
         setChampionFormData({
             id: champion.id,
-            riderid: champion.riderid,
+            riderid: champion.user_id,
             clubid: id,
-            points: champion.points
+            points: champion.points,
+            type: champion.type
         });
         setIsChampionModalOpen(true);
     };
@@ -199,7 +201,8 @@ const ClubDetails = () => {
             setChampionFormData({
                 riderid: '',
                 clubid: id,
-                points: ''
+                points: '',
+                type: ''
             });
         } catch (error) {
             console.error('Failed to save champion:', error);
@@ -251,6 +254,7 @@ const ClubDetails = () => {
                             <TableHead>
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 'bold' }}>Rider Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 'bold' }}>Type</TableCell>
                                     <TableCell sx={{ fontWeight: 'bold' }}>Points</TableCell>
                                     <TableCell sx={{ fontWeight: 'bold' }}>Actions</TableCell>
                                 </TableRow>
@@ -258,7 +262,8 @@ const ClubDetails = () => {
                             <TableBody>
                                 {champions.map((champion) => (
                                     <TableRow key={champion.id}>
-                                        <TableCell>{getRiderName(champion.riderid)}</TableCell>
+                                        <TableCell>{champion.name}</TableCell>
+                                        <TableCell sx={{ textTransform: 'capitalize' }}>{champion.type}</TableCell>
                                         <TableCell>{champion.points}</TableCell>
                                         <TableCell>
                                             <Button
@@ -280,7 +285,7 @@ const ClubDetails = () => {
                                 ))}
                                 {champions.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={3} align="center">
+                                        <TableCell colSpan={4} align="center">
                                             <Typography variant="body2" color="text.secondary">
                                                 No champions added yet
                                             </Typography>
@@ -697,6 +702,18 @@ const ClubDetails = () => {
                                 required
                                 inputProps={{ min: 0 }}
                             />
+                            <FormControl fullWidth>
+                                <InputLabel>Type</InputLabel>
+                                <Select
+                                    value={championFormData.type}
+                                    onChange={(e) => setChampionFormData(prev => ({...prev, type: e.target.value}))}
+                                    label="Type"
+                                    required
+                                >
+                                    <MenuItem value="junior">Junior</MenuItem>
+                                    <MenuItem value="senior">Senior</MenuItem>
+                                </Select>
+                            </FormControl>
                         </Box>
                     </DialogContent>
                     <DialogActions>
