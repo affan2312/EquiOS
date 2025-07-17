@@ -260,6 +260,27 @@ const updateMarketPlace = async (data) => {
   return response;
 };
 
+// Analytics API Services
+const getUserAnalytics = async (userId, period = 'all') => {
+  const response = await axios.get(`${backUrl}/analytics/user/${userId}?period=${period}`);
+  return response;
+};
+
+const getUserAnalyticsRange = async (userId, startDate, endDate) => {
+  const response = await axios.get(`${backUrl}/analytics/user/${userId}/range?startDate=${startDate}&endDate=${endDate}`);
+  return response;
+};
+
+const getUserAnalyticsStats = async (userId) => {
+  const response = await axios.get(`${backUrl}/analytics/user/${userId}/stats`);
+  return response;
+};
+
+const getAllAnalytics = async (period = 'all') => {
+  const response = await axios.get(`${backUrl}/analytics/all?period=${period}`);
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -304,5 +325,9 @@ export {
   getMarketPlace,
   createMarketPlace,
   deleteMarketPlace,
-  updateMarketPlace
+  updateMarketPlace,
+  getUserAnalytics,
+  getUserAnalyticsRange,
+  getUserAnalyticsStats,
+  getAllAnalytics
 };
