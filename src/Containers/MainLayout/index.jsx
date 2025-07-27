@@ -15,6 +15,7 @@ import Users from '../Users';
 import MarketPlace from '../MarketPlace';
 import Dashboard from '../Dashboard';
 import Analytics from '../Analytics';
+import Transactions from '../Transactions';
 
 const MainLayout = () => {
   const navigate = useNavigate();
@@ -62,6 +63,7 @@ const MainLayout = () => {
           <Route path="/users" element={<Users />} />
           <Route path="/marketplace" element={<MarketPlace />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/transactions" element={<Transactions />} />
         </Routes>
       </div>
     </div>

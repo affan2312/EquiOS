@@ -1,0 +1,99 @@
+.transactions-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+
+.transactions-card {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 16px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.transactions-container .MuiCard-root {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 16px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.transactions-container .MuiCard-root:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15) !important;
+}
+
+.transactions-container .MuiTableContainer-root {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.transactions-container .MuiTableHead-root .MuiTableCell-root {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.transactions-container .MuiTableBody-root .MuiTableRow-root:hover {
+  background-color: #f8f9fa;
+  transition: background-color 0.2s ease;
+}
+
+.transactions-container .MuiChip-root {
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.transactions-container .MuiButton-root {
+  border-radius: 8px;
+  text-transform: none;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+.transactions-container .MuiButton-root:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.transactions-container .MuiIconButton-root {
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.transactions-container .MuiIconButton-root:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  transform: scale(1.1);
+}
+
+.transactions-container .MuiLinearProgress-root {
+  border-radius: 4px;
+  height: 6px;
+}
+
+.transactions-container .MuiAlert-root {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .transactions-container {
+    padding: 10px;
+  }
+  
+  .transactions-container .MuiTypography-h4 {
+    font-size: 1.5rem;
+  }
+  
+  .transactions-container .MuiCard-root {
+    margin-bottom: 16px;
+  }
+} 

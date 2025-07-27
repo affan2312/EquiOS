@@ -281,6 +281,11 @@ const getAllAnalytics = async (period = 'all') => {
   return response;
 };
 
+const getTransactions = async () => {
+  const response = await axios.get(`${backUrl}/payment/get-transactions`);
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -329,5 +334,6 @@ export {
   getUserAnalytics,
   getUserAnalyticsRange,
   getUserAnalyticsStats,
-  getAllAnalytics
+  getAllAnalytics,
+  getTransactions
 };
