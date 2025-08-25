@@ -286,6 +286,13 @@ const getTransactions = async () => {
   return response;
 };
 
+const deleteUserandUpdate = async (data) => {
+  const response = await axios.delete(`${backUrl}/user/delete_user_update`, {
+    data: data
+  });
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -335,5 +342,6 @@ export {
   getUserAnalyticsRange,
   getUserAnalyticsStats,
   getAllAnalytics,
+  deleteUserandUpdate,
   getTransactions
 };

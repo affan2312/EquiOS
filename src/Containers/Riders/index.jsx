@@ -1,4 +1,4 @@
-import { getRiders,createRider,uploadImage,updateRider, deleteRider, DeleteUser } from "../../Utils/apiServices";
+import { getRiders,createRider,uploadImage,updateRider, deleteRider, DeleteUser, deleteUserandUpdate } from "../../Utils/apiServices";
 import { useState, useEffect } from "react";
 import { 
   Table, 
@@ -52,6 +52,11 @@ const Riders = () => {
   });
   const [convertToRelation, setConvertToRelation] = useState(false);
   const [relatedRiderId, setRelatedRiderId] = useState('');
+  const [migrateDialogOpen, setMigrateDialogOpen] = useState(false);
+  const [migrateData, setMigrateData] = useState({
+    IdtoDelete: '',
+    IdtoUpdate: ''
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -184,6 +189,43 @@ const Riders = () => {
     setSnackbar(prev => ({ ...prev, open: false }));
   };
 
+  const handleMigrateOpen = () => setMigrateDialogOpen(true);
+  const handleMigrateClose = () => {
+    setMigrateDialogOpen(false);
+    setMigrateData({ IdtoDelete: '', IdtoUpdate: '' });
+  };
+
+  const handleMigrateChange = (e) => {
+    setMigrateData({
+      ...migrateData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleMigrateSubmit = async () => {
+    try {
+      await deleteUserandUpdate(migrateData);
+      setSnackbar({
+        open: true,
+        message: 'User migration completed successfully',
+        severity: 'success'
+      });
+      handleMigrateClose();
+      
+      // Refresh riders data
+      const updatedRiders = await getRiders();
+      setRiders(updatedRiders.data.data);
+      setFilteredRiders(updatedRiders.data.data);
+    } catch (error) {
+      console.error('Error migrating user:', error);
+      setSnackbar({
+        open: true,
+        message: 'Error migrating user',
+        severity: 'error'
+      });
+    }
+  };
+
   return (
     <Box sx={{ p: 3 }}>
       <div style={{ 
@@ -200,13 +242,56 @@ const Riders = () => {
           onChange={handleSearch}
           sx={{ width: '300px' }}
         />
-        <Button 
-          variant="contained" 
-          onClick={handleOpen}
-        >
-          Add New Rider
-        </Button>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <Button 
+            variant="outlined" 
+            onClick={handleMigrateOpen}
+            color="secondary"
+          >
+            Migrate User Result
+          </Button>
+          <Button 
+            variant="contained" 
+            onClick={handleOpen}
+          >
+            Add New Rider
+          </Button>
+        </div>
       </div>
+
+      <Dialog open={migrateDialogOpen} onClose={handleMigrateClose}>
+        <DialogTitle>Migrate User Result</DialogTitle>
+        <DialogContent>
+          <TextField
+            name="IdtoDelete"
+            label="ID to Delete"
+            fullWidth
+            margin="dense"
+            value={migrateData.IdtoDelete}
+            onChange={handleMigrateChange}
+            placeholder="Enter ID to delete"
+          />
+          <TextField
+            name="IdtoUpdate"
+            label="ID to Migrate"
+            fullWidth
+            margin="dense"
+            value={migrateData.IdtoUpdate}
+            onChange={handleMigrateChange}
+            placeholder="Enter ID to migrate"
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleMigrateClose}>Cancel</Button>
+          <Button 
+            onClick={handleMigrateSubmit} 
+            variant="contained"
+            color="secondary"
+          >
+            Migrate
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>{isEditing ? 'Edit Rider' : 'Create New Rider'}</DialogTitle>
