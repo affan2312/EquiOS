@@ -78,6 +78,11 @@ const EventResults = () => {
             key: 'duration'
         },
         {
+            title: 'Timestamps',
+            dataIndex: 'timestamps',
+            key: 'timestamps'
+        },
+        {
             title: 'Percentage',
             dataIndex: 'percentage',
             key: 'percentage'
@@ -111,6 +116,7 @@ const EventResults = () => {
             penalty: record.penality,
             penalty_2: record.penalty_2,
             duration: record.duration,
+            timestamps: record.timestamps,
             percentage: record.percentage,
             order: record.order
         });
@@ -127,6 +133,7 @@ const EventResults = () => {
                 penality: values.penalty ? Number(values.penalty) : null,
                 penalty_2: values.penalty_2 ? Number(values.penalty_2) : null,
                 duration: values.duration || null,
+                timestamps: values.timestamps || null,
                 percentage: values.percentage ? Number(parseFloat(values.percentage).toFixed(3)) : null,
                 order: values.order ? Number(values.order) : null,
                 category_id: Number(id)
@@ -379,6 +386,16 @@ const EventResults = () => {
                         <Input 
                             type="text"
                             placeholder="Enter duration"
+                        />
+                    </Form.Item>
+
+                    <Form.Item
+                        name="timestamps"
+                        label="Timestamps"
+                    >
+                        <Input 
+                            type="text"
+                            placeholder="Enter timestamps (e.g., 0:09, 1:54)"
                         />
                     </Form.Item>
 
