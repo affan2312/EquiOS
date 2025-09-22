@@ -158,7 +158,7 @@ const Users = () => {
     const handleImageChange = async (e) => {
         const file = e.target.files[0];
         const formData = new FormData();
-        formData.append('pdf', file);
+        formData.append('file', file);
         try {
             const response = await uploadImage(formData);
             setEditUser({

@@ -54,7 +54,7 @@ const Clubs = () => {
     const file = e.target.files[0];
     if (file) {
       const formData = new FormData();
-      formData.append('pdf', file);
+      formData.append('file', file);
       try {
         const response = await uploadImage(formData);
         if (editingClub) {

@@ -90,7 +90,7 @@ const ClubDetails = () => {
         setIsUploading(true);
         const file = e.target.files[0];
         const formData = new FormData();
-        formData.append(type === 'event_video' ? 'video' : 'pdf', file);
+        formData.append(type === 'event_video' ? 'video' : 'file', file);
         try {
             const response = await uploadImage(formData);
             setFormData(prev => ({
