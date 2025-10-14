@@ -293,6 +293,27 @@ const deleteUserandUpdate = async (data) => {
   return response;
 };
 
+// Video Analytics API Services
+const getAllVideoAnalytics = async () => {
+  const response = await axios.get(`${backUrl}/video_analytics/get_all`);
+  return response;
+};
+
+const createVideoAnalytics = async (data) => {
+  const response = await axios.post(`${backUrl}/video_analytics/create`, data);
+  return response;
+};
+
+const getVideoAnalyticsByUser = async (userId) => {
+  const response = await axios.get(`${backUrl}/video_analytics/get_by_user?user_id=${userId}`);
+  return response;
+};
+
+const deleteVideoAnalytics = async (id) => {
+  const response = await axios.delete(`${backUrl}/video_analytics/delete?id=${id}`);
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -343,5 +364,9 @@ export {
   getUserAnalyticsStats,
   getAllAnalytics,
   deleteUserandUpdate,
-  getTransactions
+  getTransactions,
+  getAllVideoAnalytics,
+  createVideoAnalytics,
+  getVideoAnalyticsByUser,
+  deleteVideoAnalytics
 };

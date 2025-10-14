@@ -143,6 +143,16 @@ const SideNav = () => {
               {isOpen ? 'Transactions' : '💳'}
             </NavLink>
           </li>
+          <li>
+            <NavLink to="/video-analytics" style={({ isActive }) => ({
+              ...linkStyles,
+              backgroundColor: isActive ? '#3498db' : 'transparent',
+              color: isActive ? 'white' : '#ecf0f1',
+              textDecoration: 'none'
+            })}>
+              {isOpen ? 'Video Analytics' : '🎥'}
+            </NavLink>
+          </li>
         </ul>
       </nav>
     </div>
