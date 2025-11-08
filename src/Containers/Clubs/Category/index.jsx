@@ -15,6 +15,7 @@ const Category = () => {
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [eventType, setEventType] = useState('');
     const [description, setDescription] = useState('');
+    const [withAnalytics, setWithAnalytics] = useState(false);
     const { id } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
@@ -76,7 +77,8 @@ const Category = () => {
                     event_id: parseInt(id), // Ensure event_id is a number
                     video_url: youtubeLink,
                     event_type: eventType,
-                    description: description
+                    description: description,
+                    with_analystics: withAnalytics
                 };
                 
                 console.log('Updating with data:', updatePayload);
@@ -90,6 +92,7 @@ const Category = () => {
                     setNewCategory('');
                     setYoutubeLink('');
                     setEventType('');
+                    setWithAnalytics(false);
                     setIsEditing(false);
                     setSelectedCategory(null);
                     setShowSnackbar(true);
@@ -104,12 +107,17 @@ const Category = () => {
                     event_id: id,
                     video_url: youtubeLink,
                     event_type: eventType,
-                    description: description
+                    description: description,
+                    with_analystics: withAnalytics
                 });
                 console.log(response);
                 if (response.status === 200) {
                     setIsModalOpen(false);
                     setNewCategory('');
+                    setYoutubeLink('');
+                    setEventType('');
+                    setDescription('');
+                    setWithAnalytics(false);
                     setShowSnackbar(true);
                     navigate(`/clubs/category/${id}`); // Adjust this path to your list view route
                     setTimeout(() => {
@@ -128,6 +136,7 @@ const Category = () => {
         setYoutubeLink(item.video_url || '');
         setEventType(item.event_type || '');
         setDescription(item.description || '');
+        setWithAnalytics(!!item.with_analystics);
         setIsEditing(true);
         setIsModalOpen(true);
     };
@@ -189,7 +198,16 @@ const Category = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                     <h1 style={{ fontSize: '2.5rem', margin: 0 }}>Category</h1>
                     <Button
-                        onClick={() => setIsModalOpen(true)}
+                        onClick={() => {
+                            setIsEditing(false);
+                            setSelectedCategory(null);
+                            setNewCategory('');
+                            setYoutubeLink('');
+                            setEventType('');
+                            setDescription('');
+                            setWithAnalytics(false);
+                            setIsModalOpen(true);
+                        }}
                         startIcon={
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
                                 strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -211,14 +229,25 @@ const Category = () => {
                     setSelectedCategory(null);
                     setNewCategory('');
                     setYoutubeLink('');
+                    setEventType('');
                     setDescription('');
+                    setWithAnalytics(false);
                 }}
                 title={isEditing ? "Edit Category" : "Add New Category"}
                 actions={
                     <>
                         <Button 
                             variant="secondary" 
-                            onClick={() => setIsModalOpen(false)}
+                            onClick={() => {
+                                setIsModalOpen(false);
+                                setIsEditing(false);
+                                setSelectedCategory(null);
+                                setNewCategory('');
+                                setYoutubeLink('');
+                                setEventType('');
+                                setDescription('');
+                                setWithAnalytics(false);
+                            }}
                         >
                             Cancel
                         </Button>
@@ -290,6 +319,24 @@ const Category = () => {
                         resize: 'vertical'
                     }}
                 />
+                <label
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        marginTop: '12px',
+                        fontSize: '1rem',
+                        color: '#333'
+                    }}
+                >
+                    <input
+                        type="checkbox"
+                        checked={withAnalytics}
+                        onChange={(e) => setWithAnalytics(e.target.checked)}
+                        style={{ width: '18px', height: '18px' }}
+                    />
+                    With Analytics
+                </label>
             </Modal>
 
             <Snackbar
@@ -308,7 +355,9 @@ const Category = () => {
                     {category.data.map((item) => (
                         <div 
                             key={item.id}
-                            onClick={() => navigate(`/clubs/results/${item.id}`)}
+                            onClick={() => navigate(`/clubs/results/${item.id}`, {
+                                state: { withAnalytics: !!item.with_analystics }
+                            })}
                             style={{
                                 border: '1px solid #e0e0e0',
                                 borderRadius: '12px',

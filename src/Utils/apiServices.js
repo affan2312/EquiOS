@@ -108,6 +108,13 @@ const getCategoryResults = async (id) => {
   return response;
 };
 
+const getCategoryResultsWithoutAnalytics = async (id) => {
+  const response = await axios.get(
+    `${backUrl}/event/get_eventResultByRiderId_without_analysis?category_id=${id}`
+  );
+  return response;
+};
+
 const addCategoryResult = async (data) => {
   const response = await axios.post(
     `${backUrl}/event/create_eventResult`,
@@ -216,6 +223,11 @@ const DeleteUser = async (data) => {
 
 const uploadSheet = async (data) => {
   const response = await axios.post(`${backUrl}/club/event_result_upload`, data);
+  return response;
+};
+
+const uploadSheetWithoutAnalytics = async (data) => {
+  const response = await axios.post(`${backUrl}/club/event_result_without_analysis`, data);
   return response;
 };
 
@@ -329,11 +341,13 @@ export {
   createClub,
   uploadImage,
   uploadSheet,
+  uploadSheetWithoutAnalytics,
   getClubEvents,
   postEvent,
   getEventCategory,
   createEventCategory,
   getCategoryResults,
+  getCategoryResultsWithoutAnalytics,
   addCategoryResult,
   getHorseResults,
   getRiderResults,
