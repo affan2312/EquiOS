@@ -25,11 +25,33 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import TrophyIcon from '@mui/icons-material/EmojiEvents';
+
+function parseSessionalPass(value) {
+  if (value === true || value === 1) return true;
+  if (value === false || value === 0) return false;
+  if (typeof value === 'string') {
+    const v = value.trim().toLowerCase();
+    if (v === 'true' || v === '1') return true;
+    if (v === 'false' || v === '0' || v === '') return false;
+  }
+  return false;
+}
+
+function getSessionalPassFromEvent(event) {
+  if (!event || typeof event !== 'object') return false;
+  const raw =
+    event.as_sessional_pass ??
+    event.as_session_pass ??
+    event.asSessionalPass;
+  return parseSessionalPass(raw);
+}
 
 const ClubDetails = () => {
     const { id,champion_available } = useParams();
@@ -43,7 +65,8 @@ const ClubDetails = () => {
         event_video: '',
         event_video_url: '',
         image: '',
-        club_id: id
+        club_id: id,
+        as_sessional_pass: false
     });
     const [isUploading, setIsUploading] = useState(false);
     const [editingEvent, setEditingEvent] = useState(null);
@@ -59,6 +82,16 @@ const ClubDetails = () => {
         type: ''
     });
     const [editingChampion, setEditingChampion] = useState(null);
+
+    const getEmptyEventForm = () => ({
+        event_name: '',
+        event_date: '',
+        event_video: '',
+        event_video_url: '',
+        image: '',
+        club_id: id,
+        as_sessional_pass: false
+    });
 
     useEffect(() => {
         getClubEvents(id).then((response) => {
@@ -113,7 +146,8 @@ const ClubDetails = () => {
             event_video: event.event_video,
             event_video_url: '',
             image: event.image,
-            club_id: id
+            club_id: id,
+            as_sessional_pass: getSessionalPassFromEvent(event)
         });
         setIsModalOpen(true);
     };
@@ -123,7 +157,8 @@ const ClubDetails = () => {
         try {
             const submitData = {
                 ...formData,
-                event_video: formData.event_video_url || formData.event_video
+                event_video: formData.event_video_url || formData.event_video,
+                as_sessional_pass: parseSessionalPass(formData.as_sessional_pass)
             };
             
             if (editingEvent) {
@@ -136,14 +171,7 @@ const ClubDetails = () => {
             setEvents(response.data.data);
             setIsModalOpen(false);
             setEditingEvent(null);
-            setFormData({
-                event_name: '',
-                event_date: '',
-                event_video: '',
-                event_video_url: '',
-                image: '',
-                club_id: id
-            });
+            setFormData(getEmptyEventForm());
         } catch (error) {
             console.error('Failed to save event:', error);
         }
@@ -305,7 +333,11 @@ const ClubDetails = () => {
                 <Button
                     variant="contained"
                     startIcon={<AddIcon />}
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={() => {
+                        setEditingEvent(null);
+                        setFormData(getEmptyEventForm());
+                        setIsModalOpen(true);
+                    }}
                     sx={{
                         backgroundColor: '#1976d2',
                         borderRadius: '8px',
@@ -435,14 +467,9 @@ const ClubDetails = () => {
                                 >
                                     {event.event_name}
                                 </Typography>
-                                <Box sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 1,
-                                    color: 'text.secondary'
-                                }}>
-                                    {/* Add any additional event information here */}
-                                </Box>
+                                <Typography variant="body2" color="text.secondary">
+                                    Sessional pass: {getSessionalPassFromEvent(event) ? 'Yes' : 'No'}
+                                </Typography>
                             </CardContent>
                         </Card>
                     </MuiGrid>
@@ -572,14 +599,9 @@ const ClubDetails = () => {
                                 >
                                     {event.event_name}
                                 </Typography>
-                                <Box sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 1,
-                                    color: 'text.secondary'
-                                }}>
-                                    {/* Add any additional event information here */}
-                                </Box>
+                                <Typography variant="body2" color="text.secondary">
+                                    Sessional pass: {getSessionalPassFromEvent(event) ? 'Yes' : 'No'}
+                                </Typography>
                             </CardContent>
                         </Card>
                     </MuiGrid>
@@ -595,7 +617,11 @@ const ClubDetails = () => {
 
             <Dialog 
                 open={isModalOpen} 
-                onClose={() => setIsModalOpen(false)}
+                onClose={() => {
+                    setIsModalOpen(false);
+                    setEditingEvent(null);
+                    setFormData(getEmptyEventForm());
+                }}
                 maxWidth="sm"
                 fullWidth
             >
@@ -611,6 +637,20 @@ const ClubDetails = () => {
                                 onChange={(e) => setFormData(prev => ({...prev, event_name: e.target.value}))}
                                 fullWidth
                                 required
+                            />
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={parseSessionalPass(formData.as_sessional_pass)}
+                                        onChange={(e) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                as_sessional_pass: e.target.checked
+                                            }))
+                                        }
+                                    />
+                                }
+                                label="Sessional pass"
                             />
                             <TextField
                                 type="date"
@@ -651,7 +691,14 @@ const ClubDetails = () => {
                         </Box>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={() => setIsModalOpen(false)}>
+                        <Button
+                            type="button"
+                            onClick={() => {
+                                setIsModalOpen(false);
+                                setEditingEvent(null);
+                                setFormData(getEmptyEventForm());
+                            }}
+                        >
                             Cancel
                         </Button>
                         <Button 

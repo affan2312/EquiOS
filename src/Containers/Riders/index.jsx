@@ -22,12 +22,35 @@ import {
   InputLabel,
   Snackbar,
   Alert,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import './Riders.css';
 import { useNavigate } from 'react-router-dom';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { calculateAge } from "../../Utils/helper";
+
+/** API may send boolean, 0/1, or string "true"/"false"; also support camelCase key. */
+function parseSessionalPass(value) {
+  if (value === true || value === 1) return true;
+  if (value === false || value === 0) return false;
+  if (typeof value === 'string') {
+    const v = value.trim().toLowerCase();
+    if (v === 'true' || v === '1') return true;
+    if (v === 'false' || v === '0' || v === '') return false;
+  }
+  return false;
+}
+
+function getSessionalPassFromRider(rider) {
+  if (!rider || typeof rider !== 'object') return false;
+  const raw =
+    rider.as_sessional_pass ??
+    rider.as_session_pass ??
+    rider.asSessionalPass;
+  return parseSessionalPass(raw);
+}
 
 // createRider
 
@@ -48,7 +71,8 @@ const Riders = () => {
     dob: null,
     user_type: 'Rider',
     email: null,
-    profile_picture: null
+    profile_picture: null,
+    as_sessional_pass: false
   });
   const [convertToRelation, setConvertToRelation] = useState(false);
   const [relatedRiderId, setRelatedRiderId] = useState('');
@@ -61,8 +85,10 @@ const Riders = () => {
 
   useEffect(() => {
     getRiders().then((response) => {
-      setRiders(response.data.data);
-      setFilteredRiders(response.data.data);
+      const list = response?.data?.data ?? response?.data;
+      const rows = Array.isArray(list) ? list : [];
+      setRiders(rows);
+      setFilteredRiders(rows);
     });
   }, []);
 
@@ -84,13 +110,9 @@ const Riders = () => {
     setConvertToRelation(false);
     setRelatedRiderId('');
     setNewRider({
-        id: rider.id,
-        name: rider.name,
-        user_id: rider.user_id,
-        dob: rider.dob ? new Date(rider.dob) : null,
-        user_type: rider.user_type,
-        email: rider.email,
-        profile_picture: rider.profile_picture
+      ...rider,
+      dob: rider.dob ? new Date(rider.dob) : null,
+      as_sessional_pass: getSessionalPassFromRider(rider)
     });
     handleOpen();
   };
@@ -101,8 +123,10 @@ const Riders = () => {
       return getRiders();
     })
     .then((response) => {
-      setRiders(response.data.data);
-      setFilteredRiders(response.data.data);
+      const list = response?.data?.data ?? response?.data;
+      const rows = Array.isArray(list) ? list : [];
+      setRiders(rows);
+      setFilteredRiders(rows);
       setSnackbar({
         open: true,
         message: `Rider successfully deleted ${deleteCompleteUser ? 'with' : 'without'} records`,
@@ -131,7 +155,8 @@ const Riders = () => {
       dob: null,
       user_type: 'Rider',
       email: '',
-      profile_picture: ''
+      profile_picture: '',
+      as_sessional_pass: false
     });
   };
 
@@ -167,6 +192,14 @@ const Riders = () => {
         related_rider_id: convertToRelation && relatedRiderId ? relatedRiderId : null
       };
 
+      if (
+        isEditing &&
+        newRider.user_type === 'Rider' &&
+        !convertToRelation
+      ) {
+        riderData.as_sessional_pass = !!newRider.as_sessional_pass;
+      }
+
       if (isEditing) {
         await updateRider(riderData);
       } else {
@@ -174,7 +207,18 @@ const Riders = () => {
       }
       
       const updatedRiders = await getRiders();
-      setRiders(updatedRiders.data.data);
+      const list = updatedRiders?.data?.data ?? updatedRiders?.data;
+      const rows = Array.isArray(list) ? list : [];
+      setRiders(rows);
+      setFilteredRiders((prev) => {
+        const term = searchTerm.trim().toLowerCase();
+        if (!term) return rows;
+        return rows.filter((r) =>
+          (r.name?.toLowerCase() || '').includes(term) ||
+          (r.user_id?.toLowerCase() || '').includes(term) ||
+          (r.email?.toLowerCase() || '').includes(term)
+        );
+      });
       handleClose();
     } catch (error) {
       console.error('Error saving rider:', error);
@@ -214,8 +258,10 @@ const Riders = () => {
       
       // Refresh riders data
       const updatedRiders = await getRiders();
-      setRiders(updatedRiders.data.data);
-      setFilteredRiders(updatedRiders.data.data);
+      const list = updatedRiders?.data?.data ?? updatedRiders?.data;
+      const rows = Array.isArray(list) ? list : [];
+      setRiders(rows);
+      setFilteredRiders(rows);
     } catch (error) {
       console.error('Error migrating user:', error);
       setSnackbar({
@@ -331,6 +377,24 @@ const Riders = () => {
             </FormControl>
           )}
 
+          {isEditing && newRider.user_type === 'Rider' && !convertToRelation && (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={parseSessionalPass(newRider.as_sessional_pass)}
+                  onChange={(e) =>
+                    setNewRider({
+                      ...newRider,
+                      as_sessional_pass: e.target.checked
+                    })
+                  }
+                />
+              }
+              label="Sessional pass"
+              sx={{ mt: 1, display: 'block' }}
+            />
+          )}
+
           <TextField
             name="user_id"
             label="User ID"
@@ -404,6 +468,7 @@ const Riders = () => {
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
               {/* <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Status</TableCell> */}
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User Type</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Sessional pass</TableCell>
               <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
             </TableRow>
           </TableHead>
@@ -435,6 +500,9 @@ const Riders = () => {
                 </TableCell>
                 <TableCell>{rider.email}</TableCell>
                 <TableCell>{rider.user_type}</TableCell>
+                <TableCell>
+                  {getSessionalPassFromRider(rider) ? 'Yes' : 'No'}
+                </TableCell>
                 <TableCell>
                   <IconButton onClick={() => handleEdit(rider)} color="primary">
                     <EditIcon />
