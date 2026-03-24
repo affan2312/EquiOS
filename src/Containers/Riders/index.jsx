@@ -1,4 +1,4 @@
-import { getRiders,createRider,uploadImage,updateRider, deleteRider, DeleteUser, deleteUserandUpdate } from "../../Utils/apiServices";
+import { getRiders,createRider,uploadImage,updateRider, DeleteUser, deleteUserandUpdate } from "../../Utils/apiServices";
 import { useState, useEffect } from "react";
 import { 
   Table, 
@@ -24,11 +24,17 @@ import {
   Alert,
   FormControlLabel,
   Checkbox,
+  Typography,
+  Stack,
+  InputAdornment,
+  Chip,
 } from '@mui/material';
 import './Riders.css';
 import { useNavigate } from 'react-router-dom';
 import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
+import SearchIcon from '@mui/icons-material/Search';
+import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
+import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { calculateAge } from "../../Utils/helper";
 
 /** API may send boolean, 0/1, or string "true"/"false"; also support camelCase key. */
@@ -273,37 +279,60 @@ const Riders = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '20px'
-      }}>
-        <TextField
-          placeholder="Search riders..."
-          variant="outlined"
-          size="small"
-          value={searchTerm}
-          onChange={handleSearch}
-          sx={{ width: '300px' }}
-        />
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <Button 
-            variant="outlined" 
-            onClick={handleMigrateOpen}
-            color="secondary"
-          >
-            Migrate User Result
-          </Button>
-          <Button 
-            variant="contained" 
-            onClick={handleOpen}
-          >
-            Add New Rider
-          </Button>
-        </div>
-      </div>
+    <Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5, maxWidth: 720 }}>
+        Search, edit, or add riders. Sessional pass can be set when editing a rider account.
+      </Typography>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 2.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={2}
+          alignItems={{ xs: 'stretch', md: 'center' }}
+          justifyContent="space-between"
+        >
+          <TextField
+            placeholder="Search by name, user ID, or email..."
+            variant="outlined"
+            size="small"
+            value={searchTerm}
+            onChange={handleSearch}
+            fullWidth
+            sx={{ maxWidth: { md: 420 } }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} flexShrink={0}>
+            <Button
+              variant="outlined"
+              color="inherit"
+              onClick={handleMigrateOpen}
+              startIcon={<SwapHorizIcon />}
+              sx={{ borderColor: 'divider', color: 'text.primary' }}
+            >
+              Migrate result
+            </Button>
+            <Button variant="contained" onClick={handleOpen} startIcon={<PersonAddOutlinedIcon />}>
+              Add rider
+            </Button>
+          </Stack>
+        </Stack>
+      </Paper>
 
       <Dialog open={migrateDialogOpen} onClose={handleMigrateClose}>
         <DialogTitle>Migrate User Result</DialogTitle>
@@ -456,77 +485,141 @@ const Riders = () => {
         </DialogActions>
       </Dialog>
 
-      <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
-        <Table sx={{ minWidth: 650 }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          overflow: 'hidden',
+        }}
+      >
+        <Table sx={{ minWidth: 650 }} size="small">
           <TableHead>
-            <TableRow sx={{ backgroundColor: 'primary.main' }}>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Name</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Date of Birth</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Profile Picture</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
-              {/* <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Status</TableCell> */}
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User Type</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Sessional pass</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
+            <TableRow
+              sx={{
+                bgcolor: 'grey.50',
+                '& .MuiTableCell-head': {
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  fontSize: '0.75rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  py: 1.5,
+                },
+              }}
+            >
+              <TableCell>ID</TableCell>
+              <TableCell>User ID</TableCell>
+              <TableCell>Name</TableCell>
+              <TableCell>Age</TableCell>
+              <TableCell>Photo</TableCell>
+              <TableCell>Email</TableCell>
+              <TableCell>Type</TableCell>
+              <TableCell>Sessional</TableCell>
+              <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredRiders.map((rider) => (
-              <TableRow 
+            {filteredRiders.map((rider) => {
+              const sessional = getSessionalPassFromRider(rider);
+              return (
+              <TableRow
                 key={rider.id}
-                sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                hover
+                sx={{
+                  '&:last-child td': { borderBottom: 0 },
+                  transition: 'background-color 0.15s ease',
+                }}
               >
-                <TableCell>{rider.id}</TableCell>
-                <TableCell>{rider.user_id}</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>{rider.id}</TableCell>
+                <TableCell sx={{ fontWeight: 500 }}>{rider.user_id}</TableCell>
                 <TableCell>
                   <Button
                     onClick={() => handleNameClick(rider.id)}
-                    sx={{ textTransform: 'none', textAlign: 'left' }}
+                    sx={{
+                      textTransform: 'none',
+                      textAlign: 'left',
+                      fontWeight: 600,
+                      color: 'primary.main',
+                      p: 0,
+                      minWidth: 0,
+                    }}
                   >
                     {rider.name}
                   </Button>
                 </TableCell>
-                <TableCell>
-                  {rider.dob ? calculateAge(rider.dob) : ''}
+                <TableCell sx={{ color: 'text.secondary' }}>
+                  {rider.dob ? calculateAge(rider.dob) : '—'}
                 </TableCell>
                 <TableCell>
-                  <img 
-                    src={rider.profile_picture} 
-                    alt="Profile" 
-                    style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover' }}
+                  <Box
+                    component="img"
+                    src={rider.profile_picture}
+                    alt=""
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                    }}
+                    sx={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: '50%',
+                      objectFit: 'cover',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      bgcolor: 'grey.100',
+                      display: 'block',
+                    }}
                   />
                 </TableCell>
-                <TableCell>{rider.email}</TableCell>
-                <TableCell>{rider.user_type}</TableCell>
+                <TableCell sx={{ color: 'text.secondary', maxWidth: 180 }}>{rider.email || '—'}</TableCell>
                 <TableCell>
-                  {getSessionalPassFromRider(rider) ? 'Yes' : 'No'}
+                  <Chip label={rider.user_type || '—'} size="small" variant="outlined" sx={{ fontWeight: 500 }} />
                 </TableCell>
                 <TableCell>
-                  <IconButton onClick={() => handleEdit(rider)} color="primary">
-                    <EditIcon />
-                  </IconButton>
-                  <Button 
-                    variant="contained" 
-                    color="error" 
+                  <Chip
+                    label={sessional ? 'Yes' : 'No'}
                     size="small"
-                    onClick={() => handleDelete(rider.id, true)}
-                    sx={{ mr: 1 }}
-                  >
-                    With Records
-                  </Button>
-                  <Button 
-                    variant="contained" 
-                    color="warning" 
-                    size="small"
-                    onClick={() => handleDelete(rider.id, false)}
-                  >
-                    Without Records
-                  </Button>
+                    color={sessional ? 'success' : undefined}
+                    variant={sessional ? 'filled' : 'outlined'}
+                    sx={{ fontWeight: 600 }}
+                  />
+                </TableCell>
+                <TableCell align="right">
+                  <Stack direction="row" spacing={0.5} justifyContent="flex-end" flexWrap="wrap" useFlexGap>
+                    <IconButton
+                      onClick={() => handleEdit(rider)}
+                      size="small"
+                      color="primary"
+                      sx={{ border: '1px solid', borderColor: 'divider' }}
+                      aria-label="Edit rider"
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                    <Button
+                      variant="outlined"
+                      color="error"
+                      size="small"
+                      onClick={() => handleDelete(rider.id, true)}
+                    >
+                      With records
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      color="warning"
+                      size="small"
+                      onClick={() => handleDelete(rider.id, false)}
+                    >
+                      Without
+                    </Button>
+                  </Stack>
                 </TableCell>
               </TableRow>
-            ))}
+            );
+            })}
           </TableBody>
         </Table>
       </TableContainer>
