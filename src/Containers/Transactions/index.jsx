@@ -16,8 +16,7 @@ import {
   IconButton,
   Tooltip,
   Button,
-  Alert,
-  Grid
+  Alert
 } from '@mui/material';
 import {
   Refresh,
@@ -60,6 +59,7 @@ const Transactions = () => {
       case 'PENDING':
         return 'warning';
       case 'COMPLETED':
+      case 'SUCCESS':
         return 'success';
       case 'FAILED':
         return 'error';
@@ -71,6 +71,7 @@ const Transactions = () => {
   };
 
   const formatAmount = (amount) => {
+    if (amount == null || Number.isNaN(Number(amount))) return 'N/A';
     return `$${parseFloat(amount).toFixed(2)}`;
   };
 
@@ -90,6 +91,7 @@ const Transactions = () => {
       case 'PENDING':
         return <Payment color="warning" />;
       case 'COMPLETED':
+      case 'SUCCESS':
         return <Receipt color="success" />;
       case 'FAILED':
         return <Payment color="error" />;
@@ -140,16 +142,17 @@ const Transactions = () => {
               <TableHead>
                 <TableRow>
                   <TableCell>Transaction ID</TableCell>
-                  <TableCell>Marketplace ID</TableCell>
+                  <TableCell>User ID</TableCell>
                   <TableCell>Amount</TableCell>
                   <TableCell>Status</TableCell>
+                  <TableCell>Created</TableCell>
                   <TableCell>Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {transactions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} align="center">
+                    <TableCell colSpan={6} align="center">
                       <Typography variant="body2" color="text.secondary">
                         No transactions found
                       </Typography>
@@ -169,9 +172,9 @@ const Transactions = () => {
                         </Box>
                       </TableCell>
                       <TableCell>
-                        <Chip 
-                          label={`MP-${transaction.marketplace_id}`} 
-                          color="secondary" 
+                        <Chip
+                          label={String(transaction.user_id ?? '—')}
+                          color="secondary"
                           size="small"
                         />
                       </TableCell>
@@ -193,6 +196,11 @@ const Transactions = () => {
                             size="small"
                           />
                         </Box>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" color="text.secondary">
+                          {formatDate(transaction.created_at)}
+                        </Typography>
                       </TableCell>
                       <TableCell>
                         <Tooltip title="View Details">

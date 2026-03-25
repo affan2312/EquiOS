@@ -294,7 +294,7 @@ const getAllAnalytics = async (period = 'all') => {
 };
 
 const getTransactions = async () => {
-  const response = await axios.get(`${backUrl}/payment/get-transactions`);
+  const response = await axios.get(`${backUrl}/transaction/get_transactions`);
   return response;
 };
 
