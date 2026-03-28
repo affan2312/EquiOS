@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { checkUserSessionPass, initiateSessionPassPayment } from './utils/apiServices';
+
+/** Prevents duplicate payment/API calls when React Strict Mode runs effects twice in dev. */
+let lastAutoRunSearch = null;
 
 function extractSessionData(result) {
     const body = result?.data;
@@ -20,7 +23,6 @@ function extractPaymentRedirectUrl(result) {
 }
 
 export default function SessionPassPage() {
-    const [id, setId] = useState('');
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
     const [messageKind, setMessageKind] = useState('info');
@@ -30,14 +32,7 @@ export default function SessionPassPage() {
         setMessageKind(kind);
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const trimmed = id.trim();
-        if (!trimmed) {
-            show('Please enter an ID.', 'warn');
-            return;
-        }
-
+    const runSessionPassFlow = async (trimmed) => {
         setLoading(true);
         setMessage('');
 
@@ -69,23 +64,27 @@ export default function SessionPassPage() {
         }
     };
 
+    useEffect(() => {
+        const search = window.location.search;
+        if (lastAutoRunSearch === search) return;
+
+        const params = new URLSearchParams(search);
+        const qid = params.get('id')?.trim();
+        lastAutoRunSearch = search;
+
+        if (!qid) {
+            show('Add a user id to the URL, for example ?id=145x', 'warn');
+            return;
+        }
+
+        runSessionPassFlow(qid);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per URL on mount
+    }, []);
+
     return (
         <main className="session-pass">
             <h1>Session pass</h1>
-            <form onSubmit={handleSubmit} className="session-pass__form">
-                <label htmlFor="user-id">User ID</label>
-                <input
-                    id="user-id"
-                    name="id"
-                    value={id}
-                    onChange={(e) => setId(e.target.value)}
-                    disabled={loading}
-                    autoComplete="off"
-                />
-                <button type="submit" disabled={loading}>
-                    {loading ? 'Please wait…' : 'Submit'}
-                </button>
-            </form>
+            {loading ? <p className="session-pass__status">Please wait…</p> : null}
             {message ? (
                 <p
                     className={`session-pass__msg session-pass__msg--${messageKind}`}
