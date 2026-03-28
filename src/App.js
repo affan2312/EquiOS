@@ -1,16 +1,12 @@
 import './App.css';
-import { BrowserRouter } from "react-router-dom";
-import MainLayout from "./containers/Mainlayout";
-import { AuthContextProvider } from './context/authContext';
-// import { LoadingProvider } from './context/loadingContext';
+import SessionPassPage from './SessionPassPage';
+
 function App() {
-  return (
-    <BrowserRouter>
-      <AuthContextProvider>
-        <MainLayout />
-      </AuthContextProvider>
-    </BrowserRouter>
-  );
+    return (
+        <div className="App">
+            <SessionPassPage />
+        </div>
+    );
 }
 
 export default App;
