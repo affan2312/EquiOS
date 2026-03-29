@@ -58,6 +58,12 @@ function getSessionalPassFromRider(rider) {
   return parseSessionalPass(raw);
 }
 
+function getAsPlusFromRider(rider) {
+  if (!rider || typeof rider !== 'object') return false;
+  const raw = rider.as_plus ?? rider.asPlus;
+  return parseSessionalPass(raw);
+}
+
 // createRider
 
 const Riders = () => {
@@ -78,7 +84,8 @@ const Riders = () => {
     user_type: 'Rider',
     email: null,
     profile_picture: null,
-    as_sessional_pass: false
+    as_sessional_pass: false,
+    as_plus: false
   });
   const [convertToRelation, setConvertToRelation] = useState(false);
   const [relatedRiderId, setRelatedRiderId] = useState('');
@@ -118,7 +125,8 @@ const Riders = () => {
     setNewRider({
       ...rider,
       dob: rider.dob ? new Date(rider.dob) : null,
-      as_sessional_pass: getSessionalPassFromRider(rider)
+      as_sessional_pass: getSessionalPassFromRider(rider),
+      as_plus: getAsPlusFromRider(rider)
     });
     handleOpen();
   };
@@ -162,7 +170,8 @@ const Riders = () => {
       user_type: 'Rider',
       email: '',
       profile_picture: '',
-      as_sessional_pass: false
+      as_sessional_pass: false,
+      as_plus: false
     });
   };
 
@@ -204,6 +213,7 @@ const Riders = () => {
         !convertToRelation
       ) {
         riderData.as_sessional_pass = !!newRider.as_sessional_pass;
+        riderData.as_plus = !!newRider.as_plus;
       }
 
       if (isEditing) {
@@ -281,7 +291,7 @@ const Riders = () => {
   return (
     <Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5, maxWidth: 720 }}>
-        Search, edit, or add riders. Sessional pass can be set when editing a rider account.
+        Search, edit, or add riders. Sessional pass and AS Plus can be set when editing a rider account.
       </Typography>
 
       <Paper
@@ -407,21 +417,38 @@ const Riders = () => {
           )}
 
           {isEditing && newRider.user_type === 'Rider' && !convertToRelation && (
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={parseSessionalPass(newRider.as_sessional_pass)}
-                  onChange={(e) =>
-                    setNewRider({
-                      ...newRider,
-                      as_sessional_pass: e.target.checked
-                    })
-                  }
-                />
-              }
-              label="Sessional pass"
-              sx={{ mt: 1, display: 'block' }}
-            />
+            <>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={parseSessionalPass(newRider.as_sessional_pass)}
+                    onChange={(e) =>
+                      setNewRider({
+                        ...newRider,
+                        as_sessional_pass: e.target.checked
+                      })
+                    }
+                  />
+                }
+                label="Sessional pass"
+                sx={{ mt: 1, display: 'block' }}
+              />
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={parseSessionalPass(newRider.as_plus)}
+                    onChange={(e) =>
+                      setNewRider({
+                        ...newRider,
+                        as_plus: e.target.checked
+                      })
+                    }
+                  />
+                }
+                label="AS Plus"
+                sx={{ display: 'block' }}
+              />
+            </>
           )}
 
           <TextField
@@ -520,12 +547,14 @@ const Riders = () => {
               <TableCell>Email</TableCell>
               <TableCell>Type</TableCell>
               <TableCell>Sessional</TableCell>
+              <TableCell>AS Plus</TableCell>
               <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {filteredRiders.map((rider) => {
               const sessional = getSessionalPassFromRider(rider);
+              const asPlus = getAsPlusFromRider(rider);
               return (
               <TableRow
                 key={rider.id}
@@ -585,6 +614,15 @@ const Riders = () => {
                     size="small"
                     color={sessional ? 'success' : undefined}
                     variant={sessional ? 'filled' : 'outlined'}
+                    sx={{ fontWeight: 600 }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Chip
+                    label={asPlus ? 'Yes' : 'No'}
+                    size="small"
+                    color={asPlus ? 'success' : undefined}
+                    variant={asPlus ? 'filled' : 'outlined'}
                     sx={{ fontWeight: 600 }}
                   />
                 </TableCell>
