@@ -10,6 +10,7 @@ function extractSessionData(result) {
     return {
         validUser: inner?.validUser === true,
         as_sessional_pass: inner?.as_sessional_pass === true,
+        as_plus: inner?.as_plus === true,
     };
 }
 
@@ -33,24 +34,30 @@ export default function SessionPassPage() {
     };
 
     const runSessionPassFlow = async (trimmed, purpose) => {
+        const effectivePurpose = (purpose || '').trim() || 'session_pass';
         setLoading(true);
         setMessage('');
 
         try {
             const res = await checkUserSessionPass(trimmed);
-            const { validUser, as_sessional_pass } = extractSessionData(res);
+            const { validUser, as_sessional_pass, as_plus } = extractSessionData(res);
 
             if (!validUser) {
                 show('User not found', 'error');
                 return;
             }
 
-            if (as_sessional_pass) {
-                show('User already as sessional pass', 'ok');
+            if (effectivePurpose === 'plus_pass') {
+                if (as_plus) {
+                    show('User already has plus pass', 'error');
+                    return;
+                }
+            } else if (as_sessional_pass) {
+                show('User already as sessional pass', 'error');
                 return;
             }
 
-            const payRes = await initiateSessionPassPayment(trimmed, purpose);
+            const payRes = await initiateSessionPassPayment(trimmed, effectivePurpose);
             const redirectUrl = extractPaymentRedirectUrl(payRes);
             if (redirectUrl) {
                 window.location.assign(redirectUrl);
