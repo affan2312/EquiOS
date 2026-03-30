@@ -144,6 +144,7 @@ const Transactions = () => {
                   <TableCell>Transaction ID</TableCell>
                   <TableCell>User ID</TableCell>
                   <TableCell>Amount</TableCell>
+                  <TableCell>Purpose</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Created</TableCell>
                   <TableCell>Actions</TableCell>
@@ -152,7 +153,7 @@ const Transactions = () => {
               <TableBody>
                 {transactions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} align="center">
+                    <TableCell colSpan={7} align="center">
                       <Typography variant="body2" color="text.secondary">
                         No transactions found
                       </Typography>
@@ -181,6 +182,11 @@ const Transactions = () => {
                       <TableCell>
                         <Typography variant="body2" fontWeight="bold">
                           {formatAmount(transaction.amount)}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" color="text.secondary">
+                          {transaction.purpose ? String(transaction.purpose) : '—'}
                         </Typography>
                       </TableCell>
                       <TableCell>
