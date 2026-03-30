@@ -20,7 +20,10 @@ async function parseJsonResponse(res) {
     }
     if (!res.ok) {
         const msg = data?.message || data?.error || res.statusText || 'Request failed';
-        throw { success: false, error: msg };
+        const err = new Error(msg);
+        err.success = false;
+        err.error = msg;
+        throw err;
     }
     return { success: true, data };
 }
@@ -38,7 +41,7 @@ export async function checkUserSessionPass(id) {
  * Payment request: sends `id` plus hardcoded phone and amount.
  * Override URL with `REACT_APP_PAYMENT_URL` if the path differs.
  */
-export async function initiateSessionPassPayment(id) {
+export async function initiateSessionPassPayment(id, purpose) {
     const url =
         process.env.REACT_APP_PAYMENT_URL || `${API_BASE}${PAYMENT_PATH}`;
     const res = await fetch(url, {
@@ -48,6 +51,7 @@ export async function initiateSessionPassPayment(id) {
             id: Number(id),
             mobile: PAYMENT_PHONE,
             amount: PAYMENT_AMOUNT,
+            ...(purpose ? { purpose } : {}),
         }),
     });
     return parseJsonResponse(res);

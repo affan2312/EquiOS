@@ -32,7 +32,7 @@ export default function SessionPassPage() {
         setMessageKind(kind);
     };
 
-    const runSessionPassFlow = async (trimmed) => {
+    const runSessionPassFlow = async (trimmed, purpose) => {
         setLoading(true);
         setMessage('');
 
@@ -50,7 +50,7 @@ export default function SessionPassPage() {
                 return;
             }
 
-            const payRes = await initiateSessionPassPayment(trimmed);
+            const payRes = await initiateSessionPassPayment(trimmed, purpose);
             const redirectUrl = extractPaymentRedirectUrl(payRes);
             if (redirectUrl) {
                 window.location.assign(redirectUrl);
@@ -70,6 +70,7 @@ export default function SessionPassPage() {
 
         const params = new URLSearchParams(search);
         const qid = params.get('id')?.trim();
+        const purpose = params.get('purpose')?.trim();
         lastAutoRunSearch = search;
 
         if (!qid) {
@@ -77,7 +78,7 @@ export default function SessionPassPage() {
             return;
         }
 
-        runSessionPassFlow(qid);
+        runSessionPassFlow(qid, purpose);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per URL on mount
     }, []);
 
