@@ -111,6 +111,39 @@ const EventResults = () => {
         });
     }, [results, searchTerm, withAnalytics]);
 
+    const [modal, contextHolder] = Modal.useModal();
+
+    const getResultRecordId = (record) =>
+        record?.id ?? record?.event_result_id ?? record?.result_id;
+
+    const performDeleteResult = async (resultId) => {
+        try {
+            await deleteResult({ id: resultId });
+            message.success('Result deleted successfully');
+            await fetchResults();
+        } catch (error) {
+            console.error('Error deleting result:', error);
+            message.error('Failed to delete result');
+            throw error;
+        }
+    };
+
+    const requestDeleteResult = (record) => {
+        const resultId = getResultRecordId(record);
+        if (resultId == null || resultId === '') {
+            message.error('Cannot delete: missing result id');
+            return;
+        }
+        modal.confirm({
+            title: 'Delete result',
+            content: 'Are you sure you want to delete this result? This action cannot be undone.',
+            okText: 'Delete',
+            okButtonProps: { danger: true },
+            cancelText: 'Cancel',
+            onOk: () => performDeleteResult(resultId),
+        });
+    };
+
     const fetchHorsesAndRiders = async () => {
         try {
             const horsesResponse = await getHourse();
@@ -186,7 +219,10 @@ const EventResults = () => {
                         type="link" 
                         danger
                         icon={<DeleteOutlined />}
-                        onClick={() => requestDeleteResult(record.id)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            requestDeleteResult(record);
+                        }}
                     />
                 </>
             )
@@ -245,7 +281,10 @@ const EventResults = () => {
                         type="link" 
                         danger
                         icon={<DeleteOutlined />}
-                        onClick={() => requestDeleteResult(record.id)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            requestDeleteResult(record);
+                        }}
                     />
                 </>
             )
@@ -331,29 +370,6 @@ const EventResults = () => {
         }
     };
 
-    const performDeleteResult = async (resultId) => {
-        try {
-            await deleteResult({ id: resultId });
-            message.success('Result deleted successfully');
-            await fetchResults();
-        } catch (error) {
-            console.error('Error deleting result:', error);
-            message.error('Failed to delete result');
-            throw error;
-        }
-    };
-
-    const requestDeleteResult = (resultId) => {
-        Modal.confirm({
-            title: 'Delete result',
-            content: 'Are you sure you want to delete this result? This action cannot be undone.',
-            okText: 'Delete',
-            okType: 'danger',
-            cancelText: 'Cancel',
-            onOk: () => performDeleteResult(resultId),
-        });
-    };
-
     const handleAddClick = () => {
         setEditingRecord(null);
         form.resetFields();
@@ -412,6 +428,7 @@ const EventResults = () => {
 
     return (
         <div className="content-wrapper" style={{ padding: '24px' }}>
+            {contextHolder}
             <div className="header-row" style={{ 
                 display: 'flex', 
                 justifyContent: 'space-between', 
@@ -473,7 +490,7 @@ const EventResults = () => {
             <Table 
                 columns={columns}
                 dataSource={filteredResults}
-                rowKey="id"
+                rowKey={(row) => getResultRecordId(row) ?? `row-${row.order}-${row.riderName}-${row.horseName}`}
                 style={{ 
                     background: 'white',
                     borderRadius: '8px',
