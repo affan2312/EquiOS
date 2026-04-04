@@ -1,5 +1,5 @@
 import { getRiders,createRider,uploadImage,updateRider, DeleteUser, deleteUserandUpdate } from "../../Utils/apiServices";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { 
   Table, 
   TableBody, 
@@ -65,12 +65,32 @@ function getAsPlusFromRider(rider) {
   return parseSessionalPass(raw);
 }
 
+function dateInputValueFromRider(isoOrDate) {
+  if (isoOrDate == null || isoOrDate === '') return '';
+  const d = new Date(isoOrDate);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toISOString().split('T')[0];
+}
+
+function formatRiderPassDate(value) {
+  if (value == null || value === '') return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
 // createRider
 
 const Riders = () => {
   const [riders, setRiders] = useState([]);
-  const [filteredRiders, setFilteredRiders] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filterUserType, setFilterUserType] = useState('all');
+  const [filterSessional, setFilterSessional] = useState('all');
+  const [filterAsPlus, setFilterAsPlus] = useState('all');
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [snackbar, setSnackbar] = useState({
@@ -86,7 +106,11 @@ const Riders = () => {
     email: null,
     profile_picture: null,
     as_sessional_pass: false,
-    as_plus: false
+    as_plus: false,
+    as_plus_date: '',
+    as_plus_end_date: '',
+    sessional_pass_end_date: '',
+    sessional_plus_date: '',
   });
   const [convertToRelation, setConvertToRelation] = useState(false);
   const [relatedRiderId, setRelatedRiderId] = useState('');
@@ -108,21 +132,53 @@ const Riders = () => {
       const list = response?.data?.data ?? response?.data;
       const rows = Array.isArray(list) ? list : [];
       setRiders(rows);
-      setFilteredRiders(rows);
     });
   }, []);
 
+  const userTypeOptions = useMemo(() => {
+    const types = new Set();
+    riders.forEach((r) => {
+      if (r.user_type) types.add(r.user_type);
+    });
+    return Array.from(types).sort();
+  }, [riders]);
+
+  const filteredRiders = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return riders.filter((rider) => {
+      if (term) {
+        const matchesSearch =
+          (rider.name?.toLowerCase() || '').includes(term) ||
+          (rider.user_id?.toLowerCase() || '').includes(term) ||
+          (rider.email?.toLowerCase() || '').includes(term);
+        if (!matchesSearch) return false;
+      }
+      if (filterUserType !== 'all' && (rider.user_type || '') !== filterUserType) {
+        return false;
+      }
+      if (filterSessional !== 'all') {
+        const hasSessional = getSessionalPassFromRider(rider);
+        if (filterSessional === 'yes' && !hasSessional) return false;
+        if (filterSessional === 'no' && hasSessional) return false;
+      }
+      if (filterAsPlus !== 'all') {
+        const hasPlus = getAsPlusFromRider(rider);
+        if (filterAsPlus === 'yes' && !hasPlus) return false;
+        if (filterAsPlus === 'no' && hasPlus) return false;
+      }
+      return true;
+    });
+  }, [riders, searchTerm, filterUserType, filterSessional, filterAsPlus]);
+
   const handleSearch = (event) => {
-    const term = event.target.value.toLowerCase();
-    setSearchTerm(term);
-    
-    const filtered = riders.filter(rider => 
-      (rider.name?.toLowerCase() || '').includes(term) ||
-      (rider.user_id?.toLowerCase() || '').includes(term) ||
-      (rider.email?.toLowerCase() || '').includes(term)
-    );
-    
-    setFilteredRiders(filtered);
+    setSearchTerm(event.target.value);
+  };
+
+  const handleClearFilters = () => {
+    setFilterUserType('all');
+    setFilterSessional('all');
+    setFilterAsPlus('all');
+    setSearchTerm('');
   };
 
   const handleEdit = (rider) => {
@@ -133,7 +189,11 @@ const Riders = () => {
       ...rider,
       dob: rider.dob ? new Date(rider.dob) : null,
       as_sessional_pass: getSessionalPassFromRider(rider),
-      as_plus: getAsPlusFromRider(rider)
+      as_plus: getAsPlusFromRider(rider),
+      as_plus_date: dateInputValueFromRider(rider.as_plus_date),
+      as_plus_end_date: dateInputValueFromRider(rider.as_plus_end_date),
+      sessional_pass_end_date: dateInputValueFromRider(rider.sessional_pass_end_date),
+      sessional_plus_date: dateInputValueFromRider(rider.sessional_plus_date),
     });
     handleOpen();
   };
@@ -157,7 +217,6 @@ const Riders = () => {
         const list = response?.data?.data ?? response?.data;
         const rows = Array.isArray(list) ? list : [];
         setRiders(rows);
-        setFilteredRiders(rows);
         setSnackbar({
           open: true,
           message: `Rider successfully deleted ${deleteCompleteUser ? 'with' : 'without'} records`,
@@ -190,7 +249,11 @@ const Riders = () => {
       email: '',
       profile_picture: '',
       as_sessional_pass: false,
-      as_plus: false
+      as_plus: false,
+      as_plus_date: '',
+      as_plus_end_date: '',
+      sessional_pass_end_date: '',
+      sessional_plus_date: '',
     });
   };
 
@@ -233,6 +296,12 @@ const Riders = () => {
       ) {
         riderData.as_sessional_pass = !!newRider.as_sessional_pass;
         riderData.as_plus = !!newRider.as_plus;
+        riderData.as_plus_date = newRider.as_plus_date?.trim() || null;
+        riderData.as_plus_end_date = newRider.as_plus_end_date?.trim() || null;
+        riderData.sessional_pass_end_date =
+          newRider.sessional_pass_end_date?.trim() || null;
+        riderData.sessional_plus_date =
+          newRider.sessional_plus_date?.trim() || null;
       }
 
       if (isEditing) {
@@ -245,15 +314,6 @@ const Riders = () => {
       const list = updatedRiders?.data?.data ?? updatedRiders?.data;
       const rows = Array.isArray(list) ? list : [];
       setRiders(rows);
-      setFilteredRiders((prev) => {
-        const term = searchTerm.trim().toLowerCase();
-        if (!term) return rows;
-        return rows.filter((r) =>
-          (r.name?.toLowerCase() || '').includes(term) ||
-          (r.user_id?.toLowerCase() || '').includes(term) ||
-          (r.email?.toLowerCase() || '').includes(term)
-        );
-      });
       handleClose();
     } catch (error) {
       console.error('Error saving rider:', error);
@@ -296,7 +356,6 @@ const Riders = () => {
       const list = updatedRiders?.data?.data ?? updatedRiders?.data;
       const rows = Array.isArray(list) ? list : [];
       setRiders(rows);
-      setFilteredRiders(rows);
     } catch (error) {
       console.error('Error migrating user:', error);
       setSnackbar({
@@ -310,7 +369,7 @@ const Riders = () => {
   return (
     <Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5, maxWidth: 720 }}>
-        Search, edit, or add riders. Sessional pass and AS Plus can be set when editing a rider account.
+        Search and filter the list, then edit or add riders. Sessional pass, AS Plus, and related pass dates can be set when editing a rider account.
       </Typography>
 
       <Paper
@@ -361,6 +420,80 @@ const Riders = () => {
             </Button>
           </Stack>
         </Stack>
+
+        <Box
+          sx={{
+            mt: 2,
+            pt: 2,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
+            Filters
+          </Typography>
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            spacing={2}
+            alignItems={{ xs: 'stretch', md: 'flex-end' }}
+            flexWrap="wrap"
+            useFlexGap
+          >
+            <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 200 } }}>
+              <InputLabel id="rider-filter-user-type">User type</InputLabel>
+              <Select
+                labelId="rider-filter-user-type"
+                label="User type"
+                value={filterUserType}
+                onChange={(e) => setFilterUserType(e.target.value)}
+              >
+                <MenuItem value="all">All types</MenuItem>
+                {userTypeOptions.map((t) => (
+                  <MenuItem key={t} value={t}>
+                    {t}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 200 } }}>
+              <InputLabel id="rider-filter-sessional">Sessional pass</InputLabel>
+              <Select
+                labelId="rider-filter-sessional"
+                label="Sessional pass"
+                value={filterSessional}
+                onChange={(e) => setFilterSessional(e.target.value)}
+              >
+                <MenuItem value="all">Any</MenuItem>
+                <MenuItem value="yes">Yes</MenuItem>
+                <MenuItem value="no">No</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 200 } }}>
+              <InputLabel id="rider-filter-as-plus">AS Plus</InputLabel>
+              <Select
+                labelId="rider-filter-as-plus"
+                label="AS Plus"
+                value={filterAsPlus}
+                onChange={(e) => setFilterAsPlus(e.target.value)}
+              >
+                <MenuItem value="all">Any</MenuItem>
+                <MenuItem value="yes">Yes</MenuItem>
+                <MenuItem value="no">No</MenuItem>
+              </Select>
+            </FormControl>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={handleClearFilters}
+              sx={{ alignSelf: { xs: 'stretch', md: 'center' }, height: 40 }}
+            >
+              Clear search and filters
+            </Button>
+          </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+            Showing {filteredRiders.length} of {riders.length} riders
+          </Typography>
+        </Box>
       </Paper>
 
       <ConfirmDialog
@@ -481,6 +614,46 @@ const Riders = () => {
                 label="AS Plus"
                 sx={{ display: 'block' }}
               />
+              <TextField
+                name="as_plus_date"
+                label="AS Plus start"
+                type="date"
+                fullWidth
+                margin="dense"
+                value={newRider.as_plus_date || ''}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+              />
+              <TextField
+                name="as_plus_end_date"
+                label="AS Plus end"
+                type="date"
+                fullWidth
+                margin="dense"
+                value={newRider.as_plus_end_date || ''}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+              />
+              <TextField
+                name="sessional_pass_end_date"
+                label="Sessional pass end"
+                type="date"
+                fullWidth
+                margin="dense"
+                value={newRider.sessional_pass_end_date || ''}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+              />
+              <TextField
+                name="sessional_plus_date"
+                label="Sessional plus date"
+                type="date"
+                fullWidth
+                margin="dense"
+                value={newRider.sessional_plus_date || ''}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+              />
             </>
           )}
 
@@ -552,36 +725,45 @@ const Riders = () => {
           borderRadius: 2,
           border: '1px solid',
           borderColor: 'divider',
-          overflow: 'hidden',
+          maxHeight: 'min(70vh, 720px)',
+          overflow: 'auto',
         }}
       >
-        <Table sx={{ minWidth: 650 }} size="small">
+        <Table stickyHeader sx={{ minWidth: 1280 }} size="small">
           <TableHead>
             <TableRow
               sx={{
-                bgcolor: 'grey.50',
                 '& .MuiTableCell-head': {
                   color: 'text.secondary',
                   fontWeight: 600,
-                  fontSize: '0.75rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
+                  fontSize: '0.8125rem',
+                  letterSpacing: '0.02em',
                   borderBottom: '1px solid',
                   borderColor: 'divider',
                   py: 1.5,
+                  px: 1.25,
+                  whiteSpace: 'normal',
+                  wordBreak: 'break-word',
+                  verticalAlign: 'bottom',
+                  lineHeight: 1.35,
+                  backgroundColor: 'grey.50',
                 },
               }}
             >
-              <TableCell>ID</TableCell>
-              <TableCell>User ID</TableCell>
-              <TableCell>Name</TableCell>
-              <TableCell>Age</TableCell>
-              <TableCell>Photo</TableCell>
-              <TableCell>Email</TableCell>
-              <TableCell>Type</TableCell>
-              <TableCell>Sessional</TableCell>
-              <TableCell>AS Plus</TableCell>
-              <TableCell align="right">Actions</TableCell>
+              <TableCell sx={{ minWidth: 56 }}>ID</TableCell>
+              <TableCell sx={{ minWidth: 88 }}>User ID</TableCell>
+              <TableCell sx={{ minWidth: 120 }}>Name</TableCell>
+              <TableCell sx={{ minWidth: 52 }}>Age</TableCell>
+              <TableCell sx={{ minWidth: 56 }}>Photo</TableCell>
+              <TableCell sx={{ minWidth: 160 }}>Email</TableCell>
+              <TableCell sx={{ minWidth: 100 }}>User type</TableCell>
+              <TableCell sx={{ minWidth: 108 }}>Sessional pass</TableCell>
+              <TableCell sx={{ minWidth: 80 }}>AS Plus</TableCell>
+              <TableCell sx={{ minWidth: 132 }}>AS Plus start date</TableCell>
+              <TableCell sx={{ minWidth: 128 }}>AS Plus end date</TableCell>
+              <TableCell sx={{ minWidth: 150 }}>Sessional pass end date</TableCell>
+              <TableCell sx={{ minWidth: 142 }}>Sessional plus date</TableCell>
+              <TableCell align="right" sx={{ minWidth: 220 }}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -658,6 +840,18 @@ const Riders = () => {
                     variant={asPlus ? 'filled' : 'outlined'}
                     sx={{ fontWeight: 600 }}
                   />
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
+                  {formatRiderPassDate(rider.as_plus_date)}
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
+                  {formatRiderPassDate(rider.as_plus_end_date)}
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
+                  {formatRiderPassDate(rider.sessional_pass_end_date)}
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>
+                  {formatRiderPassDate(rider.sessional_plus_date)}
                 </TableCell>
                 <TableCell align="right">
                   <Stack direction="row" spacing={0.5} justifyContent="flex-end" flexWrap="wrap" useFlexGap>
