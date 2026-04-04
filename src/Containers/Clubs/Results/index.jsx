@@ -186,7 +186,7 @@ const EventResults = () => {
                         type="link" 
                         danger
                         icon={<DeleteOutlined />}
-                        onClick={() => handleDelete(record.id)}
+                        onClick={() => requestDeleteResult(record.id)}
                     />
                 </>
             )
@@ -245,7 +245,7 @@ const EventResults = () => {
                         type="link" 
                         danger
                         icon={<DeleteOutlined />}
-                        onClick={() => handleDelete(record.id)}
+                        onClick={() => requestDeleteResult(record.id)}
                     />
                 </>
             )
@@ -331,8 +331,7 @@ const EventResults = () => {
         }
     };
 
-    const handleDelete = async (resultId) => {
-        console.log(resultId,'12');
+    const performDeleteResult = async (resultId) => {
         try {
             await deleteResult({ id: resultId });
             message.success('Result deleted successfully');
@@ -340,7 +339,19 @@ const EventResults = () => {
         } catch (error) {
             console.error('Error deleting result:', error);
             message.error('Failed to delete result');
+            throw error;
         }
+    };
+
+    const requestDeleteResult = (resultId) => {
+        Modal.confirm({
+            title: 'Delete result',
+            content: 'Are you sure you want to delete this result? This action cannot be undone.',
+            okText: 'Delete',
+            okType: 'danger',
+            cancelText: 'Cancel',
+            onOk: () => performDeleteResult(resultId),
+        });
     };
 
     const handleAddClick = () => {

@@ -22,6 +22,7 @@ import IconButton from '@mui/material/IconButton';
 import Snackbar from "../../Components/Snackbar";
 import { useNavigate } from 'react-router-dom';
 import { calculateAge } from "../../Utils/helper";
+import ConfirmDialog from "../../Components/ConfirmDialog";
 
 const Horse = () => {
   const navigate = useNavigate();
@@ -43,6 +44,9 @@ const Horse = () => {
   });
   const [isEditing, setIsEditing] = useState(false);
   const [selectedHorse, setSelectedHorse] = useState(null);
+  const [deleteHorseId, setDeleteHorseId] = useState(null);
+  const [deleteHorseDialogOpen, setDeleteHorseDialogOpen] = useState(false);
+  const [deleteHorseLoading, setDeleteHorseLoading] = useState(false);
 
   useEffect(() => {
     getHourse().then((response) => {
@@ -91,11 +95,22 @@ const Horse = () => {
     setOpen(true);
   };
 
-  const handleDelete = async (id) => {
+  const openDeleteHorseConfirm = (id) => {
+    setDeleteHorseId(id);
+    setDeleteHorseDialogOpen(true);
+  };
+
+  const closeDeleteHorseConfirm = () => {
+    if (deleteHorseLoading) return;
+    setDeleteHorseDialogOpen(false);
+    setDeleteHorseId(null);
+  };
+
+  const confirmDeleteHorse = async () => {
+    if (deleteHorseId == null) return;
+    setDeleteHorseLoading(true);
     try {
-      let deletePayload = {
-        id: id
-      }
+      const deletePayload = { id: deleteHorseId };
       const response = await deleteHourse(deletePayload);
       if (response.status === 200) {
         setSnackbar({
@@ -103,7 +118,9 @@ const Horse = () => {
           isOpen: true,
           type: 'success'
         });
-        setHorses(horses.filter(horse => horse.id !== id));
+        setHorses(horses.filter(horse => horse.id !== deleteHorseId));
+        setDeleteHorseDialogOpen(false);
+        setDeleteHorseId(null);
       }
     } catch (error) {
       setSnackbar({
@@ -112,6 +129,8 @@ const Horse = () => {
         type: 'error'
       });
       console.error('Error deleting horse:', error);
+    } finally {
+      setDeleteHorseLoading(false);
     }
   };
 
@@ -172,6 +191,15 @@ const Horse = () => {
 
   return (
     <Box sx={{ p: 3 }}>
+      <ConfirmDialog
+        open={deleteHorseDialogOpen}
+        title="Delete horse"
+        message="Are you sure you want to delete this horse? This action cannot be undone."
+        confirmLabel="Delete"
+        onCancel={closeDeleteHorseConfirm}
+        onConfirm={confirmDeleteHorse}
+        loading={deleteHorseLoading}
+      />
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
@@ -295,7 +323,7 @@ const Horse = () => {
                   <IconButton onClick={() => handleEdit(horse)} color="primary">
                     <EditIcon />
                   </IconButton>
-                  <IconButton onClick={() => handleDelete(horse.id)} color="error">
+                  <IconButton onClick={() => openDeleteHorseConfirm(horse.id)} color="error">
                     <DeleteIcon />
                   </IconButton>
                 </TableCell>

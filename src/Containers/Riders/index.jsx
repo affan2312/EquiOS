@@ -36,6 +36,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { calculateAge } from "../../Utils/helper";
+import ConfirmDialog from "../../Components/ConfirmDialog";
 
 /** API may send boolean, 0/1, or string "true"/"false"; also support camelCase key. */
 function parseSessionalPass(value) {
@@ -94,6 +95,12 @@ const Riders = () => {
     IdtoDelete: '',
     IdtoUpdate: ''
   });
+  const [deleteConfirm, setDeleteConfirm] = useState({
+    open: false,
+    riderId: null,
+    deleteCompleteUser: null,
+  });
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -131,30 +138,42 @@ const Riders = () => {
     handleOpen();
   };
 
-  const handleDelete = (riderId, deleteCompleteUser) => {
-    DeleteUser({ id: riderId, deleteCompleteUser }).then(() => {
-      // Fetch fresh riders data after deletion
-      return getRiders();
-    })
-    .then((response) => {
-      const list = response?.data?.data ?? response?.data;
-      const rows = Array.isArray(list) ? list : [];
-      setRiders(rows);
-      setFilteredRiders(rows);
-      setSnackbar({
-        open: true,
-        message: `Rider successfully deleted ${deleteCompleteUser ? 'with' : 'without'} records`,
-        severity: 'success'
-      });
-    })
-    .catch((error) => {
-      console.error('Error deleting rider:', error);
-      setSnackbar({
-        open: true,
-        message: 'Error deleting rider',
-        severity: 'error'
-      });
-    });
+  const openDeleteRiderConfirm = (riderId, deleteCompleteUser) => {
+    setDeleteConfirm({ open: true, riderId, deleteCompleteUser });
+  };
+
+  const closeDeleteRiderConfirm = () => {
+    if (deleteLoading) return;
+    setDeleteConfirm({ open: false, riderId: null, deleteCompleteUser: null });
+  };
+
+  const confirmDeleteRider = () => {
+    const { riderId, deleteCompleteUser } = deleteConfirm;
+    if (riderId == null) return;
+    setDeleteLoading(true);
+    DeleteUser({ id: riderId, deleteCompleteUser })
+      .then(() => getRiders())
+      .then((response) => {
+        const list = response?.data?.data ?? response?.data;
+        const rows = Array.isArray(list) ? list : [];
+        setRiders(rows);
+        setFilteredRiders(rows);
+        setSnackbar({
+          open: true,
+          message: `Rider successfully deleted ${deleteCompleteUser ? 'with' : 'without'} records`,
+          severity: 'success'
+        });
+        setDeleteConfirm({ open: false, riderId: null, deleteCompleteUser: null });
+      })
+      .catch((error) => {
+        console.error('Error deleting rider:', error);
+        setSnackbar({
+          open: true,
+          message: 'Error deleting rider',
+          severity: 'error'
+        });
+      })
+      .finally(() => setDeleteLoading(false));
   };
 
   const handleOpen = () => setOpen(true);
@@ -343,6 +362,20 @@ const Riders = () => {
           </Stack>
         </Stack>
       </Paper>
+
+      <ConfirmDialog
+        open={deleteConfirm.open}
+        title="Delete rider"
+        message={
+          deleteConfirm.deleteCompleteUser
+            ? 'Delete this rider and all associated records? This cannot be undone.'
+            : 'Delete this rider without removing historical records? This cannot be undone.'
+        }
+        confirmLabel="Delete"
+        onCancel={closeDeleteRiderConfirm}
+        onConfirm={confirmDeleteRider}
+        loading={deleteLoading}
+      />
 
       <Dialog open={migrateDialogOpen} onClose={handleMigrateClose}>
         <DialogTitle>Migrate User Result</DialogTitle>
@@ -641,7 +674,7 @@ const Riders = () => {
                       variant="outlined"
                       color="error"
                       size="small"
-                      onClick={() => handleDelete(rider.id, true)}
+                      onClick={() => openDeleteRiderConfirm(rider.id, true)}
                     >
                       With records
                     </Button>
@@ -649,7 +682,7 @@ const Riders = () => {
                       variant="outlined"
                       color="warning"
                       size="small"
-                      onClick={() => handleDelete(rider.id, false)}
+                      onClick={() => openDeleteRiderConfirm(rider.id, false)}
                     >
                       Without
                     </Button>

@@ -32,6 +32,7 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import TrophyIcon from '@mui/icons-material/EmojiEvents';
+import ConfirmDialog from '../../../Components/ConfirmDialog';
 
 function parseSessionalPass(value) {
   if (value === true || value === 1) return true;
@@ -82,6 +83,14 @@ const ClubDetails = () => {
         type: ''
     });
     const [editingChampion, setEditingChampion] = useState(null);
+
+    const [deleteTarget, setDeleteTarget] = useState({
+        open: false,
+        kind: null,
+        event: null,
+        championId: null,
+    });
+    const [deleteLoading, setDeleteLoading] = useState(false);
 
     const getEmptyEventForm = () => ({
         event_name: '',
@@ -177,15 +186,46 @@ const ClubDetails = () => {
         }
     };
 
-    const handleDeleteClick = async (event, e) => {
+    const openDeleteEventConfirm = (event, e) => {
         e.stopPropagation();
+        setDeleteTarget({
+            open: true,
+            kind: 'event',
+            event,
+            championId: null,
+        });
+    };
+
+    const openDeleteChampionConfirm = (championId) => {
+        setDeleteTarget({
+            open: true,
+            kind: 'champion',
+            event: null,
+            championId,
+        });
+    };
+
+    const closeDeleteConfirm = () => {
+        if (deleteLoading) return;
+        setDeleteTarget({ open: false, kind: null, event: null, championId: null });
+    };
+
+    const confirmDelete = async () => {
+        setDeleteLoading(true);
         try {
-            await deleteEvent({ id: event.id });
-            // Refresh events list after deletion
-            const response = await getClubEvents(id);
-            setEvents(response.data.data);
+            if (deleteTarget.kind === 'event' && deleteTarget.event) {
+                await deleteEvent({ id: deleteTarget.event.id });
+                const response = await getClubEvents(id);
+                setEvents(response.data.data);
+            } else if (deleteTarget.kind === 'champion' && deleteTarget.championId != null) {
+                await deleteChampion(deleteTarget.championId);
+                await fetchChampions();
+            }
+            setDeleteTarget({ open: false, kind: null, event: null, championId: null });
         } catch (error) {
-            console.error('Failed to delete event:', error);
+            console.error('Failed to delete:', error);
+        } finally {
+            setDeleteLoading(false);
         }
     };
 
@@ -237,22 +277,29 @@ const ClubDetails = () => {
         }
     };
 
-    const handleChampionDelete = async (championId) => {
-        try {
-            await deleteChampion(championId);
-            await fetchChampions();
-        } catch (error) {
-            console.error('Failed to delete champion:', error);
-        }
-    };
-
     const getRiderName = (riderId) => {
         const rider = riders.find(r => r.id === riderId);
         return rider ? rider.name : 'Unknown Rider';
     };
 
+    const deleteDialogMessage =
+        deleteTarget.kind === 'event'
+            ? 'Are you sure you want to delete this event? This action cannot be undone.'
+            : deleteTarget.kind === 'champion'
+              ? 'Are you sure you want to remove this champion? This action cannot be undone.'
+              : 'This action cannot be undone.';
+
     return (
         <Box sx={{ p: 3 }}>
+            <ConfirmDialog
+                open={deleteTarget.open}
+                title={deleteTarget.kind === 'champion' ? 'Remove champion' : 'Delete event'}
+                message={deleteDialogMessage}
+                confirmLabel="Delete"
+                onCancel={closeDeleteConfirm}
+                onConfirm={confirmDelete}
+                loading={deleteLoading}
+            />
             {/* Champions Section */}
             {champion_available === 'true' && (
                 <>
@@ -304,7 +351,7 @@ const ClubDetails = () => {
                                             <IconButton
                                                 size="small"
                                                 color="error"
-                                                onClick={() => handleChampionDelete(champion.id)}
+                                                onClick={() => openDeleteChampionConfirm(champion.id)}
                                             >
                                                 <DeleteIcon />
                                             </IconButton>
@@ -390,7 +437,7 @@ const ClubDetails = () => {
                                 <IconButton
                                     size="small"
                                     color="error"
-                                    onClick={(e) => handleDeleteClick(event, e)}
+                                    onClick={(e) => openDeleteEventConfirm(event, e)}
                                 >
                                     <DeleteIcon />
                                 </IconButton>
@@ -522,7 +569,7 @@ const ClubDetails = () => {
                                 <IconButton
                                     size="small"
                                     color="error"
-                                    onClick={(e) => handleDeleteClick(event, e)}
+                                    onClick={(e) => openDeleteEventConfirm(event, e)}
                                 >
                                     <DeleteIcon />
                                 </IconButton>

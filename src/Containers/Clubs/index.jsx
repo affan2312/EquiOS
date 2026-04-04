@@ -21,6 +21,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from '@mui/icons-material/Delete';
+import ConfirmDialog from '../../Components/ConfirmDialog';
 
 const Clubs = () => {
   const [clubs, setClubs] = useState([]);
@@ -38,6 +39,9 @@ const Clubs = () => {
     champion_available: false
   });
   const [editingClub, setEditingClub] = useState(null);
+  const [deleteClubId, setDeleteClubId] = useState(null);
+  const [deleteClubDialogOpen, setDeleteClubDialogOpen] = useState(false);
+  const [deleteClubLoading, setDeleteClubLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -173,12 +177,29 @@ const Clubs = () => {
     }
   };
 
-  const handleDelete = async (clubId) => {
+  const openDeleteClubConfirm = (clubId) => {
+    setDeleteClubId(clubId);
+    setDeleteClubDialogOpen(true);
+  };
+
+  const closeDeleteClubConfirm = () => {
+    if (deleteClubLoading) return;
+    setDeleteClubDialogOpen(false);
+    setDeleteClubId(null);
+  };
+
+  const confirmDeleteClub = async () => {
+    if (deleteClubId == null) return;
+    setDeleteClubLoading(true);
     try {
-      await deleteClub({id:clubId});
-      setClubs(clubs.filter(club => club.id !== clubId));
+      await deleteClub({ id: deleteClubId });
+      setClubs(clubs.filter(club => club.id !== deleteClubId));
+      setDeleteClubDialogOpen(false);
+      setDeleteClubId(null);
     } catch (error) {
       console.error('Error deleting club:', error);
+    } finally {
+      setDeleteClubLoading(false);
     }
   };
 
@@ -196,6 +217,15 @@ const Clubs = () => {
 
   return (
     <Box sx={{ p: 3 }}>
+      <ConfirmDialog
+        open={deleteClubDialogOpen}
+        title="Delete club"
+        message="Are you sure you want to delete this club? This action cannot be undone."
+        confirmLabel="Delete"
+        onCancel={closeDeleteClubConfirm}
+        onConfirm={confirmDeleteClub}
+        loading={deleteClubLoading}
+      />
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
@@ -477,7 +507,7 @@ const Clubs = () => {
                         Edit
                       </Button>
                       <IconButton 
-                        onClick={() => handleDelete(club.id)}
+                        onClick={() => openDeleteClubConfirm(club.id)}
                         size="small"
                         color="error"
                       >

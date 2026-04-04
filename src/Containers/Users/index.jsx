@@ -24,6 +24,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import EditIcon from '@mui/icons-material/Edit';
 import CircularProgress from '@mui/material/CircularProgress';
 import Backdrop from '@mui/material/Backdrop';
+import ConfirmDialog from '../../Components/ConfirmDialog';
 
 const Users = () => {
     const [users, setUsers] = useState([]);
@@ -47,6 +48,8 @@ const Users = () => {
     });
     const [loading, setLoading] = useState(false);
     const [pageLoading, setPageLoading] = useState(true);
+    const [deleteUserId, setDeleteUserId] = useState(null);
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     
     const showSnackbar = (message, severity = 'success') => {
         setSnackbar({
@@ -74,11 +77,25 @@ const Users = () => {
         fetchUsers();
     }, []);
 
-    const handleDelete = async (userId) => {
+    const openDeleteUserConfirm = (userId) => {
+        setDeleteUserId(userId);
+        setDeleteDialogOpen(true);
+    };
+
+    const closeDeleteUserConfirm = () => {
+        if (loading) return;
+        setDeleteDialogOpen(false);
+        setDeleteUserId(null);
+    };
+
+    const confirmDeleteUser = async () => {
+        if (deleteUserId == null) return;
         setLoading(true);
         try {
-            await deleteRider(userId);
+            await deleteRider(deleteUserId);
             showSnackbar('User deleted successfully');
+            setDeleteDialogOpen(false);
+            setDeleteUserId(null);
             fetchUsers();
         } catch (error) {
             console.error('Error deleting user:', error);
@@ -217,6 +234,16 @@ const Users = () => {
                     sx={{ width: '300px' }}
                 />
             </div>
+
+            <ConfirmDialog
+                open={deleteDialogOpen}
+                title="Delete user"
+                message="Are you sure you want to delete this user? This action cannot be undone."
+                confirmLabel="Delete"
+                onCancel={closeDeleteUserConfirm}
+                onConfirm={confirmDeleteUser}
+                loading={loading}
+            />
 
             <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
                 <DialogTitle>{isEditing ? 'Edit User' : 'User Details'}</DialogTitle>
@@ -359,7 +386,7 @@ const Users = () => {
                                                 </Button>
                                             )}
                                             <IconButton 
-                                                onClick={() => handleDelete(user.id)}
+                                                onClick={() => openDeleteUserConfirm(user.id)}
                                                 color="error"
                                                 size="small"
                                                 disabled={loading}

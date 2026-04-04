@@ -25,6 +25,7 @@ import {
   getVideoAnalyticsByUser,
   deleteVideoAnalytics
 } from "../../Utils/apiServices";
+import ConfirmDialog from "../../Components/ConfirmDialog";
 
 const VideoAnalytics = () => {
   const [videoAnalytics, setVideoAnalytics] = useState([]);
@@ -33,6 +34,7 @@ const VideoAnalytics = () => {
   const [open, setOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedAnalyticId, setSelectedAnalyticId] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
@@ -163,11 +165,14 @@ const VideoAnalytics = () => {
   };
 
   const handleDeleteClose = () => {
+    if (deleteLoading) return;
     setDeleteDialogOpen(false);
     setSelectedAnalyticId(null);
   };
 
   const handleDeleteConfirm = async () => {
+    if (selectedAnalyticId == null) return;
+    setDeleteLoading(true);
     try {
       await deleteVideoAnalytics(selectedAnalyticId);
       setSnackbar({
@@ -176,7 +181,8 @@ const VideoAnalytics = () => {
         severity: 'success'
       });
       fetchAllAnalytics();
-      handleDeleteClose();
+      setDeleteDialogOpen(false);
+      setSelectedAnalyticId(null);
     } catch (error) {
       console.error('Error deleting video analytics:', error);
       setSnackbar({
@@ -184,6 +190,8 @@ const VideoAnalytics = () => {
         message: 'Error deleting video analytics',
         severity: 'error'
       });
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -280,22 +288,15 @@ const VideoAnalytics = () => {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={deleteDialogOpen} onClose={handleDeleteClose}>
-        <DialogTitle>Confirm Delete</DialogTitle>
-        <DialogContent>
-          Are you sure you want to delete this video analytics record?
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDeleteClose}>Cancel</Button>
-          <Button 
-            onClick={handleDeleteConfirm} 
-            variant="contained"
-            color="error"
-          >
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        title="Confirm delete"
+        message="Are you sure you want to delete this video analytics record?"
+        confirmLabel="Delete"
+        onCancel={handleDeleteClose}
+        onConfirm={handleDeleteConfirm}
+        loading={deleteLoading}
+      />
 
       <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
         <Table sx={{ minWidth: 650 }}>

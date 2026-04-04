@@ -4,6 +4,7 @@ import { getEventCategory, createEventCategory, updateEventCategory,deleteEventC
 import Modal from '../../../Components/Modal';
 import Button from '../../../Components/Button';
 import Snackbar from '../../../Components/Snackbar';
+import ConfirmDialog from '../../../Components/ConfirmDialog';
 
 const Category = () => {
     const [category, setCategory] = useState(null);
@@ -20,6 +21,9 @@ const Category = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const videoUrl = location.state?.videoUrl;
+    const [deleteCategoryId, setDeleteCategoryId] = useState(null);
+    const [deleteCategoryDialogOpen, setDeleteCategoryDialogOpen] = useState(false);
+    const [deleteCategoryLoading, setDeleteCategoryLoading] = useState(false);
 
     const fetchCategory = async () => {
         try {
@@ -141,12 +145,27 @@ const Category = () => {
         setIsModalOpen(true);
     };
 
-    const handleDelete = async (id, e) => {
+    const openDeleteCategoryConfirm = (categoryId, e) => {
         e.stopPropagation();
+        setDeleteCategoryId(categoryId);
+        setDeleteCategoryDialogOpen(true);
+    };
+
+    const closeDeleteCategoryConfirm = () => {
+        if (deleteCategoryLoading) return;
+        setDeleteCategoryDialogOpen(false);
+        setDeleteCategoryId(null);
+    };
+
+    const confirmDeleteCategory = async () => {
+        if (deleteCategoryId == null) return;
+        setDeleteCategoryLoading(true);
         try {
-            const response = await deleteEventCategory({ id: id });
+            const response = await deleteEventCategory({ id: deleteCategoryId });
             if (response.status === 200) {
                 setShowSnackbar(true);
+                setDeleteCategoryDialogOpen(false);
+                setDeleteCategoryId(null);
                 await fetchCategory();
                 setTimeout(() => {
                     setShowSnackbar(false);
@@ -154,6 +173,8 @@ const Category = () => {
             }
         } catch (error) {
             console.error('Error deleting category:', error);
+        } finally {
+            setDeleteCategoryLoading(false);
         }
     };
 
@@ -165,6 +186,15 @@ const Category = () => {
             msUserSelect: 'none',
             padding: '24px'
         }}>
+            <ConfirmDialog
+                open={deleteCategoryDialogOpen}
+                title="Delete category"
+                message="Are you sure you want to delete this category? This action cannot be undone."
+                confirmLabel="Delete"
+                onCancel={closeDeleteCategoryConfirm}
+                onConfirm={confirmDeleteCategory}
+                loading={deleteCategoryLoading}
+            />
             {videoUrl && (
                 <div style={{ 
                     marginTop: '2rem',
@@ -400,7 +430,7 @@ const Category = () => {
                                     </Button>
                                     <Button
                                         variant="danger"
-                                        onClick={(e) => handleDelete(item.id, e)}
+                                        onClick={(e) => openDeleteCategoryConfirm(item.id, e)}
                                         startIcon={
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
                                                 strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

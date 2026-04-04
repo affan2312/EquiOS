@@ -8,6 +8,7 @@ import {
   deleteMarketPlace, 
   updateMarketPlace 
 } from '../../Utils/apiServices';
+import ConfirmDialog from '../../Components/ConfirmDialog';
 
 const MarketPlace = () => {
   const [marketplaceItems, setMarketplaceItems] = useState([]);
@@ -17,6 +18,9 @@ const MarketPlace = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [snackbar, setSnackbar] = useState({ isOpen: false, message: '', type: 'success' });
+  const [deleteListingId, setDeleteListingId] = useState(null);
+  const [deleteListingDialogOpen, setDeleteListingDialogOpen] = useState(false);
+  const [deleteListingLoading, setDeleteListingLoading] = useState(false);
   
   // Form state for create/edit
   const [formData, setFormData] = useState({
@@ -138,18 +142,32 @@ const MarketPlace = () => {
     }
   };
 
-  // Delete marketplace item
-  const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this item?')) {
-      try {
-        const response = await deleteMarketPlace(id);
-        if (response.data.success) {
-          showSnackbar('Marketplace item deleted successfully', 'success');
-          fetchMarketplaceItems();
-        }
-      } catch (error) {
-        showSnackbar('Failed to delete marketplace item', 'error');
+  const openDeleteListingConfirm = (id) => {
+    setDeleteListingId(id);
+    setDeleteListingDialogOpen(true);
+  };
+
+  const closeDeleteListingConfirm = () => {
+    if (deleteListingLoading) return;
+    setDeleteListingDialogOpen(false);
+    setDeleteListingId(null);
+  };
+
+  const confirmDeleteListing = async () => {
+    if (deleteListingId == null) return;
+    setDeleteListingLoading(true);
+    try {
+      const response = await deleteMarketPlace(deleteListingId);
+      if (response.data.success) {
+        showSnackbar('Marketplace item deleted successfully', 'success');
+        setDeleteListingDialogOpen(false);
+        setDeleteListingId(null);
+        fetchMarketplaceItems();
       }
+    } catch (error) {
+      showSnackbar('Failed to delete marketplace item', 'error');
+    } finally {
+      setDeleteListingLoading(false);
     }
   };
 
@@ -254,6 +272,15 @@ const MarketPlace = () => {
       backgroundColor: '#f9fafb',
       minHeight: '100vh'
     }}>
+      <ConfirmDialog
+        open={deleteListingDialogOpen}
+        title="Delete marketplace listing"
+        message="Are you sure you want to delete this listing? This action cannot be undone."
+        confirmLabel="Delete"
+        onCancel={closeDeleteListingConfirm}
+        onConfirm={confirmDeleteListing}
+        loading={deleteListingLoading}
+      />
       {/* Header Section */}
       <div style={{ 
         display: 'flex', 
@@ -570,7 +597,7 @@ const MarketPlace = () => {
                           ✏️ Edit
                         </button>
                         <button 
-                          onClick={() => handleDelete(item.id)}
+                          onClick={() => openDeleteListingConfirm(item.id)}
                           style={{ 
                             padding: '6px 12px', 
                             fontSize: '12px',

@@ -18,6 +18,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { getCalendar, createCalendar } from '../../Utils/apiServices';
+import ConfirmDialog from '../../Components/ConfirmDialog';
 
 const Calendar = () => {
   const [events, setEvents] = useState([]);
@@ -32,6 +33,8 @@ const Calendar = () => {
     description: '',
     venue: ''
   });
+  const [deleteCalendarConfirmOpen, setDeleteCalendarConfirmOpen] = useState(false);
+  const [deleteCalendarLoading, setDeleteCalendarLoading] = useState(false);
 
   useEffect(() => {
     getCalendar().then((response) => {
@@ -51,6 +54,7 @@ const Calendar = () => {
   const handleEditClose = () => {
     setEditOpen(false);
     setSelectedEvent(null);
+    setDeleteCalendarConfirmOpen(false);
   };
 
   const handleEditSubmit = async () => {
@@ -97,21 +101,30 @@ const Calendar = () => {
     }
   };
 
-  const handleDelete = async () => {
-    console.log('123',selectedEvent?.id);
+  const openDeleteCalendarConfirm = () => {
+    if (!selectedEvent?.id) return;
+    setDeleteCalendarConfirmOpen(true);
+  };
+
+  const closeDeleteCalendarConfirm = () => {
+    if (deleteCalendarLoading) return;
+    setDeleteCalendarConfirmOpen(false);
+  };
+
+  const confirmDeleteCalendar = async () => {
+    if (!selectedEvent?.id) return;
+    setDeleteCalendarLoading(true);
     try {
-      if (!selectedEvent?.id) {
-        console.error('No event ID found');
-        return;
-      }
-      
       const response = await deleteCalendar(selectedEvent.id);
       if (response.data.success) {
         setEvents(events.filter(event => event.id !== selectedEvent.id));
+        setDeleteCalendarConfirmOpen(false);
         handleEditClose();
       }
     } catch (error) {
       console.error('Error deleting event:', error);
+    } finally {
+      setDeleteCalendarLoading(false);
     }
   };
 
@@ -131,6 +144,15 @@ const Calendar = () => {
 
   return (
     <Box sx={{ p: 3 }}>
+      <ConfirmDialog
+        open={deleteCalendarConfirmOpen}
+        title="Delete calendar event"
+        message="Are you sure you want to delete this event? This action cannot be undone."
+        confirmLabel="Delete"
+        onCancel={closeDeleteCalendarConfirm}
+        onConfirm={confirmDeleteCalendar}
+        loading={deleteCalendarLoading}
+      />
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
@@ -241,7 +263,7 @@ const Calendar = () => {
         </DialogContent>
         <DialogActions>
           <Button 
-            onClick={handleDelete} 
+            onClick={openDeleteCalendarConfirm} 
             variant="contained" 
             color="error"
           >
