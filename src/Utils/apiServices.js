@@ -326,6 +326,26 @@ const deleteVideoAnalytics = async (id) => {
   return response;
 };
 
+const getUserPoints = async () => {
+  const response = await axios.get(`${backUrl}/points/get_user_points`);
+  return response;
+};
+
+const createSessionPass = async (data) => {
+  const response = await axios.post(`${backUrl}/session_pass/create_session_pass`, data);
+  return response;
+};
+
+const updateSessionPass = async (data) => {
+  const response = await axios.put(`${backUrl}/session_pass/update_session_pass`, data);
+  return response;
+};
+
+const deleteSessionPass = async (id) => {
+  const response = await axios.delete(`${backUrl}/session_pass/delete_session_pass?id=${id}`);
+  return response;
+};
+
 export {
   adminLogin,
   DeleteUser,
@@ -382,5 +402,9 @@ export {
   getAllVideoAnalytics,
   createVideoAnalytics,
   getVideoAnalyticsByUser,
-  deleteVideoAnalytics
+  deleteVideoAnalytics,
+  getUserPoints,
+  createSessionPass,
+  updateSessionPass,
+  deleteSessionPass
 };

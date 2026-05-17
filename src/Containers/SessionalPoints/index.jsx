@@ -1,0 +1,469 @@
+import { useState, useEffect, useMemo } from 'react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Box,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Snackbar,
+  Alert,
+  IconButton,
+  Typography,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Chip,
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import {
+  getUserPoints,
+  getRiders,
+  createSessionPass,
+  updateSessionPass,
+  deleteSessionPass,
+} from '../../Utils/apiServices';
+import ConfirmDialog from '../../Components/ConfirmDialog';
+
+const flattenCategoriesToRiders = (data) => {
+  if (!data?.categories) return [];
+  return data.categories.flatMap((cat) =>
+    (cat.riders || []).map((rider) => ({
+      ...rider,
+      category: cat.category,
+      category_total_points: cat.total_points,
+    }))
+  );
+};
+
+const SessionalPoints = () => {
+  const [year, setYear] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [riders, setRiders] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deletePassId, setDeletePassId] = useState('');
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success',
+  });
+  const [formData, setFormData] = useState({
+    id: '',
+    rider_id: '',
+    point: '',
+  });
+
+  const tableRows = useMemo(() => flattenCategoriesToRiders({ categories }), [categories]);
+
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.toLowerCase().trim();
+    if (!term) return tableRows;
+    return tableRows.filter(
+      (row) =>
+        (row.rider_name?.toLowerCase() || '').includes(term) ||
+        (row.rider_id?.toString() || '').includes(term) ||
+        (row.category?.toLowerCase() || '').includes(term) ||
+        (row.age_group?.toLowerCase() || '').includes(term)
+    );
+  }, [tableRows, searchTerm]);
+
+  const fetchPoints = async () => {
+    setLoading(true);
+    try {
+      const response = await getUserPoints();
+      if (response.data?.success) {
+        const { year: y, categories: cats } = response.data.data || {};
+        setYear(y);
+        setCategories(cats || []);
+      }
+    } catch (error) {
+      console.error('Error fetching user points:', error);
+      setSnackbar({
+        open: true,
+        message: 'Failed to load sessional points',
+        severity: 'error',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchRiders = async () => {
+    try {
+      const response = await getRiders();
+      setRiders(response.data?.data || []);
+    } catch (error) {
+      console.error('Error fetching riders:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchPoints();
+    fetchRiders();
+  }, []);
+
+  const resetForm = () => {
+    setFormData({ id: '', rider_id: '', point: '' });
+    setIsEditing(false);
+  };
+
+  const handleOpenCreate = () => {
+    resetForm();
+    setOpen(true);
+  };
+
+  const handleOpenEdit = (row) => {
+    setFormData({
+      id: '',
+      rider_id: row.rider_id?.toString() || '',
+      point: row.total_points?.toString() || '',
+    });
+    setIsEditing(true);
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+    resetForm();
+  };
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.rider_id || formData.point === '') {
+      setSnackbar({
+        open: true,
+        message: 'Please select a rider and enter points',
+        severity: 'warning',
+      });
+      return;
+    }
+
+    if (isEditing && !formData.id) {
+      setSnackbar({
+        open: true,
+        message: 'Session pass ID is required to update a record',
+        severity: 'warning',
+      });
+      return;
+    }
+
+    try {
+      const payload = {
+        rider_id: formData.rider_id.toString(),
+        point: Number(formData.point),
+      };
+
+      if (isEditing) {
+        const response = await updateSessionPass({
+          ...payload,
+          id: Number(formData.id),
+        });
+        if (response.data?.success) {
+          setSnackbar({
+            open: true,
+            message: 'Session pass updated successfully',
+            severity: 'success',
+          });
+          await fetchPoints();
+          handleClose();
+        }
+      } else {
+        const response = await createSessionPass(payload);
+        if (response.data?.success) {
+          const createdId = response.data?.data?.id;
+          setSnackbar({
+            open: true,
+            message: createdId
+              ? `Session pass created (ID: ${createdId})`
+              : 'Session pass created successfully',
+            severity: 'success',
+          });
+          await fetchPoints();
+          handleClose();
+        }
+      }
+    } catch (error) {
+      console.error('Error saving session pass:', error);
+      setSnackbar({
+        open: true,
+        message: error.response?.data?.message || 'Failed to save session pass',
+        severity: 'error',
+      });
+    }
+  };
+
+  const openDeleteConfirm = () => {
+    setDeletePassId('');
+    setDeleteDialogOpen(true);
+  };
+
+  const closeDeleteConfirm = () => {
+    if (deleteLoading) return;
+    setDeleteDialogOpen(false);
+    setDeletePassId('');
+  };
+
+  const confirmDelete = async () => {
+    if (!deletePassId) {
+      setSnackbar({
+        open: true,
+        message: 'Please enter the session pass ID to delete',
+        severity: 'warning',
+      });
+      return;
+    }
+
+    setDeleteLoading(true);
+    try {
+      const response = await deleteSessionPass(deletePassId);
+      if (response.data?.success) {
+        setSnackbar({
+          open: true,
+          message: 'Session pass deleted successfully',
+          severity: 'success',
+        });
+        await fetchPoints();
+        setDeleteDialogOpen(false);
+        setDeletePassId('');
+      }
+    } catch (error) {
+      console.error('Error deleting session pass:', error);
+      setSnackbar({
+        open: true,
+        message: error.response?.data?.message || 'Failed to delete session pass',
+        severity: 'error',
+      });
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  return (
+    <Box sx={{ p: 3 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 2,
+          mb: 3,
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+          <TextField
+            placeholder="Search riders..."
+            variant="outlined"
+            size="small"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            sx={{ width: 300 }}
+          />
+          {year != null && (
+            <Chip label={`Year ${year}`} color="primary" variant="outlined" />
+          )}
+        </Box>
+        <Button variant="contained" onClick={handleOpenCreate}>
+          Add Session Pass
+        </Button>
+      </Box>
+
+      {categories.length > 0 && (
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
+          {categories.map((cat) => (
+            <Chip
+              key={cat.category}
+              label={`${cat.category}: ${cat.total_points ?? 0} pts`}
+              size="small"
+              variant="outlined"
+            />
+          ))}
+        </Box>
+      )}
+
+      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+        <DialogTitle>{isEditing ? 'Update Session Pass' : 'Create Session Pass'}</DialogTitle>
+        <DialogContent>
+          {isEditing && (
+            <TextField
+              name="id"
+              label="Session Pass ID"
+              fullWidth
+              margin="dense"
+              type="number"
+              value={formData.id}
+              onChange={handleFormChange}
+              required
+              helperText="Required for update — use the ID from when the pass was created"
+            />
+          )}
+          <FormControl fullWidth margin="dense" required>
+            <InputLabel id="sessional-rider-label">Rider</InputLabel>
+            <Select
+              labelId="sessional-rider-label"
+              name="rider_id"
+              value={formData.rider_id}
+              label="Rider"
+              onChange={handleFormChange}
+            >
+              {riders.map((rider) => (
+                <MenuItem key={rider.id} value={rider.id?.toString()}>
+                  {rider.name} ({rider.user_id || rider.id})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <TextField
+            name="point"
+            label="Points"
+            type="number"
+            fullWidth
+            margin="dense"
+            value={formData.point}
+            onChange={handleFormChange}
+            required
+            inputProps={{ min: 0 }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>Cancel</Button>
+          <Button onClick={handleSubmit} variant="contained">
+            {isEditing ? 'Update' : 'Create'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        title="Delete session pass"
+        message={
+          <Box sx={{ pt: 1 }}>
+            <Typography variant="body2" sx={{ mb: 2 }}>
+              Enter the session pass record ID to delete. This cannot be undone.
+            </Typography>
+            <TextField
+              label="Session Pass ID"
+              type="number"
+              fullWidth
+              size="small"
+              value={deletePassId}
+              onChange={(e) => setDeletePassId(e.target.value)}
+              autoFocus
+            />
+          </Box>
+        }
+        confirmLabel="Delete"
+        onCancel={closeDeleteConfirm}
+        onConfirm={confirmDelete}
+        loading={deleteLoading}
+      />
+
+      <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
+        <Table sx={{ minWidth: 650 }}>
+          <TableHead>
+            <TableRow sx={{ backgroundColor: 'primary.main' }}>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Rider ID</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Rider Name</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>DOB</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Category</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age Group</TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }} align="right">
+                Total Points
+              </TableCell>
+              <TableCell sx={{ color: 'white', fontWeight: 'bold' }} align="center">
+                Actions
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
+                  Loading...
+                </TableCell>
+              </TableRow>
+            ) : filteredRows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
+                  No riders with sessional points found
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredRows.map((row) => (
+                <TableRow
+                  key={`${row.rider_id}-${row.category}`}
+                  sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                >
+                  <TableCell>{row.rider_id}</TableCell>
+                  <TableCell>{row.rider_name?.trim()}</TableCell>
+                  <TableCell>{row.dob || '—'}</TableCell>
+                  <TableCell>{row.age ?? '—'}</TableCell>
+                  <TableCell>{row.category}</TableCell>
+                  <TableCell>{row.age_group}</TableCell>
+                  <TableCell align="right">
+                    <Chip label={row.total_points ?? 0} color="primary" size="small" />
+                  </TableCell>
+                  <TableCell align="center">
+                    <IconButton
+                      onClick={() => handleOpenEdit(row)}
+                      color="primary"
+                      size="small"
+                      aria-label="Edit session pass"
+                    >
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton
+                      onClick={openDeleteConfirm}
+                      color="error"
+                      size="small"
+                      aria-label="Delete session pass"
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+          severity={snackbar.severity}
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+};
+
+export default SessionalPoints;

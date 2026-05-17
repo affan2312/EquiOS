@@ -23,6 +23,7 @@ import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
 import PaymentOutlinedIcon from '@mui/icons-material/PaymentOutlined';
 import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
+import StarsOutlinedIcon from '@mui/icons-material/StarsOutlined';
 
 const EXPANDED_W = 260;
 const COLLAPSED_W = 76;
@@ -38,6 +39,7 @@ const navItems = [
   { to: '/analytics', label: 'Analytics', icon: AnalyticsOutlinedIcon },
   { to: '/transactions', label: 'Transactions', icon: PaymentOutlinedIcon },
   { to: '/video-analytics', label: 'Video Analytics', icon: VideocamOutlinedIcon },
+  { to: '/sessional-points', label: 'Sessional Points', icon: StarsOutlinedIcon },
 ];
 
 function pathMatches(pathname, to) {
@@ -51,6 +53,7 @@ function pathMatches(pathname, to) {
   if (to === '/analytics' && pathname.startsWith('/analytics')) return true;
   if (to === '/transactions' && pathname.startsWith('/transactions')) return true;
   if (to === '/video-analytics' && pathname.startsWith('/video-analytics')) return true;
+  if (to === '/sessional-points' && pathname.startsWith('/sessional-points')) return true;
   return pathname === to;
 }
 

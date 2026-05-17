@@ -18,6 +18,7 @@ import Dashboard from '../Dashboard';
 import Analytics from '../Analytics';
 import Transactions from '../Transactions';
 import VideoAnalytics from '../VideoAnalytics';
+import SessionalPoints from '../SessionalPoints';
 
 function getPageTitle(pathname) {
   if (pathname.startsWith('/riders')) return 'Riders';
@@ -30,6 +31,7 @@ function getPageTitle(pathname) {
   if (pathname.startsWith('/analytics')) return 'Analytics';
   if (pathname.startsWith('/transactions')) return 'Transactions';
   if (pathname.startsWith('/video-analytics')) return 'Video Analytics';
+  if (pathname.startsWith('/sessional-points')) return 'Sessional Points';
   return 'Equios Admin';
 }
 
@@ -143,6 +145,7 @@ const MainLayout = () => {
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/transactions" element={<Transactions />} />
               <Route path="/video-analytics" element={<VideoAnalytics />} />
+              <Route path="/sessional-points" element={<SessionalPoints />} />
             </Routes>
           </Container>
         </Box>
