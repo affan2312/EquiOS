@@ -16,7 +16,10 @@ import {
   IconButton,
   Tooltip,
   Button,
-  Alert
+  Alert,
+  Stack,
+  ToggleButtonGroup,
+  ToggleButton,
 } from '@mui/material';
 import {
   Refresh,
@@ -29,6 +32,7 @@ import './Transactions.css';
 
 const Transactions = () => {
   const [transactions, setTransactions] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -86,6 +90,12 @@ const Transactions = () => {
     });
   };
 
+  const filteredTransactions = statusFilter === 'ALL'
+    ? transactions
+    : transactions.filter(t => t.status?.toUpperCase() === statusFilter);
+
+  const countByStatus = (s) => transactions.filter(t => t.status?.toUpperCase() === s).length;
+
   const getTransactionIcon = (status) => {
     switch (status?.toUpperCase()) {
       case 'PENDING':
@@ -103,26 +113,111 @@ const Transactions = () => {
 
 
   return (
-    <Box sx={{ p: 3 }} className="transactions-container">
-      <Box display="flex" alignItems="center" sx={{ mb: 3 }}>
-        <Receipt sx={{ fontSize: 40, mr: 2, color: 'white' }} />
-        <Typography variant="h4" sx={{ color: 'white' }}>Transactions</Typography>
+    <Box className="transactions-container">
+      <Box
+        sx={{
+          mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #ef4444 0%, #f97316 50%, #eab308 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(239,68,68,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>💳 Transactions</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>Complete payment history and transaction records</Typography>
+        </Box>
+        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+          <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{transactions.length}</Typography>
+          <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Records</Typography>
+        </Box>
       </Box>
 
       {/* Controls */}
       <Card sx={{ mb: 3 }} className="transactions-card">
         <CardContent>
-          <Box display="flex" justifyContent="space-between" alignItems="center">
-            <Typography variant="h6">Transaction History</Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between">
+            <Box>
+              <Typography variant="h6" sx={{ mb: 1.5 }}>Transaction History</Typography>
+              <ToggleButtonGroup
+                value={statusFilter}
+                exclusive
+                onChange={(_, val) => { if (val !== null) setStatusFilter(val); }}
+                size="small"
+                sx={{
+                  '& .MuiToggleButton-root': {
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    fontSize: '0.8rem',
+                    px: 2,
+                    borderRadius: '20px !important',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    mx: 0.5,
+                    '&.Mui-selected': { color: '#fff' },
+                  },
+                  '& .MuiToggleButtonGroup-grouped': {
+                    borderRadius: '20px !important',
+                    border: '1px solid !important',
+                    borderColor: 'divider !important',
+                  },
+                }}
+              >
+                <ToggleButton
+                  value="ALL"
+                  sx={{ '&.Mui-selected': { bgcolor: '#6366f1', borderColor: '#6366f1 !important', '&:hover': { bgcolor: '#4f46e5' } } }}
+                >
+                  All&nbsp;<Chip label={transactions.length} size="small" sx={{ height: 18, fontSize: '0.7rem', bgcolor: 'rgba(0,0,0,0.08)', pointerEvents: 'none' }} />
+                </ToggleButton>
+                <ToggleButton
+                  value="SUCCESS"
+                  sx={{ '&.Mui-selected': { bgcolor: '#10b981', borderColor: '#10b981 !important', '&:hover': { bgcolor: '#059669' } } }}
+                >
+                  Success&nbsp;<Chip label={countByStatus('SUCCESS')} size="small" sx={{ height: 18, fontSize: '0.7rem', bgcolor: 'rgba(0,0,0,0.08)', pointerEvents: 'none' }} />
+                </ToggleButton>
+                <ToggleButton
+                  value="PENDING"
+                  sx={{ '&.Mui-selected': { bgcolor: '#f59e0b', borderColor: '#f59e0b !important', '&:hover': { bgcolor: '#d97706' } } }}
+                >
+                  Pending&nbsp;<Chip label={countByStatus('PENDING')} size="small" sx={{ height: 18, fontSize: '0.7rem', bgcolor: 'rgba(0,0,0,0.08)', pointerEvents: 'none' }} />
+                </ToggleButton>
+                <ToggleButton
+                  value="FAILED"
+                  sx={{ '&.Mui-selected': { bgcolor: '#ef4444', borderColor: '#ef4444 !important', '&:hover': { bgcolor: '#dc2626' } } }}
+                >
+                  Failed&nbsp;<Chip label={countByStatus('FAILED')} size="small" sx={{ height: 18, fontSize: '0.7rem', bgcolor: 'rgba(0,0,0,0.08)', pointerEvents: 'none' }} />
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </Box>
             <Button
               variant="contained"
               onClick={fetchTransactions}
               startIcon={<Refresh />}
               disabled={loading}
+              sx={{ flexShrink: 0 }}
             >
               Refresh
             </Button>
-          </Box>
+          </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+            Showing {filteredTransactions.length} of {transactions.length} transactions
+          </Typography>
         </CardContent>
       </Card>
 
@@ -151,16 +246,16 @@ const Transactions = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {transactions.length === 0 ? (
+                {filteredTransactions.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} align="center">
                       <Typography variant="body2" color="text.secondary">
-                        No transactions found
+                        No {statusFilter !== 'ALL' ? statusFilter.toLowerCase() : ''} transactions found
                       </Typography>
                     </TableCell>
                   </TableRow>
                 ) : (
-                  transactions.map((transaction, index) => (
+                  filteredTransactions.map((transaction, index) => (
                     <TableRow key={transaction.id || index}>
                       <TableCell>
                         <Box display="flex" alignItems="center">

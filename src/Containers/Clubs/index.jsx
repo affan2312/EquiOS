@@ -2,7 +2,7 @@ import { getClubs, createClub, uploadImage, updateClub,deleteClub } from '../../
 import { useState, useEffect } from "react";
 import {
   Table,
-  TableBody, 
+  TableBody,
   TableCell,
   TableContainer,
   TableHead,
@@ -12,15 +12,24 @@ import {
   Button,
   Dialog,
   DialogTitle,
-  DialogContent, 
+  DialogContent,
   DialogActions,
   TextField,
   IconButton,
   FormControlLabel,
-  Checkbox
+  Checkbox,
+  Stack,
+  InputAdornment,
+  Chip,
+  Typography,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import SaveIcon from '@mui/icons-material/Save';
+import CloseIcon from '@mui/icons-material/Close';
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
 import ConfirmDialog from '../../Components/ConfirmDialog';
 
 const Clubs = () => {
@@ -216,7 +225,43 @@ const Clubs = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
+      {/* Colorful page banner */}
+      <Box
+        sx={{
+          mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #ec4899 0%, #a855f7 50%, #6366f1 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(168,85,247,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>🏆 Clubs Management</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>Manage clubs, their events, results and champions</Typography>
+        </Box>
+        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+          <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{clubs.length}</Typography>
+          <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Total Clubs</Typography>
+        </Box>
+      </Box>
+
       <ConfirmDialog
         open={deleteClubDialogOpen}
         title="Delete club"
@@ -226,27 +271,48 @@ const Clubs = () => {
         onConfirm={confirmDeleteClub}
         loading={deleteClubLoading}
       />
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '20px'
-      }}>
-        <TextField
-          placeholder="Search clubs..."
-          variant="outlined"
-          size="small"
-          value={searchTerm}
-          onChange={handleSearch}
-          sx={{ width: '300px' }}
-        />
-        <Button 
-          variant="contained"
-          onClick={handleOpen}
-        >
-          Add New Club
-        </Button>
-      </div>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 2.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
+          <TextField
+            placeholder="Search clubs by name or location..."
+            variant="outlined"
+            size="small"
+            value={searchTerm}
+            onChange={handleSearch}
+            sx={{ maxWidth: { sm: 380 } }}
+            fullWidth
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <Button
+            variant="contained"
+            onClick={handleOpen}
+            startIcon={<AddIcon />}
+            sx={{ flexShrink: 0 }}
+          >
+            Add Club
+          </Button>
+        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          Showing {filteredClubs.length} of {clubs.length} clubs
+        </Typography>
+      </Paper>
 
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>Create New Club</DialogTitle>
@@ -337,26 +403,50 @@ const Clubs = () => {
         </DialogActions>
       </Dialog>
 
-      <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
-        <Table sx={{ minWidth: 650 }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          overflow: 'auto',
+        }}
+      >
+        <Table sx={{ minWidth: 900 }}>
           <TableHead>
-            <TableRow sx={{ backgroundColor: 'primary.main' }}>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Club Name</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Location</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Website</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>About</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Champion Available</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Image</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
+            <TableRow
+              sx={{
+                '& .MuiTableCell-head': {
+                  bgcolor: 'grey.50',
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  fontSize: '0.8125rem',
+                  letterSpacing: '0.02em',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  py: 1.5,
+                  whiteSpace: 'nowrap',
+                },
+              }}
+            >
+              <TableCell>ID</TableCell>
+              <TableCell>Club Name</TableCell>
+              <TableCell>Location</TableCell>
+              <TableCell>Website</TableCell>
+              <TableCell>Email</TableCell>
+              <TableCell>About</TableCell>
+              <TableCell>Champion</TableCell>
+              <TableCell>Image</TableCell>
+              <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {filteredClubs.map((club) => (
               <TableRow
                 key={club.id}
-                sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                hover
+                sx={{ '&:last-child td': { borderBottom: 0 }, transition: 'background-color 0.15s' }}
               >
                 <TableCell>{club.id}</TableCell>
                 <TableCell>
@@ -368,12 +458,19 @@ const Clubs = () => {
                       size="small"
                     />
                   ) : (
-                    <span
-                      onClick={() => handleClubClick(club.id,club.campion_available)}
-                      style={{ cursor: 'pointer', textDecoration: 'underline' }}
+                    <Button
+                      onClick={() => handleClubClick(club.id, club.campion_available)}
+                      sx={{
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        color: 'primary.main',
+                        p: 0,
+                        minWidth: 0,
+                        textAlign: 'left',
+                      }}
                     >
                       {club.name}
-                    </span>
+                    </Button>
                   )}
                 </TableCell>
                 <TableCell>
@@ -438,7 +535,13 @@ const Clubs = () => {
                       onChange={handleEditChange}
                     />
                   ) : (
-                    (club.champion_available || club.campion_available) ? 'Yes' : 'No'
+                    <Chip
+                      label={(club.champion_available || club.campion_available) ? 'Yes' : 'No'}
+                      size="small"
+                      color={(club.champion_available || club.campion_available) ? 'success' : undefined}
+                      variant={(club.champion_available || club.campion_available) ? 'filled' : 'outlined'}
+                      sx={{ fontWeight: 600 }}
+                    />
                   )}
                 </TableCell>
                 <TableCell>
@@ -478,42 +581,50 @@ const Clubs = () => {
                     )
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell align="right">
                   {editingClub?.id === club.id ? (
-                    <>
-                      <Button 
+                    <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                      <IconButton
                         key="edit-save"
-                        onClick={() => handleEditSubmit(club.id)} 
+                        onClick={() => handleEditSubmit(club.id)}
                         size="small"
-                        sx={{ mr: 1 }}
+                        color="primary"
+                        sx={{ border: '1px solid', borderColor: 'divider' }}
+                        aria-label="Save"
                       >
-                        Save
-                      </Button>
-                      <Button 
+                        <SaveIcon fontSize="small" />
+                      </IconButton>
+                      <IconButton
                         key="edit-cancel"
-                        onClick={handleEditCancel} 
+                        onClick={handleEditCancel}
                         size="small"
+                        sx={{ border: '1px solid', borderColor: 'divider' }}
+                        aria-label="Cancel"
                       >
-                        Cancel
-                      </Button>
-                    </>
+                        <CloseIcon fontSize="small" />
+                      </IconButton>
+                    </Stack>
                   ) : (
-                    <>
-                      <Button 
-                        onClick={() => handleEditClick(club)} 
+                    <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                      <IconButton
+                        onClick={() => handleEditClick(club)}
                         size="small"
-                        sx={{ mr: 1 }}
+                        color="primary"
+                        sx={{ border: '1px solid', borderColor: 'divider' }}
+                        aria-label="Edit"
                       >
-                        Edit
-                      </Button>
-                      <IconButton 
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                      <IconButton
                         onClick={() => openDeleteClubConfirm(club.id)}
                         size="small"
                         color="error"
+                        sx={{ border: '1px solid', borderColor: 'divider' }}
+                        aria-label="Delete"
                       >
-                        <DeleteIcon />
+                        <DeleteIcon fontSize="small" />
                       </IconButton>
-                    </>
+                    </Stack>
                   )}
                 </TableCell>
               </TableRow>

@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import Modal from '../../Components/Modal';
 import Button from '../../Components/Button';
 import Snackbar from '../../Components/Snackbar';
-import { 
-  getMarketPlace, 
-  createMarketPlace, 
-  deleteMarketPlace, 
-  updateMarketPlace 
+import {
+  getMarketPlace,
+  createMarketPlace,
+  deleteMarketPlace,
+  updateMarketPlace
 } from '../../Utils/apiServices';
 import ConfirmDialog from '../../Components/ConfirmDialog';
+import { Box, Typography } from '@mui/material';
 
 const MarketPlace = () => {
   const [marketplaceItems, setMarketplaceItems] = useState([]);
@@ -267,11 +268,7 @@ const MarketPlace = () => {
   );
 
   return (
-    <div style={{ 
-      padding: '32px',
-      backgroundColor: '#f9fafb',
-      minHeight: '100vh'
-    }}>
+    <div style={{ padding: '0' }}>
       <ConfirmDialog
         open={deleteListingDialogOpen}
         title="Delete marketplace listing"
@@ -281,103 +278,101 @@ const MarketPlace = () => {
         onConfirm={confirmDeleteListing}
         loading={deleteListingLoading}
       />
-      {/* Header Section */}
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        marginBottom: '32px',
-        padding: '24px',
-        backgroundColor: '#ffffff',
-        borderRadius: '12px',
-        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
-      }}>
-        <div>
-          <h1 style={{ 
-            margin: 0, 
-            fontSize: '28px',
-            fontWeight: '700',
-            color: '#111827',
-            marginBottom: '4px'
-          }}>
-            🐎 Marketplace
-          </h1>
-          <p style={{ 
-            margin: 0, 
-            color: '#6b7280',
-            fontSize: '14px'
-          }}>
-            Manage horse listings and marketplace items
-          </p>
-        </div>
-        <Button 
-          onClick={() => setIsCreateModalOpen(true)}
-          startIcon="➕"
-          style={{
-            padding: '12px 24px',
-            fontSize: '14px',
-            fontWeight: '600',
-            borderRadius: '8px',
-            backgroundColor: '#3b82f6',
-            color: '#ffffff',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 4px rgba(59, 130, 246, 0.2)'
-          }}
-        >
-          Create New Item
-        </Button>
-      </div>
+
+      {/* Gradient Banner */}
+      <Box
+        sx={{
+          mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(249,115,22,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>🐎 Marketplace</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>Manage horse listings and marketplace items</Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+          <Box sx={{ textAlign: 'right' }}>
+            <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{marketplaceItems.length}</Typography>
+            <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Listings</Typography>
+          </Box>
+          <button
+            onClick={() => setIsCreateModalOpen(true)}
+            style={{
+              padding: '10px 20px',
+              fontSize: '14px',
+              fontWeight: '600',
+              borderRadius: '8px',
+              backgroundColor: 'rgba(255,255,255,0.2)',
+              color: '#ffffff',
+              border: '1px solid rgba(255,255,255,0.4)',
+              cursor: 'pointer',
+              backdropFilter: 'blur(4px)',
+              transition: 'all 0.2s ease',
+              whiteSpace: 'nowrap',
+            }}
+            onMouseEnter={(e) => { e.target.style.backgroundColor = 'rgba(255,255,255,0.3)'; }}
+            onMouseLeave={(e) => { e.target.style.backgroundColor = 'rgba(255,255,255,0.2)'; }}
+          >
+            + Create New Item
+          </button>
+        </Box>
+      </Box>
 
       {/* Stats Cards */}
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
-        gap: '20px', 
-        marginBottom: '32px' 
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+        gap: '16px',
+        marginBottom: '24px'
       }}>
         <div style={{
-          backgroundColor: '#ffffff',
-          padding: '24px',
+          background: 'linear-gradient(135deg, #f97316, #ea580c)',
+          padding: '20px 24px',
           borderRadius: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-          borderLeft: '4px solid #3b82f6'
+          boxShadow: '0 4px 12px rgba(249,115,22,0.3)',
+          color: '#fff',
         }}>
-          <div style={{ fontSize: '24px', fontWeight: '700', color: '#111827' }}>
-            {marketplaceItems.length}
-          </div>
-          <div style={{ fontSize: '14px', color: '#6b7280', marginTop: '4px' }}>
-            Total Items
-          </div>
+          <div style={{ fontSize: '28px', fontWeight: '800', lineHeight: 1 }}>{marketplaceItems.length}</div>
+          <div style={{ fontSize: '13px', opacity: 0.85, marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Items</div>
         </div>
         <div style={{
-          backgroundColor: '#ffffff',
-          padding: '24px',
+          background: 'linear-gradient(135deg, #10b981, #059669)',
+          padding: '20px 24px',
           borderRadius: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-          borderLeft: '4px solid #10b981'
+          boxShadow: '0 4px 12px rgba(16,185,129,0.3)',
+          color: '#fff',
         }}>
-          <div style={{ fontSize: '24px', fontWeight: '700', color: '#111827' }}>
-            {marketplaceItems.filter(item => item.price).length}
-          </div>
-          <div style={{ fontSize: '14px', color: '#6b7280', marginTop: '4px' }}>
-            Priced Items
-          </div>
+          <div style={{ fontSize: '28px', fontWeight: '800', lineHeight: 1 }}>{marketplaceItems.filter(item => item.price).length}</div>
+          <div style={{ fontSize: '13px', opacity: 0.85, marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Priced Items</div>
         </div>
         <div style={{
-          backgroundColor: '#ffffff',
-          padding: '24px',
+          background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+          padding: '20px 24px',
           borderRadius: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-          borderLeft: '4px solid #f59e0b'
+          boxShadow: '0 4px 12px rgba(139,92,246,0.3)',
+          color: '#fff',
         }}>
-          <div style={{ fontSize: '24px', fontWeight: '700', color: '#111827' }}>
-            {marketplaceItems.filter(item => item.horse_location).length}
-          </div>
-          <div style={{ fontSize: '14px', color: '#6b7280', marginTop: '4px' }}>
-            With Location
-          </div>
+          <div style={{ fontSize: '28px', fontWeight: '800', lineHeight: 1 }}>{marketplaceItems.filter(item => item.horse_location).length}</div>
+          <div style={{ fontSize: '13px', opacity: 0.85, marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>With Location</div>
         </div>
       </div>
 

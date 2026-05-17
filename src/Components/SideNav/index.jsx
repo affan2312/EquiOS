@@ -29,17 +29,17 @@ const EXPANDED_W = 260;
 const COLLAPSED_W = 76;
 
 const navItems = [
-  { to: '/riders', label: 'Riders', icon: PersonOutlineIcon },
-  { to: '/horse', label: 'Horse', icon: PetsIcon },
-  { to: '/clubs', label: 'Clubs', icon: GroupsIcon },
-  { to: '/calendar', label: 'Calendar', icon: CalendarMonthIcon },
-  { to: '/users', label: 'Users', icon: PeopleOutlineIcon },
-  { to: '/dashboard', label: 'Dashboard', icon: DashboardOutlinedIcon },
-  { to: '/marketplace', label: 'Marketplace', icon: StorefrontOutlinedIcon },
-  { to: '/analytics', label: 'Analytics', icon: AnalyticsOutlinedIcon },
-  { to: '/transactions', label: 'Transactions', icon: PaymentOutlinedIcon },
-  { to: '/video-analytics', label: 'Video Analytics', icon: VideocamOutlinedIcon },
-  { to: '/sessional-points', label: 'Sessional Points', icon: StarsOutlinedIcon },
+  { to: '/riders',           label: 'Riders',          icon: PersonOutlineIcon,    color: '#60a5fa' },
+  { to: '/horse',            label: 'Horse',            icon: PetsIcon,             color: '#34d399' },
+  { to: '/clubs',            label: 'Clubs',            icon: GroupsIcon,           color: '#f472b6' },
+  { to: '/calendar',         label: 'Calendar',         icon: CalendarMonthIcon,    color: '#fb923c' },
+  { to: '/users',            label: 'Users',            icon: PeopleOutlineIcon,    color: '#a78bfa' },
+  { to: '/dashboard',        label: 'Dashboard',        icon: DashboardOutlinedIcon,color: '#38bdf8' },
+  { to: '/marketplace',      label: 'Marketplace',      icon: StorefrontOutlinedIcon,color:'#fbbf24' },
+  { to: '/analytics',        label: 'Analytics',        icon: AnalyticsOutlinedIcon,color: '#4ade80' },
+  { to: '/transactions',     label: 'Transactions',     icon: PaymentOutlinedIcon,  color: '#f87171' },
+  { to: '/video-analytics',  label: 'Video Analytics',  icon: VideocamOutlinedIcon, color: '#c084fc' },
+  { to: '/sessional-points', label: 'Sessional Points', icon: StarsOutlinedIcon,    color: '#facc15' },
 ];
 
 function pathMatches(pathname, to) {
@@ -69,31 +69,66 @@ const SideNav = () => {
         width,
         flexShrink: 0,
         minHeight: '100vh',
-        bgcolor: '#0f172a',
+        background: 'linear-gradient(180deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%)',
         color: 'rgba(255,255,255,0.92)',
         transition: 'width 0.22s ease',
         display: 'flex',
         flexDirection: 'column',
-        borderRight: '1px solid rgba(255,255,255,0.06)',
+        borderRight: '1px solid rgba(255,255,255,0.04)',
         position: 'relative',
+        overflow: 'hidden',
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '1px',
+          background: 'linear-gradient(90deg, transparent, rgba(99,102,241,0.8), transparent)',
+        },
       }}
     >
+      {/* Decorative glow blob */}
       <Box
         sx={{
-          px: open ? 2 : 1,
+          position: 'absolute',
+          top: 60,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 160,
+          height: 160,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Logo area */}
+      <Box
+        sx={{
+          px: open ? 2.5 : 1,
           py: 2.5,
           display: 'flex',
           alignItems: 'center',
           justifyContent: open ? 'flex-start' : 'center',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
           minHeight: 72,
+          position: 'relative',
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            bottom: 0,
+            left: open ? 20 : 8,
+            right: open ? 20 : 8,
+            height: '1px',
+            background: 'linear-gradient(90deg, transparent, rgba(139,92,246,0.5), transparent)',
+          },
         }}
       >
         <img
           src="https://alumnikenverse.blob.core.windows.net/images/logo1.svg"
           alt="Equios"
           style={{
-            height: open ? 40 : 32,
+            height: open ? 36 : 28,
             width: 'auto',
             objectFit: 'contain',
             filter: 'brightness(0) invert(1)',
@@ -101,22 +136,27 @@ const SideNav = () => {
           }}
         />
         {open && (
-          <Typography
-            variant="subtitle2"
-            sx={{
-              ml: 1.5,
-              fontWeight: 700,
-              letterSpacing: '0.04em',
-              color: 'rgba(255,255,255,0.85)',
-              fontSize: '0.7rem',
-              textTransform: 'uppercase',
-            }}
-          >
-            Admin
-          </Typography>
+          <Box sx={{ ml: 1.5 }}>
+            <Typography
+              variant="subtitle2"
+              sx={{
+                fontWeight: 800,
+                letterSpacing: '0.08em',
+                fontSize: '0.65rem',
+                textTransform: 'uppercase',
+                background: 'linear-gradient(135deg, #a78bfa, #60a5fa)',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              Admin
+            </Typography>
+          </Box>
         )}
       </Box>
 
+      {/* Collapse toggle */}
       <IconButton
         onClick={() => setOpen((v) => !v)}
         size="small"
@@ -127,20 +167,23 @@ const SideNav = () => {
           zIndex: 2,
           width: 28,
           height: 28,
-          bgcolor: 'background.paper',
-          color: 'text.secondary',
-          border: '1px solid',
-          borderColor: 'divider',
-          boxShadow: 1,
-          '&:hover': { bgcolor: 'grey.100' },
+          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+          color: '#fff',
+          border: '2px solid rgba(255,255,255,0.15)',
+          boxShadow: '0 4px 12px rgba(99,102,241,0.4)',
+          '&:hover': {
+            background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+            boxShadow: '0 4px 16px rgba(99,102,241,0.6)',
+          },
         }}
         aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
       >
-        {open ? <ChevronLeftIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
+        {open ? <ChevronLeftIcon sx={{ fontSize: 16 }} /> : <ChevronRightIcon sx={{ fontSize: 16 }} />}
       </IconButton>
 
-      <List sx={{ px: 1, py: 2, flex: 1, overflow: 'auto' }}>
-        {navItems.map(({ to, label, icon: Icon }) => {
+      {/* Nav items */}
+      <List sx={{ px: 1.5, py: 2, flex: 1, overflow: 'auto' }}>
+        {navItems.map(({ to, label, icon: Icon, color }) => {
           const selected = pathMatches(location.pathname, to);
           const button = (
             <ListItemButton
@@ -150,21 +193,49 @@ const SideNav = () => {
               sx={{
                 borderRadius: 2,
                 mb: 0.5,
-                py: 1.1,
+                py: 1,
                 px: open ? 1.5 : 1,
                 justifyContent: open ? 'flex-start' : 'center',
-                color: 'rgba(255,255,255,0.72)',
+                color: selected ? '#fff' : 'rgba(255,255,255,0.6)',
+                position: 'relative',
+                overflow: 'hidden',
+                background: selected
+                  ? `linear-gradient(135deg, ${color}22 0%, ${color}15 100%)`
+                  : 'transparent',
+                border: selected ? `1px solid ${color}33` : '1px solid transparent',
+                '&::before': selected
+                  ? {
+                      content: '""',
+                      position: 'absolute',
+                      left: 0,
+                      top: '20%',
+                      bottom: '20%',
+                      width: 3,
+                      borderRadius: '0 3px 3px 0',
+                      background: color,
+                      boxShadow: `0 0 10px ${color}`,
+                    }
+                  : {},
                 '&.Mui-selected': {
-                  bgcolor: 'rgba(37, 99, 235, 0.22)',
+                  bgcolor: 'transparent',
                   color: '#fff',
-                  '&:hover': { bgcolor: 'rgba(37, 99, 235, 0.28)' },
+                  '&:hover': { bgcolor: `${color}18` },
                 },
                 '&:hover': {
-                  bgcolor: 'rgba(255,255,255,0.06)',
+                  bgcolor: 'rgba(255,255,255,0.07)',
+                  color: '#fff',
                 },
               }}
             >
-              <ListItemIcon sx={{ minWidth: open ? 40 : 0, color: 'inherit', justifyContent: 'center' }}>
+              <ListItemIcon
+                sx={{
+                  minWidth: open ? 36 : 0,
+                  color: selected ? color : 'inherit',
+                  justifyContent: 'center',
+                  filter: selected ? `drop-shadow(0 0 6px ${color})` : 'none',
+                  transition: 'filter 0.2s',
+                }}
+              >
                 <Icon fontSize="small" />
               </ListItemIcon>
               {open && (
@@ -172,8 +243,9 @@ const SideNav = () => {
                   primary={label}
                   primaryTypographyProps={{
                     variant: 'body2',
-                    fontWeight: selected ? 600 : 500,
+                    fontWeight: selected ? 700 : 500,
                     fontSize: '0.875rem',
+                    letterSpacing: selected ? '0.01em' : 0,
                   }}
                 />
               )}
@@ -186,15 +258,22 @@ const SideNav = () => {
                 button
               ) : (
                 <Tooltip title={label} placement="right" arrow>
-                  <Box component="span" sx={{ display: 'block' }}>
-                    {button}
-                  </Box>
+                  <Box component="span" sx={{ display: 'block' }}>{button}</Box>
                 </Tooltip>
               )}
             </ListItem>
           );
         })}
       </List>
+
+      {/* Bottom label */}
+      {open && (
+        <Box sx={{ px: 2.5, py: 2, opacity: 0.35 }}>
+          <Typography variant="caption" sx={{ fontSize: '0.65rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            Equios Admin v1.0
+          </Typography>
+        </Box>
+      )}
     </Box>
   );
 };

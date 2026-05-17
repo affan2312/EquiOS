@@ -23,7 +23,11 @@ import {
   Select,
   MenuItem,
   Chip,
+  Stack,
+  InputAdornment,
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import {
@@ -258,47 +262,95 @@ const SessionalPoints = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       <Box
         sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 2,
           mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #f59e0b 0%, #eab308 50%, #84cc16 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(245,158,11,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>🏆 Sessional Points</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>Rider rankings and session pass management</Typography>
+        </Box>
+        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+          <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{tableRows.length}</Typography>
+          <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+            {year != null ? `Year ${year}` : 'Records'}
+          </Typography>
+        </Box>
+      </Box>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 2.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
           <TextField
-            placeholder="Search riders..."
+            placeholder="Search riders, category, age group..."
             variant="outlined"
             size="small"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            sx={{ width: 300 }}
+            sx={{ flex: 1, maxWidth: { sm: 400 } }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            }}
           />
-          {year != null && (
-            <Chip label={`Year ${year}`} color="primary" variant="outlined" />
-          )}
-        </Box>
-        <Button variant="contained" onClick={handleOpenCreate}>
-          Add Session Pass
-        </Button>
-      </Box>
-
-      {categories.length > 0 && (
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
+          <Button
+            variant="contained"
+            onClick={handleOpenCreate}
+            startIcon={<AddIcon />}
+            sx={{ flexShrink: 0 }}
+          >
+            Add Session Pass
+          </Button>
+        </Stack>
+        <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: 'wrap', gap: 0.5 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ alignSelf: 'center' }}>
+            Showing {filteredRows.length} of {tableRows.length} records
+          </Typography>
           {categories.map((cat) => (
             <Chip
               key={cat.category}
               label={`${cat.category}: ${cat.total_points ?? 0} pts`}
               size="small"
               variant="outlined"
+              sx={{ fontWeight: 500 }}
             />
           ))}
-        </Box>
-      )}
+        </Stack>
+      </Paper>
 
       <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>{isEditing ? 'Update Session Pass' : 'Create Session Pass'}</DialogTitle>
@@ -377,22 +429,35 @@ const SessionalPoints = () => {
         loading={deleteLoading}
       />
 
-      <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}
+      >
         <Table sx={{ minWidth: 650 }}>
           <TableHead>
-            <TableRow sx={{ backgroundColor: 'primary.main' }}>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Rider ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Rider Name</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>DOB</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Category</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age Group</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }} align="right">
-                Total Points
-              </TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }} align="center">
-                Actions
-              </TableCell>
+            <TableRow
+              sx={{
+                '& .MuiTableCell-head': {
+                  bgcolor: 'grey.50',
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  fontSize: '0.8125rem',
+                  letterSpacing: '0.02em',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  py: 1.5,
+                },
+              }}
+            >
+              <TableCell>Rider ID</TableCell>
+              <TableCell>Rider Name</TableCell>
+              <TableCell>DOB</TableCell>
+              <TableCell>Age</TableCell>
+              <TableCell>Category</TableCell>
+              <TableCell>Age Group</TableCell>
+              <TableCell align="right">Total Points</TableCell>
+              <TableCell align="center">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -412,34 +477,45 @@ const SessionalPoints = () => {
               filteredRows.map((row) => (
                 <TableRow
                   key={`${row.rider_id}-${row.category}`}
-                  sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                  hover
+                  sx={{ '&:last-child td': { borderBottom: 0 }, transition: 'background-color 0.15s' }}
                 >
-                  <TableCell>{row.rider_id}</TableCell>
-                  <TableCell>{row.rider_name?.trim()}</TableCell>
-                  <TableCell>{row.dob || '—'}</TableCell>
-                  <TableCell>{row.age ?? '—'}</TableCell>
-                  <TableCell>{row.category}</TableCell>
-                  <TableCell>{row.age_group}</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>{row.rider_id}</TableCell>
+                  <TableCell sx={{ fontWeight: 500 }}>{row.rider_name?.trim()}</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>{row.dob || '—'}</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>{row.age ?? '—'}</TableCell>
+                  <TableCell>
+                    <Chip label={row.category} size="small" variant="outlined" sx={{ fontWeight: 500 }} />
+                  </TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>{row.age_group}</TableCell>
                   <TableCell align="right">
-                    <Chip label={row.total_points ?? 0} color="primary" size="small" />
+                    <Chip
+                      label={row.total_points ?? 0}
+                      size="small"
+                      sx={{ fontWeight: 700, bgcolor: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d' }}
+                    />
                   </TableCell>
                   <TableCell align="center">
-                    <IconButton
-                      onClick={() => handleOpenEdit(row)}
-                      color="primary"
-                      size="small"
-                      aria-label="Edit session pass"
-                    >
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton
-                      onClick={openDeleteConfirm}
-                      color="error"
-                      size="small"
-                      aria-label="Delete session pass"
-                    >
-                      <DeleteIcon />
-                    </IconButton>
+                    <Stack direction="row" spacing={0.5} justifyContent="center">
+                      <IconButton
+                        onClick={() => handleOpenEdit(row)}
+                        color="primary"
+                        size="small"
+                        sx={{ border: '1px solid', borderColor: 'divider' }}
+                        aria-label="Edit session pass"
+                      >
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                      <IconButton
+                        onClick={openDeleteConfirm}
+                        color="error"
+                        size="small"
+                        sx={{ border: '1px solid', borderColor: 'divider' }}
+                        aria-label="Delete session pass"
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ))

@@ -1,12 +1,12 @@
 import { getAllUsers, deleteRider, updateUserRole, updateRider, uploadImage } from '../../Utils/apiServices';
 import { useState, useEffect } from 'react';
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableContainer, 
-    TableHead, 
-    TableRow, 
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
     Paper,
     Box,
     TextField,
@@ -18,12 +18,17 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
+    Stack,
+    InputAdornment,
+    Chip,
+    Typography,
+    CircularProgress,
+    Backdrop,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import EditIcon from '@mui/icons-material/Edit';
-import CircularProgress from '@mui/material/CircularProgress';
-import Backdrop from '@mui/material/Backdrop';
+import SearchIcon from '@mui/icons-material/Search';
 import ConfirmDialog from '../../Components/ConfirmDialog';
 
 const Users = () => {
@@ -218,22 +223,74 @@ const Users = () => {
     };
 
     return (
-        <Box sx={{ p: 3 }}>
-            <div style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center',
-                marginBottom: '20px'
-            }}>
+        <Box>
+            {/* Colorful page banner */}
+            <Box
+                sx={{
+                    mb: 3,
+                    p: 2.5,
+                    borderRadius: 3,
+                    background: 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%)',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    boxShadow: '0 8px 24px rgba(139,92,246,0.3)',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    '&::before': {
+                        content: '""',
+                        position: 'absolute',
+                        top: -40,
+                        right: -40,
+                        width: 150,
+                        height: 150,
+                        borderRadius: '50%',
+                        background: 'rgba(255,255,255,0.1)',
+                    },
+                }}
+            >
+                <Box>
+                    <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>👥 Users Management</Typography>
+                    <Typography variant="body2" sx={{ opacity: 0.85 }}>Manage admin users and convert users to riders</Typography>
+                </Box>
+                <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                    <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{users.length}</Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Total Users</Typography>
+                </Box>
+            </Box>
+
+            <Paper
+                elevation={0}
+                sx={{
+                    p: 2,
+                    mb: 2.5,
+                    borderRadius: 2,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                }}
+            >
                 <TextField
-                    placeholder="Search users..."
+                    placeholder="Search by name, user ID, email, or type..."
                     variant="outlined"
                     size="small"
                     value={searchTerm}
                     onChange={handleSearch}
-                    sx={{ width: '300px' }}
+                    fullWidth
+                    sx={{ maxWidth: 420 }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                            </InputAdornment>
+                        ),
+                    }}
                 />
-            </div>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+                    Showing {filteredUsers.length} of {users.length} users
+                </Typography>
+            </Paper>
 
             <ConfirmDialog
                 open={deleteDialogOpen}
@@ -320,85 +377,101 @@ const Users = () => {
             </Dialog>
 
             {pageLoading ? (
-                <Box sx={{ display: 'flex', justifyContent: 'center', my: 4 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'center', my: 6 }}>
                     <CircularProgress />
                 </Box>
             ) : (
-                <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
-                    <Table sx={{ minWidth: 650 }}>
+                <TableContainer
+                    component={Paper}
+                    elevation={0}
+                    sx={{
+                        borderRadius: 2,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                    }}
+                >
+                    <Table sx={{ minWidth: 800 }}>
                         <TableHead>
-                            <TableRow sx={{ backgroundColor: 'primary.main' }}>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User ID</TableCell>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Name</TableCell>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Email</TableCell>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User Type</TableCell>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Date of Birth</TableCell>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Created At</TableCell>
-                                <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
+                            <TableRow
+                                sx={{
+                                    '& .MuiTableCell-head': {
+                                        bgcolor: 'grey.50',
+                                        color: 'text.secondary',
+                                        fontWeight: 600,
+                                        fontSize: '0.8125rem',
+                                        letterSpacing: '0.02em',
+                                        borderBottom: '1px solid',
+                                        borderColor: 'divider',
+                                        py: 1.5,
+                                    },
+                                }}
+                            >
+                                <TableCell>ID</TableCell>
+                                <TableCell>User ID</TableCell>
+                                <TableCell>Name</TableCell>
+                                <TableCell>Email</TableCell>
+                                <TableCell>User Type</TableCell>
+                                <TableCell>Date of Birth</TableCell>
+                                <TableCell>Created At</TableCell>
+                                <TableCell align="right">Actions</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {filteredUsers.map((user) => (
-                                <TableRow 
+                                <TableRow
                                     key={user.id}
-                                    sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                                    hover
+                                    sx={{ '&:last-child td': { borderBottom: 0 }, transition: 'background-color 0.15s' }}
                                 >
-                                    <TableCell>{user.id}</TableCell>
-                                    <TableCell>{user.user_id}</TableCell>
-                                    <TableCell>{user.name}</TableCell>
-                                    <TableCell>{user.email}</TableCell>
-                                    <TableCell>{user.user_type}</TableCell>
+                                    <TableCell sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>{user.id}</TableCell>
+                                    <TableCell sx={{ fontWeight: 500 }}>{user.user_id}</TableCell>
+                                    <TableCell sx={{ fontWeight: 500 }}>{user.name}</TableCell>
+                                    <TableCell sx={{ color: 'text.secondary' }}>{user.email}</TableCell>
                                     <TableCell>
-                                        {user.dob ? new Date(user.dob).toLocaleDateString() : ''}
+                                        <Chip label={user.user_type || '—'} size="small" variant="outlined" sx={{ fontWeight: 500 }} />
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>
+                                        {user.dob ? new Date(user.dob).toLocaleDateString() : '—'}
+                                    </TableCell>
+                                    <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>
                                         {new Date(user.created_at).toLocaleDateString()}
                                     </TableCell>
-                                    <TableCell>
-                                        <Box sx={{ display: 'flex', gap: 1 }}>
-                                            <IconButton 
-                                                onClick={() => handleEdit(user)} 
+                                    <TableCell align="right">
+                                        <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                                            <IconButton
+                                                onClick={() => handleEdit(user)}
                                                 color="primary"
                                                 size="small"
                                                 disabled={loading}
+                                                sx={{ border: '1px solid', borderColor: 'divider' }}
+                                                aria-label="Edit user"
                                             >
-                                                <EditIcon />
+                                                <EditIcon fontSize="small" />
                                             </IconButton>
                                             {user.user_type !== 'Rider' && (
                                                 <Button
                                                     variant="outlined"
                                                     size="small"
                                                     color="primary"
-                                                    startIcon={loading ? <CircularProgress size={20} /> : <PersonAddIcon />}
+                                                    startIcon={loading ? <CircularProgress size={14} /> : <PersonAddIcon fontSize="small" />}
                                                     onClick={() => handleConvertToRider(user.id, user.user_id)}
                                                     disabled={loading}
-                                                    sx={{
-                                                        borderRadius: '8px',
-                                                        textTransform: 'none',
-                                                        '&:hover': {
-                                                            backgroundColor: 'primary.light',
-                                                            color: 'primary.main'
-                                                        }
-                                                    }}
+                                                    sx={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}
                                                 >
-                                                    {loading ? 'Converting...' : 'Convert to Rider'}
+                                                    {loading ? 'Converting…' : 'To Rider'}
                                                 </Button>
                                             )}
-                                            <IconButton 
+                                            <IconButton
                                                 onClick={() => openDeleteUserConfirm(user.id)}
                                                 color="error"
                                                 size="small"
                                                 disabled={loading}
-                                                sx={{
-                                                    '&:hover': {
-                                                        backgroundColor: 'rgba(211, 47, 47, 0.04)'
-                                                    }
-                                                }}
+                                                sx={{ border: '1px solid', borderColor: 'divider' }}
+                                                aria-label="Delete user"
                                             >
-                                                <DeleteIcon />
+                                                <DeleteIcon fontSize="small" />
                                             </IconButton>
-                                        </Box>
+                                        </Stack>
                                     </TableCell>
                                 </TableRow>
                             ))}

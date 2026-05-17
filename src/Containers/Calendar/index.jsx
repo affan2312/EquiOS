@@ -1,8 +1,8 @@
-import {  updateCalendar,deleteCalendar } from '../../Utils/apiServices';
+import { updateCalendar, deleteCalendar } from '../../Utils/apiServices';
 import { useState, useEffect } from "react";
 import {
   Table,
-  TableBody, 
+  TableBody,
   TableCell,
   TableContainer,
   TableHead,
@@ -12,10 +12,16 @@ import {
   Button,
   Dialog,
   DialogTitle,
-  DialogContent, 
+  DialogContent,
   DialogActions,
-  TextField
+  TextField,
+  Stack,
+  InputAdornment,
+  Typography,
+  Chip,
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import { getCalendar, createCalendar } from '../../Utils/apiServices';
 import ConfirmDialog from '../../Components/ConfirmDialog';
@@ -61,7 +67,7 @@ const Calendar = () => {
     try {
       const response = await updateCalendar(selectedEvent);
       if (response.data.success) {
-        setEvents(events.map(event => 
+        setEvents(events.map(event =>
           event.id === selectedEvent.id ? selectedEvent : event
         ));
         handleEditClose();
@@ -131,19 +137,55 @@ const Calendar = () => {
   const handleSearch = (event) => {
     const term = event.target.value.toLowerCase();
     setSearchTerm(term);
-    
-    const filtered = events.filter(event => 
+
+    const filtered = events.filter(event =>
       event.title.toLowerCase().includes(term) ||
       event.description.toLowerCase().includes(term) ||
       event.venue.toLowerCase().includes(term) ||
       event.date.toLowerCase().includes(term)
     );
-    
+
     setFilteredEvents(filtered);
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
+      {/* Colorful page banner */}
+      <Box
+        sx={{
+          mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #f97316 0%, #ef4444 50%, #ec4899 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(249,115,22,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>📅 Calendar</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>Schedule and manage upcoming equestrian events</Typography>
+        </Box>
+        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+          <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{events.length}</Typography>
+          <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Total Events</Typography>
+        </Box>
+      </Box>
+
       <ConfirmDialog
         open={deleteCalendarConfirmOpen}
         title="Delete calendar event"
@@ -153,29 +195,50 @@ const Calendar = () => {
         onConfirm={confirmDeleteCalendar}
         loading={deleteCalendarLoading}
       />
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '20px'
-      }}>
-        <TextField
-          placeholder="Search events..."
-          variant="outlined"
-          size="small"
-          value={searchTerm}
-          onChange={handleSearch}
-          sx={{ width: '300px' }}
-        />
-        <Button 
-          variant="contained"
-          onClick={handleOpen}
-        >
-          Add New Event
-        </Button>
-      </div>
 
-      <Dialog open={open} onClose={handleClose}>
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 2.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
+          <TextField
+            placeholder="Search by title, venue, description, or date..."
+            variant="outlined"
+            size="small"
+            value={searchTerm}
+            onChange={handleSearch}
+            fullWidth
+            sx={{ maxWidth: { sm: 400 } }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <Button
+            variant="contained"
+            onClick={handleOpen}
+            startIcon={<AddIcon />}
+            sx={{ flexShrink: 0 }}
+          >
+            Add Event
+          </Button>
+        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          Showing {filteredEvents.length} of {events.length} events — click a row to edit
+        </Typography>
+      </Paper>
+
+      <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
         <DialogTitle>Create New Event</DialogTitle>
         <DialogContent>
           <TextField
@@ -221,7 +284,7 @@ const Calendar = () => {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={editOpen} onClose={handleEditClose}>
+      <Dialog open={editOpen} onClose={handleEditClose} fullWidth maxWidth="sm">
         <DialogTitle>Edit Event</DialogTitle>
         <DialogContent>
           <TextField
@@ -262,44 +325,68 @@ const Calendar = () => {
           />
         </DialogContent>
         <DialogActions>
-          <Button 
-            onClick={openDeleteCalendarConfirm} 
-            variant="contained" 
-            color="error"
-          >
+          <Button onClick={openDeleteCalendarConfirm} variant="outlined" color="error">
             Delete
           </Button>
+          <Box sx={{ flex: 1 }} />
           <Button onClick={handleEditClose}>Cancel</Button>
           <Button onClick={handleEditSubmit} variant="contained">Save</Button>
         </DialogActions>
       </Dialog>
 
-      <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
         <Table sx={{ minWidth: 650 }}>
           <TableHead>
-            <TableRow sx={{ backgroundColor: 'primary.main' }}>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Date</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Title</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Description</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Venue</TableCell>
+            <TableRow
+              sx={{
+                '& .MuiTableCell-head': {
+                  bgcolor: 'grey.50',
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  fontSize: '0.8125rem',
+                  letterSpacing: '0.02em',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  py: 1.5,
+                },
+              }}
+            >
+              <TableCell>ID</TableCell>
+              <TableCell>Date</TableCell>
+              <TableCell>Title</TableCell>
+              <TableCell>Description</TableCell>
+              <TableCell>Venue</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {filteredEvents.map((event) => (
               <TableRow
                 key={event.id}
-                sx={{ 
-                  '&:nth-of-type(odd)': { backgroundColor: 'action.hover' },
-                  cursor: 'pointer'
-                }}
+                hover
                 onClick={() => handleEditOpen(event)}
+                sx={{
+                  cursor: 'pointer',
+                  '&:last-child td': { borderBottom: 0 },
+                  transition: 'background-color 0.15s',
+                }}
               >
-                <TableCell>{event.id}</TableCell>
-                <TableCell>{event.date}</TableCell>
-                <TableCell>{event.title}</TableCell>
-                <TableCell>{event.description}</TableCell>
-                <TableCell>{event.venue}</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>{event.id}</TableCell>
+                <TableCell>
+                  <Chip label={event.date} size="small" variant="outlined" sx={{ fontWeight: 500, fontSize: '0.75rem' }} />
+                </TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'text.primary' }}>{event.title}</TableCell>
+                <TableCell sx={{ color: 'text.secondary', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {event.description}
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{event.venue}</TableCell>
               </TableRow>
             ))}
           </TableBody>

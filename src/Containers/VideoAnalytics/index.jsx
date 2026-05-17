@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableContainer, 
-  TableHead, 
-  TableRow, 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   Paper,
   Box,
   Button,
@@ -17,8 +17,15 @@ import {
   Snackbar,
   Alert,
   IconButton,
+  Stack,
+  InputAdornment,
+  Chip,
+  Typography,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
+import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
 import { 
   getAllVideoAnalytics, 
   createVideoAnalytics, 
@@ -201,47 +208,90 @@ const VideoAnalytics = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <h1 style={{ marginBottom: '20px' }}>Video Analytics</h1>
-      
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '20px'
-      }}>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <TextField
-            placeholder="Search by User ID..."
-            variant="outlined"
-            size="small"
-            value={searchTerm}
-            onChange={handleSearch}
-            sx={{ width: '300px' }}
-          />
-          <Button 
-            variant="outlined" 
-            onClick={handleSearchByUser}
-            size="small"
+    <Box>
+      <Box
+        sx={{
+          mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #3b82f6 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(168,85,247,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>🎬 Video Analytics</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>AI-powered video analysis records and insights</Typography>
+        </Box>
+        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+          <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{videoAnalytics.length}</Typography>
+          <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Records</Typography>
+        </Box>
+      </Box>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 2.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
+          <Stack direction="row" spacing={1} sx={{ flex: 1, maxWidth: { sm: 500 } }}>
+            <TextField
+              placeholder="Search by User ID..."
+              variant="outlined"
+              size="small"
+              value={searchTerm}
+              onChange={handleSearch}
+              fullWidth
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                  </InputAdornment>
+                ),
+              }}
+            />
+            <Button variant="outlined" onClick={handleSearchByUser} size="small" sx={{ flexShrink: 0 }}>
+              Search
+            </Button>
+            <Button variant="outlined" onClick={handleClearSearch} size="small" color="inherit" sx={{ flexShrink: 0, borderColor: 'divider', color: 'text.secondary' }}>
+              Clear
+            </Button>
+          </Stack>
+          <Button
+            variant="contained"
+            onClick={handleOpen}
+            startIcon={<AddIcon />}
+            sx={{ flexShrink: 0 }}
           >
-            Search User
+            Add Record
           </Button>
-          <Button 
-            variant="outlined" 
-            onClick={handleClearSearch}
-            size="small"
-            color="secondary"
-          >
-            Clear
-          </Button>
-        </div>
-        <Button 
-          variant="contained" 
-          onClick={handleOpen}
-        >
-          Add Video Analytics
-        </Button>
-      </div>
+        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          Showing {filteredAnalytics.length} of {videoAnalytics.length} records
+        </Typography>
+      </Paper>
 
       <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>Create Video Analytics</DialogTitle>
@@ -298,67 +348,89 @@ const VideoAnalytics = () => {
         loading={deleteLoading}
       />
 
-      <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
-        <Table sx={{ minWidth: 650 }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
+        <Table sx={{ minWidth: 800 }}>
           <TableHead>
-            <TableRow sx={{ backgroundColor: 'primary.main' }}>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>User ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>AI Response</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Video URL</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Created At</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Updated At</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
+            <TableRow
+              sx={{
+                '& .MuiTableCell-head': {
+                  bgcolor: 'grey.50',
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  fontSize: '0.8125rem',
+                  letterSpacing: '0.02em',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  py: 1.5,
+                },
+              }}
+            >
+              <TableCell>ID</TableCell>
+              <TableCell>User ID</TableCell>
+              <TableCell>AI Response</TableCell>
+              <TableCell>Video URL</TableCell>
+              <TableCell>Created At</TableCell>
+              <TableCell>Updated At</TableCell>
+              <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {filteredAnalytics.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} align="center" sx={{ py: 3 }}>
+                <TableCell colSpan={7} align="center" sx={{ py: 5, color: 'text.secondary' }}>
                   No video analytics found
                 </TableCell>
               </TableRow>
             ) : (
               filteredAnalytics.map((analytic) => (
-                <TableRow 
+                <TableRow
                   key={analytic.id}
-                  sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                  hover
+                  sx={{ '&:last-child td': { borderBottom: 0 }, transition: 'background-color 0.15s' }}
                 >
-                  <TableCell>{analytic.id}</TableCell>
-                  <TableCell>{analytic.user_id}</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>{analytic.id}</TableCell>
                   <TableCell>
-                    <div style={{ 
-                      maxWidth: '300px', 
-                      overflow: 'hidden', 
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap'
-                    }}>
-                      {analytic.ai_response}
-                    </div>
+                    <Chip label={analytic.user_id} size="small" variant="outlined" sx={{ fontWeight: 500 }} />
+                  </TableCell>
+                  <TableCell sx={{ maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'text.secondary' }}>
+                    {analytic.ai_response}
                   </TableCell>
                   <TableCell>
                     {analytic.video_url ? (
-                      <a 
-                        href={analytic.video_url} 
-                        target="_blank" 
+                      <Button
+                        component="a"
+                        href={analytic.video_url}
+                        target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: '#1976d2', textDecoration: 'none' }}
+                        size="small"
+                        variant="outlined"
+                        sx={{ fontSize: '0.75rem' }}
                       >
                         View Video
-                      </a>
+                      </Button>
                     ) : (
-                      <span style={{ color: '#999' }}>No video</span>
+                      <Typography variant="body2" color="text.disabled">No video</Typography>
                     )}
                   </TableCell>
-                  <TableCell>{formatDate(analytic.created_at)}</TableCell>
-                  <TableCell>{formatDate(analytic.updated_at)}</TableCell>
-                  <TableCell>
-                    <IconButton 
-                      onClick={() => handleDeleteClick(analytic.id)} 
+                  <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>{formatDate(analytic.created_at)}</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>{formatDate(analytic.updated_at)}</TableCell>
+                  <TableCell align="right">
+                    <IconButton
+                      onClick={() => handleDeleteClick(analytic.id)}
                       color="error"
                       size="small"
+                      sx={{ border: '1px solid', borderColor: 'divider' }}
+                      aria-label="Delete record"
                     >
-                      <DeleteIcon />
+                      <DeleteIcon fontSize="small" />
                     </IconButton>
                   </TableCell>
                 </TableRow>

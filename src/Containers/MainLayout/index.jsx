@@ -1,4 +1,4 @@
-import { Button, AppBar, Toolbar, Typography, Box, Container } from '@mui/material';
+import { Button, AppBar, Toolbar, Typography, Box, Container, Chip } from '@mui/material';
 import { Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-dom';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import SideNav from '../../Components/SideNav';
@@ -20,19 +20,25 @@ import Transactions from '../Transactions';
 import VideoAnalytics from '../VideoAnalytics';
 import SessionalPoints from '../SessionalPoints';
 
-function getPageTitle(pathname) {
-  if (pathname.startsWith('/riders')) return 'Riders';
-  if (pathname.startsWith('/horse')) return 'Horses';
-  if (pathname.startsWith('/clubs')) return 'Clubs';
-  if (pathname.startsWith('/calendar')) return 'Calendar';
-  if (pathname.startsWith('/users')) return 'Users';
-  if (pathname.startsWith('/dashboard')) return 'Dashboard';
-  if (pathname.startsWith('/marketplace')) return 'Marketplace';
-  if (pathname.startsWith('/analytics')) return 'Analytics';
-  if (pathname.startsWith('/transactions')) return 'Transactions';
-  if (pathname.startsWith('/video-analytics')) return 'Video Analytics';
-  if (pathname.startsWith('/sessional-points')) return 'Sessional Points';
-  return 'Equios Admin';
+const PAGE_META = {
+  '/riders':           { title: 'Riders',          emoji: '🏇', color: '#3b82f6' },
+  '/horse':            { title: 'Horses',           emoji: '🐎', color: '#10b981' },
+  '/clubs':            { title: 'Clubs',            emoji: '🏆', color: '#ec4899' },
+  '/calendar':         { title: 'Calendar',         emoji: '📅', color: '#f97316' },
+  '/users':            { title: 'Users',            emoji: '👥', color: '#8b5cf6' },
+  '/dashboard':        { title: 'Dashboard',        emoji: '📊', color: '#0ea5e9' },
+  '/marketplace':      { title: 'Marketplace',      emoji: '🛒', color: '#eab308' },
+  '/analytics':        { title: 'Analytics',        emoji: '📈', color: '#22c55e' },
+  '/transactions':     { title: 'Transactions',     emoji: '💳', color: '#ef4444' },
+  '/video-analytics':  { title: 'Video Analytics',  emoji: '🎬', color: '#a855f7' },
+  '/sessional-points': { title: 'Sessional Points', emoji: '⭐', color: '#f59e0b' },
+};
+
+function getPageMeta(pathname) {
+  for (const [key, meta] of Object.entries(PAGE_META)) {
+    if (pathname.startsWith(key)) return meta;
+  }
+  return { title: 'Equios Admin', emoji: '⚡', color: '#6366f1' };
 }
 
 const MainLayout = () => {
@@ -45,7 +51,7 @@ const MainLayout = () => {
   };
 
   const isLoggedIn = localStorage.getItem('user');
-  const pageTitle = getPageTitle(location.pathname);
+  const meta = getPageMeta(location.pathname);
 
   if (!isLoggedIn) {
     return (
@@ -57,7 +63,7 @@ const MainLayout = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f8fafc' }}>
       <SideNav />
       <Box
         component="main"
@@ -69,48 +75,79 @@ const MainLayout = () => {
           overflow: 'hidden',
         }}
       >
+        {/* Top accent strip */}
+        <Box
+          sx={{
+            height: 3,
+            background: `linear-gradient(90deg, ${meta.color}, ${meta.color}aa, transparent)`,
+            flexShrink: 0,
+          }}
+        />
+
         <AppBar
           position="sticky"
           elevation={0}
           sx={{
-            bgcolor: 'background.paper',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
+            bgcolor: 'rgba(255,255,255,0.95)',
+            backdropFilter: 'blur(12px)',
+            borderBottom: '1px solid rgba(0,0,0,0.06)',
+            top: 0,
           }}
         >
           <Toolbar
             sx={{
-              minHeight: { xs: 56, sm: 64 },
+              minHeight: { xs: 56, sm: 60 },
               px: { xs: 2, sm: 3 },
               justifyContent: 'space-between',
               gap: 2,
             }}
           >
-            <Typography
-              variant="h6"
-              component="h1"
-              sx={{
-                fontWeight: 700,
-                color: 'text.primary',
-                letterSpacing: '-0.02em',
-                fontSize: { xs: '1.05rem', sm: '1.25rem' },
-              }}
-            >
-              {pageTitle}
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 2,
+                  background: `linear-gradient(135deg, ${meta.color}22, ${meta.color}44)`,
+                  border: `1px solid ${meta.color}33`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '1.1rem',
+                  flexShrink: 0,
+                }}
+              >
+                {meta.emoji}
+              </Box>
+              <Typography
+                variant="h6"
+                component="h1"
+                sx={{
+                  fontWeight: 700,
+                  color: 'text.primary',
+                  letterSpacing: '-0.02em',
+                  fontSize: { xs: '1rem', sm: '1.15rem' },
+                }}
+              >
+                {meta.title}
+              </Typography>
+            </Box>
+
             <Button
               onClick={handleSignOut}
               variant="outlined"
-              color="inherit"
               size="small"
-              startIcon={<LogoutOutlinedIcon />}
+              startIcon={<LogoutOutlinedIcon sx={{ fontSize: 16 }} />}
               sx={{
-                borderColor: 'divider',
+                borderColor: 'rgba(0,0,0,0.1)',
                 color: 'text.secondary',
                 fontWeight: 600,
+                fontSize: '0.8rem',
+                borderRadius: 2,
                 '&:hover': {
-                  borderColor: 'text.secondary',
-                  bgcolor: 'action.hover',
+                  borderColor: '#ef4444',
+                  color: '#ef4444',
+                  bgcolor: '#fef2f2',
                 },
               }}
             >

@@ -1,7 +1,7 @@
 import { getHourse, createHourse,deleteHourse, updateHourse } from "../../Utils/apiServices";
 import { useState, useEffect } from "react";
-import { 
-  Table, 
+import {
+  Table,
   TableBody,
   TableCell,
   TableContainer,
@@ -11,14 +11,20 @@ import {
   Box,
   Button,
   Dialog,
-  DialogTitle, 
+  DialogTitle,
   DialogContent,
   DialogActions,
   TextField,
+  Stack,
+  InputAdornment,
+  Chip,
+  Typography,
+  IconButton,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import IconButton from '@mui/material/IconButton';
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
 import Snackbar from "../../Components/Snackbar";
 import { useNavigate } from 'react-router-dom';
 import { calculateAge } from "../../Utils/helper";
@@ -190,7 +196,43 @@ const Horse = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
+      {/* Colorful page banner */}
+      <Box
+        sx={{
+          mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #10b981 0%, #0ea5e9 50%, #3b82f6 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(16,185,129,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>🐎 Horse Management</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>Browse, create and manage all horses in the system</Typography>
+        </Box>
+        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+          <Typography variant="h3" sx={{ fontWeight: 800, lineHeight: 1 }}>{horses.length}</Typography>
+          <Typography variant="caption" sx={{ opacity: 0.8, fontSize: '0.7rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Total Horses</Typography>
+        </Box>
+      </Box>
+
       <ConfirmDialog
         open={deleteHorseDialogOpen}
         title="Delete horse"
@@ -200,27 +242,48 @@ const Horse = () => {
         onConfirm={confirmDeleteHorse}
         loading={deleteHorseLoading}
       />
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: '20px'
-      }}>
-        <TextField
-          placeholder="Search horses..."
-          variant="outlined"
-          size="small"
-          value={searchTerm}
-          onChange={handleSearch}
-          sx={{ width: '300px' }}
-        />
-        <Button 
-          variant="contained" 
-          onClick={handleOpen}
-        >
-          Add New Horse
-        </Button>
-      </div>
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 2.5,
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="space-between">
+          <TextField
+            placeholder="Search by name, breed, ID, or gender..."
+            variant="outlined"
+            size="small"
+            value={searchTerm}
+            onChange={handleSearch}
+            sx={{ maxWidth: { sm: 380 } }}
+            fullWidth
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ color: 'text.disabled', fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            }}
+          />
+          <Button
+            variant="contained"
+            onClick={handleOpen}
+            startIcon={<AddIcon />}
+            sx={{ flexShrink: 0 }}
+          >
+            Add Horse
+          </Button>
+        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          Showing {filteredHorses.length} of {horses.length} horses
+        </Typography>
+      </Paper>
 
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>{isEditing ? 'Edit Horse' : 'Create New Horse'}</DialogTitle>
@@ -285,47 +348,90 @@ const Horse = () => {
         </DialogActions>
       </Dialog>
 
-      <TableContainer component={Paper} sx={{ boxShadow: 3 }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
         <Table sx={{ minWidth: 650 }}>
           <TableHead>
-            <TableRow sx={{ backgroundColor: 'primary.main' }}>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Horse ID</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Name</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Breed</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Age</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Gender</TableCell>
-              <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Actions</TableCell>
+            <TableRow
+              sx={{
+                '& .MuiTableCell-head': {
+                  bgcolor: 'grey.50',
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  fontSize: '0.8125rem',
+                  letterSpacing: '0.02em',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                  py: 1.5,
+                },
+              }}
+            >
+              <TableCell>ID</TableCell>
+              <TableCell>Horse ID</TableCell>
+              <TableCell>Name</TableCell>
+              <TableCell>Breed</TableCell>
+              <TableCell>Age</TableCell>
+              <TableCell>Gender</TableCell>
+              <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {filteredHorses.map((horse) => (
-              <TableRow 
+              <TableRow
                 key={horse.id}
-                sx={{ '&:nth-of-type(odd)': { backgroundColor: 'action.hover' } }}
+                hover
+                sx={{ '&:last-child td': { borderBottom: 0 }, transition: 'background-color 0.15s' }}
               >
-                <TableCell>{horse.id}</TableCell>
-                <TableCell>{horse.horse_id}</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>{horse.id}</TableCell>
+                <TableCell sx={{ fontWeight: 500 }}>{horse.horse_id}</TableCell>
                 <TableCell>
                   <Button
                     onClick={() => handleNameClick(horse.id)}
-                    sx={{ textTransform: 'none', textAlign: 'left' }}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      color: 'primary.main',
+                      p: 0,
+                      minWidth: 0,
+                      textAlign: 'left',
+                    }}
                   >
                     {horse.name}
                   </Button>
                 </TableCell>
-                <TableCell>{horse.breed}</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{horse.breed}</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{calculateAge(horse.dob)}</TableCell>
                 <TableCell>
-                  {calculateAge(horse.dob)}
+                  <Chip label={horse.gender || '—'} size="small" variant="outlined" sx={{ fontWeight: 500, textTransform: 'capitalize' }} />
                 </TableCell>
-                <TableCell>{horse.gender}</TableCell>
-                <TableCell>
-                  <IconButton onClick={() => handleEdit(horse)} color="primary">
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton onClick={() => openDeleteHorseConfirm(horse.id)} color="error">
-                    <DeleteIcon />
-                  </IconButton>
+                <TableCell align="right">
+                  <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                    <IconButton
+                      onClick={() => handleEdit(horse)}
+                      color="primary"
+                      size="small"
+                      sx={{ border: '1px solid', borderColor: 'divider' }}
+                      aria-label="Edit horse"
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                    <IconButton
+                      onClick={() => openDeleteHorseConfirm(horse.id)}
+                      color="error"
+                      size="small"
+                      sx={{ border: '1px solid', borderColor: 'divider' }}
+                      aria-label="Delete horse"
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </Stack>
                 </TableCell>
               </TableRow>
             ))}

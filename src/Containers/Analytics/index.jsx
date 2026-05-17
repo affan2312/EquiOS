@@ -529,10 +529,39 @@ const Analytics = () => {
   );
 
   return (
-    <Box sx={{ p: 3 }} className="analytics-container">
-      <Box display="flex" alignItems="center" sx={{ mb: 3 }}>
-        <AnalyticsIcon sx={{ fontSize: 40, mr: 2, color: 'white' }} />
-        <Typography variant="h4" sx={{ color: 'white' }}>Analytics Dashboard</Typography>
+    <Box className="analytics-container">
+      <Box
+        sx={{
+          mb: 3,
+          p: 2.5,
+          borderRadius: 3,
+          background: 'linear-gradient(135deg, #22c55e 0%, #0ea5e9 50%, #6366f1 100%)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 24px rgba(34,197,94,0.3)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.1)',
+          },
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.3 }}>📈 Analytics Dashboard</Typography>
+          <Typography variant="body2" sx={{ opacity: 0.85 }}>Track user behaviour, session data and engagement metrics</Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <AnalyticsIcon sx={{ fontSize: 40, opacity: 0.3 }} />
+        </Box>
       </Box>
 
       <Card sx={{ mb: 3 }} className="analytics-card">
