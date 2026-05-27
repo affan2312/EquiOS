@@ -39,6 +39,8 @@ import {
 } from '../../Utils/apiServices';
 import ConfirmDialog from '../../Components/ConfirmDialog';
 
+const DEFAULT_CATEGORIES = ['Children', 'Junior', 'Open'];
+
 const flattenCategoriesToRiders = (data) => {
   if (!data?.categories) return [];
   return data.categories.flatMap((cat) =>
@@ -70,7 +72,13 @@ const SessionalPoints = () => {
     id: '',
     rider_id: '',
     point: '',
+    category: '',
   });
+
+  const categoryOptions = useMemo(() => {
+    const fromApi = (categories || []).map((c) => c.category).filter(Boolean);
+    return fromApi.length > 0 ? fromApi : DEFAULT_CATEGORIES;
+  }, [categories]);
 
   const tableRows = useMemo(() => flattenCategoriesToRiders({ categories }), [categories]);
 
@@ -122,7 +130,7 @@ const SessionalPoints = () => {
   }, []);
 
   const resetForm = () => {
-    setFormData({ id: '', rider_id: '', point: '' });
+    setFormData({ id: '', rider_id: '', point: '', category: '' });
     setIsEditing(false);
   };
 
@@ -136,6 +144,7 @@ const SessionalPoints = () => {
       id: '',
       rider_id: row.rider_id?.toString() || '',
       point: row.total_points?.toString() || '',
+      category: row.category || row.age_group || '',
     });
     setIsEditing(true);
     setOpen(true);
@@ -152,10 +161,10 @@ const SessionalPoints = () => {
   };
 
   const handleSubmit = async () => {
-    if (!formData.rider_id || formData.point === '') {
+    if (!formData.rider_id || formData.point === '' || !formData.category) {
       setSnackbar({
         open: true,
-        message: 'Please select a rider and enter points',
+        message: 'Please select a rider, category, and enter points',
         severity: 'warning',
       });
       return;
@@ -174,6 +183,7 @@ const SessionalPoints = () => {
       const payload = {
         rider_id: formData.rider_id.toString(),
         point: Number(formData.point),
+        category: formData.category,
       };
 
       if (isEditing) {
@@ -380,6 +390,22 @@ const SessionalPoints = () => {
               {riders.map((rider) => (
                 <MenuItem key={rider.id} value={rider.id?.toString()}>
                   {rider.name} ({rider.user_id || rider.id})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl fullWidth margin="dense" required>
+            <InputLabel id="sessional-category-label">Category</InputLabel>
+            <Select
+              labelId="sessional-category-label"
+              name="category"
+              value={formData.category}
+              label="Category"
+              onChange={handleFormChange}
+            >
+              {categoryOptions.map((cat) => (
+                <MenuItem key={cat} value={cat}>
+                  {cat}
                 </MenuItem>
               ))}
             </Select>
