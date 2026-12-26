@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+build/
+dist/
+.dart_tool/
+.gradle/
+Pods/
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+local.properties
+*.pem
+*.p8
+*.p12
+service-account*.json
+*-firebase-adminsdk-*.json
+zipzap-restaurant-*.json
+
+# Junk
+.DS_Store
+.idea/
+*.iml
