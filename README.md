@@ -1,17 +1,55 @@
-# EquiOS
+<p align="center">
+  <img src="docs/screenshots/hero.jpg" alt="EquiOS banner: a rider with head, back and arm lines drawn by RideForm, showing 12 degrees of body lean and a 96 degree forearm" width="100%">
+</p>
 
-**Results, rankings and AI riding analysis for Indian equestrian sport.**
+<p align="center">
+  <img src="https://img.shields.io/badge/users-1%2C000%2B-9F78EA?style=for-the-badge" alt="1,000+ users">
+  <img src="https://img.shields.io/badge/active-500%2B-9F78EA?style=for-the-badge" alt="500+ active">
+  <img src="https://img.shields.io/badge/paid%20test-13%20subscribers-9F78EA?style=for-the-badge" alt="13 paid subscribers">
+  <img src="https://img.shields.io/badge/AI%20cost-~%E2%82%B91%20per%20video-9F78EA?style=for-the-badge" alt="About 1 rupee of AI cost per video">
+</p>
 
-EquiOS put a rider's competition record, season points and posture feedback in one app. It ran on iOS, Android and the web, grew to 1,000+ users, and was shut down in July 2026.
+<h3 align="center">Film your ride. See your position. Know what to fix.</h3>
 
-## Results
+<p align="center">
+EquiOS gave Indian riders AI posture feedback, competition results and season rankings in one app.<br>
+Live on iOS, Android and the web until July 2026.
+</p>
 
-| | |
-|---|---|
-| Users | 1,000+ registered, 500+ active |
-| Paid test | 13 riders subscribed to EquiOS Plus at ₹500/month, in the one month it was offered |
-| AI cost | Roughly ₹1 per video analysis |
-| Built | January 2025 to July 2026 |
+<p align="center">
+  <a href="#rideform-a-second-pair-of-eyes">RideForm</a> ·
+  <a href="#the-app">The app</a> ·
+  <a href="#under-the-hood">Under the hood</a> ·
+  <a href="#decisions-and-trade-offs">Trade-offs</a> ·
+  <a href="#team">Team</a>
+</p>
+
+---
+
+## RideForm: a second pair of eyes
+
+A rider can't see their own position, and a coach can't watch every ride. RideForm turns a phone video into measured angles and plain feedback.
+
+| 🎥 Film | 🦴 Track | 📐 Measure | 💬 Explain |
+|:---:|:---:|:---:|:---:|
+| Upload a clip from your phone | MediaPipe finds the rider's joints | Up to 12 posture checks against target ranges | A language model turns the numbers into short, plain feedback |
+
+### Where it was heading
+
+The next version was designed to coach, not just measure. These are screens from our 2026 prototype.
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/prototype-jump.png" width="340" alt="Prototype breaking a jump into seven moments, with a chain of faults and coaching notes"></td>
+<td width="50%" align="center"><img src="docs/screenshots/prototype-canter.png" width="340" alt="Prototype reviewing a canter with notes on leg, upper body, heel and hands"></td>
+</tr>
+<tr>
+<td valign="top"><b>Every phase of a jump.</b> Approach, takeoff, landing and getaway each get their own note. The chain at the top traces a fault to its cause: leg too far forward, so no base of support.</td>
+<td valign="top"><b>Flatwork too.</b> Position notes on the leg, upper body, heel and hands, followed by issues and exercises.</td>
+</tr>
+</table>
+
+> **The hard part:** putting the skeleton on the rider. In these prototype screens the markers are approximate and sit away from the body. The banner shows RideForm's own pose code on the same canter: it follows the head, back and arm, but it confused the rider's leg with the horse's, so the leg isn't shown. The next step is to isolate the rider first, then fine-tune on riding footage.
 
 ## The app
 
@@ -27,20 +65,13 @@ EquiOS put a rider's competition record, season points and posture feedback in o
 
 Other riders' names, photos and IDs are hidden for privacy.
 
-## The problem
+## Why it mattered
 
-Equestrian results are scattered across organisers, spreadsheets and video. A rider has no single record of how they and their horse are performing, and feedback on their position depends on a coach being there to see it.
+Indian equestrian results are scattered across organisers, spreadsheets and video. EquiOS turned an organiser's CSV file into a record for every rider and horse, then scored a season championship by age group, fence height and placing. It also had a horse marketplace, PhonePe payments and an admin panel.
 
-## What we built
+In the one month we offered **EquiOS Plus at ₹500/month, 13 riders subscribed**. That shows some willingness to pay. It says nothing about retention.
 
-- **Results and rankings:** organisers' results are uploaded as CSV files and become rider, horse and club records.
-- **Season championship:** points are calculated from age group, fence height and placing, with separate rules for feature classes.
-- **RideForm:** a rider uploads a video and gets joint angles, a posture assessment and short written feedback.
-- **Marketplace:** horse listings with photos, video and breeding details.
-- **Payments:** one-off and recurring payments through PhonePe.
-- **Admin panel:** clubs, events, results, riders, transactions and usage.
-
-## How it fits together
+## Under the hood
 
 ```mermaid
 flowchart LR
@@ -55,13 +86,9 @@ flowchart LR
     V -->|analysis result| B
 ```
 
-## How RideForm works
-
-1. **Find the body.** MediaPipe locates the rider's joints in each sampled frame. YOLOv8 detects the horse in horse videos.
-2. **Pick the view.** The same video is scored as a left, right and back view, using which joints are visible.
-3. **Measure.** Code calculates up to 12 posture measurements, such as forearm angle, shoulder drop and hip drop.
-4. **Compare.** Each one is checked against a target range.
-5. **Explain.** A language model turns the measurements into one or two plain lines per issue.
+**Best places to start reading**
+- [`video-analysis/app.py`](video-analysis/app.py): scores the video as a left, right and back view, then measures and explains
+- [`backend/service/points.service.js`](backend/service/points.service.js): championship scoring
 
 ## Decisions and trade-offs
 
@@ -72,11 +99,7 @@ flowchart LR
 | Keep videos for only 4 to 7 days | Keeps storage cost low | Riders can't look back at old footage |
 | Accept results as CSV files | Organisers don't have to change how they work | Names need cleaning up and matching to rider accounts |
 
-## Known limits
-
-- RideForm has no published accuracy benchmark. The next step would be testing it against coaches' assessments of the same videos.
-- Several target angles are set to exactly 0°, which is stricter than real riding. They need sensible tolerances.
-- 13 subscribers in one month shows some willingness to pay. It says nothing about retention.
+**What we'd fix first:** RideForm has no accuracy benchmark, so we'd test it against coaches' assessments of the same videos. Several target angles are exactly 0°, which is stricter than real riding.
 
 ## Team
 
@@ -85,7 +108,7 @@ flowchart LR
 
 This repository combines several earlier ones. The commit history is complete for the web apps. The backend, mobile and video analysis code was imported as a snapshot, so its original commits aren't shown here.
 
-## Repository guide
+## Explore the code
 
 | Folder | What it is |
 |---|---|
@@ -96,10 +119,6 @@ This repository combines several earlier ones. The commit history is complete fo
 | [`rider/`](rider) | React rider web app |
 | [`session-pass/`](session-pass) | React season pass page |
 | [`website/`](website) | React marketing site |
-
-**Good places to start reading:**
-- [`video-analysis/app.py`](video-analysis/app.py): view scoring, measurements and feedback
-- [`backend/service/points.service.js`](backend/service/points.service.js): championship scoring
 
 <details>
 <summary>Running it locally</summary>
