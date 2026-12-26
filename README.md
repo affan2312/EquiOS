@@ -20,6 +20,7 @@ Live on iOS, Android and the web until July 2026.
   <a href="#the-app">The app</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
   <a href="#decisions-and-trade-offs">Trade-offs</a> ·
+  <a href="#is-this-defensible">Defensibility</a> ·
   <a href="#team">Team</a>
 </p>
 
@@ -107,6 +108,22 @@ flowchart LR
 | Accept results as CSV files | Organisers don't have to change how they work | Names need cleaning up and matching to rider accounts |
 
 **What we'd fix first:** RideForm has no accuracy benchmark, so we'd test it against coaches' assessments of the same videos. Several target angles are exactly 0°, which is stricter than real riding.
+
+## Is this defensible?
+
+**Not on the model alone.** MediaPipe and the language model are available to anyone, and the angle rules could be copied. The advantage would have to come from data.
+
+| Layer | Hard to copy? | Why |
+|---|---|---|
+| Pose model and AI feedback | No | Off the shelf |
+| Rider, horse and result records | Somewhat | Takes time and organiser relationships to build |
+| Riding footage labelled by coaches and linked to results | **Yes** | Few people have it, and each season adds more |
+
+**What we had:** competition results with the rider's timestamp in the event video, so a round could be matched to its penalties and time.
+
+**What was missing:** coach labels, and a link between a rider's posture and their results. Deleting uploaded videos after 4 to 7 days kept costs low, but it also threw away the footage that could have become the advantage. With rider consent, we'd now keep and label a small set from the start.
+
+**What would prove it:** a model trained on that footage beating the off-the-shelf one on the rider's leg, where it struggles today.
 
 ## Team
 
