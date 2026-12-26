@@ -68,7 +68,6 @@ flowchart LR
 
 - **Affan Ahmed**, founder: product, system design and partnerships.
 - **Sundar Anbu**, lead developer: wrote most of the code in this repository.
-- Code contributions from **Adithya Urs M R** (video analysis) and **sagar-81** (mobile).
 
 This repository combines several earlier ones. The commit history is complete for the web apps. The backend, mobile and video analysis code was imported as a snapshot, so its original commits aren't shown here.
 
