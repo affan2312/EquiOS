@@ -68,6 +68,8 @@ Other riders' names, photos and IDs are hidden for privacy.
 
 Indian equestrian results are scattered across organisers, spreadsheets and video. EquiOS turned an organiser's CSV file into a record for every rider and horse, then scored a season championship by age group, fence height and placing. It also had a horse marketplace, PhonePe payments and an admin panel.
 
+We focused on building the product and user base. Monetisation was limited to a short paid test.
+
 ## Under the hood
 
 ```mermaid
