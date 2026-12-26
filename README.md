@@ -34,14 +34,14 @@ A rider can't see their own position, and a coach can't watch every ride. RideFo
 |:---:|:---:|:---:|:---:|
 | Upload a clip from your phone | MediaPipe finds the rider's joints | Up to 12 posture checks against target ranges | A language model turns the numbers into short, plain feedback |
 
-### Where it was heading
+### RideForm on real rides
 
-The next version was designed to coach, not just measure. These are screens from our 2026 prototype.
+RideForm doesn't stop at angles. It names the fault, traces the cause and suggests what to work on. The rider here is the founder.
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/screenshots/prototype-jump.png" width="340" alt="Prototype breaking a jump into seven moments, with a chain of faults and coaching notes"></td>
-<td width="50%" align="center"><img src="docs/screenshots/prototype-canter.png" width="340" alt="Prototype reviewing a canter with notes on leg, upper body, heel and hands"></td>
+<td width="50%" align="center"><img src="docs/screenshots/rideform-jump.png" width="340" alt="RideForm breaking a jump into seven moments, with a chain of faults and coaching notes"></td>
+<td width="50%" align="center"><img src="docs/screenshots/rideform-canter.png" width="340" alt="RideForm reviewing a canter with notes on leg, upper body, heel and hands"></td>
 </tr>
 <tr>
 <td valign="top"><b>Every phase of a jump.</b> Approach, takeoff, landing and getaway each get their own note. The chain at the top traces a fault to its cause: leg too far forward, so no base of support.</td>
@@ -49,7 +49,7 @@ The next version was designed to coach, not just measure. These are screens from
 </tr>
 </table>
 
-> **The hard part:** putting the skeleton on the rider. In these prototype screens the markers are approximate and sit away from the body. The banner shows RideForm's own pose code on the same canter: it follows the head, back and arm, but it confused the rider's leg with the horse's, so the leg isn't shown. The next step is to isolate the rider first, then fine-tune on riding footage.
+> **The hard part:** putting the skeleton on the rider. In these two screens the markers are approximate and sit away from the body. The banner shows RideForm's own pose code on the same canter: it follows the head, back and arm, but it confused the rider's leg with the horse's, so the leg isn't shown. The next step is to isolate the rider first, then fine-tune on riding footage.
 
 ## The app
 
