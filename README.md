@@ -13,6 +13,20 @@ EquiOS put a rider's competition record, season points and posture feedback in o
 | AI cost | Roughly ₹1 per video analysis |
 | Built | January 2025 to July 2026 |
 
+## The app
+
+| Events | Results with video | Rider record |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/events.png" width="240" alt="Events list with two show jumping competitions"> | <img src="docs/screenshots/results.png" width="240" alt="Competition video above ranked results with penalties and times"> | <img src="docs/screenshots/rider-record.png" width="240" alt="A rider's clear rate, starts, wins and top 10 finishes by fence height"> |
+| Competitions in one feed | Each result lists the rider's timestamp in the event video | Clear rate, wins and top 10 finishes by fence height |
+
+| Season calendar | Rider and horse stats |
+|:---:|:---:|
+| <img src="docs/screenshots/calendar.png" width="240" alt="Season calendar showing an event's date, venue and fence heights"> | <img src="docs/screenshots/stats.png" width="240" alt="Searchable rider and horse statistics"> |
+| Dates, venues and fence heights | Searchable records for riders and horses |
+
+Other riders' names, photos and IDs are hidden for privacy.
+
 ## The problem
 
 Equestrian results are scattered across organisers, spreadsheets and video. A rider has no single record of how they and their horse are performing, and feedback on their position depends on a coach being there to see it.
