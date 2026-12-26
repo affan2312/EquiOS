@@ -1,0 +1,48 @@
+.analytics-container {
+  min-height: 100%;
+}
+
+.analytics-card {
+  border-radius: 12px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+  transition: box-shadow 0.25s ease;
+}
+
+.analytics-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1) !important;
+}
+
+.stats-card {
+  border-radius: 12px !important;
+  transition: transform 0.25s ease;
+}
+
+.stats-card:hover {
+  transform: translateY(-2px);
+}
+
+.chart-container {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.table-container {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chip-custom {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.device-icon {
+  transition: transform 0.2s ease;
+}
+
+.device-icon:hover {
+  transform: scale(1.1);
+}

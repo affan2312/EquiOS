@@ -1,0 +1,66 @@
+.transactions-container {
+  min-height: 100%;
+}
+
+.transactions-card {
+  border-radius: 12px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  transition: box-shadow 0.25s ease;
+}
+
+.transactions-container .MuiCard-root {
+  border-radius: 12px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  transition: box-shadow 0.25s ease;
+}
+
+.transactions-container .MuiCard-root:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1) !important;
+}
+
+.transactions-container .MuiTableContainer-root {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.transactions-container .MuiTableHead-root .MuiTableCell-root {
+  background-color: #f8fafc;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: #64748b;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.transactions-container .MuiTableBody-root .MuiTableRow-root:hover {
+  background-color: #f8fafc;
+  transition: background-color 0.15s ease;
+}
+
+.transactions-container .MuiChip-root {
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.transactions-container .MuiButton-root {
+  border-radius: 8px;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.transactions-container .MuiIconButton-root {
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+.transactions-container .MuiAlert-root {
+  border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+  .transactions-container {
+    padding: 0;
+  }
+}
