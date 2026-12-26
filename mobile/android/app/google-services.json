@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "156330664493",
+    "project_id": "equios-83f40",
+    "storage_bucket": "equios-83f40.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:156330664493:android:55a923e60805677783cea4",
+        "android_client_info": {
+          "package_name": "com.equios.equios"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBPqcJI_e5d_vdupUpyTtDqtrktNn9Cybk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

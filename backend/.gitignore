@@ -1,0 +1,5 @@
+node_modules/
+
+# Firebase Admin service account keys (never commit)
+google-services.json
+*-firebase-adminsdk-*.json
