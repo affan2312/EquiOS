@@ -5,7 +5,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/users-1%2C000%2B-9F78EA?style=for-the-badge" alt="1,000+ users">
   <img src="https://img.shields.io/badge/active-500%2B-9F78EA?style=for-the-badge" alt="500+ active">
-  <img src="https://img.shields.io/badge/paid%20test-13%20subscribers-9F78EA?style=for-the-badge" alt="13 paid subscribers">
   <img src="https://img.shields.io/badge/AI%20cost-~%E2%82%B91%20per%20video-9F78EA?style=for-the-badge" alt="About 1 rupee of AI cost per video">
 </p>
 
@@ -68,8 +67,6 @@ Other riders' names, photos and IDs are hidden for privacy.
 ## Why it mattered
 
 Indian equestrian results are scattered across organisers, spreadsheets and video. EquiOS turned an organiser's CSV file into a record for every rider and horse, then scored a season championship by age group, fence height and placing. It also had a horse marketplace, PhonePe payments and an admin panel.
-
-In the one month we offered **EquiOS Plus at ₹500/month, 13 riders subscribed**. That shows some willingness to pay. It says nothing about retention.
 
 ## Under the hood
 
