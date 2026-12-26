@@ -72,6 +72,14 @@ We focused on building the product and user base. Monetisation was limited to a 
 
 ## Under the hood
 
+### From riding video to feedback
+
+<p align="center">
+  <img src="docs/screenshots/rideform-stack.png" width="820" alt="The RideForm stack in five steps. 1: the rider films and uploads in the EquiOS app, built in Flutter. 2: MediaPipe finds the rider's joints and the clearest view. 3: a Python posture engine runs up to 12 checks. 4: OpenAI explains each fix in plain words. 5: the video and feedback are saved to the rider's history.">
+</p>
+
+### How the whole platform connects
+
 ```mermaid
 flowchart LR
     M[Mobile app<br/>Flutter] --> B[Backend API<br/>Node, Express]
